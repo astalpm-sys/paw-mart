@@ -17,7 +17,7 @@
   var GROUPS=[
     {id:'home',label:'Resumen',ico:'▦',tabs:[['overview','Resumen general']]},
     {id:'sellers',label:'Vendedores',ico:'♙',tabs:[['sellerRequests','Solicitudes'],['productReview','Productos por aprobar'],['sellers','Vendedores y verificación'],['promotions','Destacados']]},
-    {id:'buyers',label:'Compradores',ico:'♧',tabs:[['orders','Pedidos'],['messages','Mensajes'],['claims','Reclamos'],['prescriptions','Recetas'],['reviews','Reseñas'],['buyers','Cuentas'],['support','Soporte',1],['points','Paw Points',1]]},
+    {id:'buyers',label:'Compradores',ico:'♧',tabs:[['buyers','Cuentas y estadísticas'],['orders','Pedidos'],['messages','Mensajes'],['claims','Reclamos'],['prescriptions','Recetas'],['reviews','Reseñas'],['support','Soporte',1],['points','Paw Points',1]]},
     {id:'money',label:'Dinero',ico:'$',tabs:[['revenue','Cobros e ingresos'],['pricing','Tarifas y planes'],['payment','Datos para transferencia']]},
     {id:'store',label:'Tienda y ajustes',ico:'⚙',tabs:[['categories','Categorías'],['admins','Administradores',1],['audit','Auditoría',1],['settings','Configuración',1]]}
   ];
@@ -51,10 +51,12 @@
       call('admin_list_prescriptions',{p_status:'pending'}),
       call('admin_list_claims',{p_filter:'escalated'}),
       call('admin_revenue_summary'),
-      call('admin_list_categories')
+      call('admin_list_categories'),
+      call('admin_activity_summary')
     ]);
     CBUSY=false;C.loaded=true;
-    var o=res[0],s=res[1],rx=res[2],cl=res[3],sum=res[4],cat=res[5];
+    var o=res[0],s=res[1],rx=res[2],cl=res[3],sum=res[4],cat=res[5],acc=res[6];
+    if(acc)C.acc=acc;
     if(Array.isArray(o)){
       C.ordersAll=o;
       C.ordersPending=o.filter(function(x){return x.status==='pending'}).length;
@@ -95,6 +97,8 @@
     nav.appendChild(b);
   });
   function firstTab(g){
+    // Compradores abre siempre en «Cuentas y estadísticas».
+    if(g.id==='buyers')return 'buyers';
     // Abre la primera subpestaña con pendientes; si no hay, la primera.
     for(var i=0;i<g.tabs.length;i++)if(tabCount(g.tabs[i][0]))return g.tabs[i][0];
     return g.tabs[0][0];
@@ -162,6 +166,14 @@
         card('✓','Verificaciones por revisar',v(C.verifs),'RUT y documentos · Ver →','sellers',C.verifs>0),
         card('⌂','Vendedores activos',v(C.sellersActive),'Tiendas habilitadas · Ver →','sellers',false)
       ])+
+      (function(){var a=C.acc;if(!a&&!C.loaded)a={};if(!a)return '';var dd=function(s){s=Math.round(Number(s)||0);if(s<60)return s?s+' s':'0 min';var mm=Math.round(s/60);return mm<60?mm+' min':Math.floor(mm/60)+' h'+(mm%60?' '+(mm%60)+' min':'')};var nv=function(x){return x==null?'…':x};
+        return sec('Cuentas',[
+          card('👥','Cuentas inscritas',nv(a.accounts),(a.accounts==null?'Compradores y vendedores':(a.buyers||0)+' compradores · '+(a.sellers||0)+' vendedores')+' · Ver →','buyers',false),
+          card('✚','Nuevas esta semana',nv(a.new_7d),'Últimos 7 días · Ver →','buyers',false),
+          card('✉','Sin confirmar correo',nv(a.unconfirmed),'Aún no pueden iniciar sesión · Ver →','buyers',(a.unconfirmed||0)>0),
+          card('●','Activas (7 días)',nv(a.active_7d),(a.active_today==null?'Usaron la tienda':a.active_today+' hoy')+' · Ver →','buyers',false),
+          card('◷','Tiempo de uso (7 días)',a.seconds_7d==null?'…':dd(a.seconds_7d),(a.sessions_7d==null?'En la tienda':a.sessions_7d+' visitas')+' · Ver →','buyers',false)
+        ])})()+
       sec('Compradores',[
         card('⏳','Pedidos esperando pago',v(C.ordersPending),(C.ordersWithReceipt?C.ordersWithReceipt+' con comprobante subido':'Confirma cuando recibas la transferencia')+' · Ver →','orders',C.ordersPending>0),
         card('🛍','Pedidos por atender',v(C.ordersToHandle),'Pagados: retirar y entregar · Ver →','orders',C.ordersToHandle>0),
