@@ -17,7 +17,7 @@
   var GROUPS=[
     {id:'home',label:'Resumen',ico:'▦',tabs:[['overview','Resumen general']]},
     {id:'sellers',label:'Vendedores',ico:'♙',tabs:[['sellerRequests','Solicitudes'],['productReview','Productos por aprobar'],['sellers','Vendedores y verificación'],['promotions','Destacados']]},
-    {id:'buyers',label:'Compradores',ico:'♧',tabs:[['orders','Pedidos'],['messages','Mensajes'],['claims','Reclamos'],['prescriptions','Recetas'],['reviews','Reseñas'],['buyers','Cuentas',1],['support','Soporte',1],['points','Paw Points',1]]},
+    {id:'buyers',label:'Compradores',ico:'♧',tabs:[['orders','Pedidos'],['messages','Mensajes'],['claims','Reclamos'],['prescriptions','Recetas'],['reviews','Reseñas'],['buyers','Cuentas'],['support','Soporte',1],['points','Paw Points',1]]},
     {id:'money',label:'Dinero',ico:'$',tabs:[['revenue','Cobros e ingresos'],['pricing','Tarifas y planes'],['payment','Datos para transferencia']]},
     {id:'store',label:'Tienda y ajustes',ico:'⚙',tabs:[['categories','Categorías'],['admins','Administradores',1],['audit','Auditoría',1],['settings','Configuración',1]]}
   ];
