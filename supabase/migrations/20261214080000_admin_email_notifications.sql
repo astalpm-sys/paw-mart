@@ -5,8 +5,9 @@
 -- - Avisos activos: compras nuevas, reclamos (nuevos y escalados a Paw Mart),
 --   productos por aprobar y solicitudes de vendedor (incluye documentos de
 --   verificación enviados).
--- - Avisos listos pero apagados: comprobante de transferencia subido y
---   mensajes del comprador en un pedido. Se encienden con una línea:
+-- - Avisos que vienen apagados aquí: comprobante de transferencia subido y
+--   mensajes del comprador en un pedido. En Outlet vet se encendieron el
+--   2026-12-14, junto con el destinatario, con:
 --     update private.admin_email_settings set notify_receipt_upload = true;
 --     update private.admin_email_settings set notify_buyer_message = true;
 -- - Destinatario: private.admin_email_settings.recipient (se guarda aparte).
