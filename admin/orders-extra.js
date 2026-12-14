@@ -9,7 +9,8 @@
   orderCard=function(o){
     var html=base(o),sd=o.shipping_data||{},extra='';
     var who='<div><b>RUT:</b> '+e(o.buyer_rut||'—')+(o.guest?' <span class="orderBadge st-pending">Invitado</span>':'')+'</div>';
-    var dest=sd.region?'<div><b>Despacho a:</b> '+e(sd.address||'')+', '+e(sd.commune||'')+', '+e(sd.region)+(sd.notes?' · '+e(sd.notes):'')+'</div>':'';
+    var pickup=o.delivery_method==='retiro',paddr=sd.pickup_address||'4 Oriente 831, Talca';
+    var dest=pickup?'<div><b>Retiro en:</b> '+e(paddr)+(sd.notes?' · '+e(sd.notes):'')+'</div>':sd.region?'<div><b>Despacho a:</b> '+e(sd.address||'')+', '+e(sd.commune||'')+', '+e(sd.region)+(sd.notes?' · '+e(sd.notes):'')+'</div>':'';
     var ship=o.shipping_total!=null?'<div><b>Productos:</b> '+m(o.subtotal)+' · <b>Despacho:</b> '+m(o.shipping_total)+'</div>':'';
     var sh=(o.shipments||[]).map(function(s){
       return '<tr><td>'+e(s.seller)+'</td><td>'+e(s.status_label)+'</td><td>'+(s.cost_pending?'Por confirmar':m(s.shipping_cost))+'</td><td>'+(s.tracking_number?e(s.courier||'')+' '+e(s.tracking_number):'—')+'</td></tr>'}).join('');
@@ -20,12 +21,12 @@
       var canPick=o.status==='paid'||o.status==='processing';
       var pts=(o.payouts||[]).map(function(x){
         var pick=x.picked_up_at?'<span class="pmOkTxt">Retirado ✓</span>':x.shipment_status==='cancelled'?'—':canPick&&x.seller_id?
-          '<span class="pmCodeIn"><input inputmode="numeric" maxlength="7" placeholder="Código" aria-label="Código de retiro de '+e(x.seller)+'"><button class="btnOk" type="button" data-pmcode="pickup" data-oid="'+e(o.id)+'" data-sid="'+e(x.seller_id)+'">Confirmar retiro</button></span>':'<span class="pmMuted">Tras confirmar el pago</span>';
+          '<span class="pmCodeIn"><input inputmode="numeric" maxlength="7" placeholder="Código" aria-label="Código de retiro de '+e(x.seller)+'"><button class="btnOk" type="button" data-pmcode="pickup" data-oid="'+e(o.id)+'" data-sid="'+e(x.seller_id)+'"'+(pickup?' data-pick="1"':'')+'>Confirmar retiro</button></span>':'<span class="pmMuted">Tras confirmar el pago</span>';
         return '<tr><td>'+e(x.seller)+'</td><td class="num">'+m(x.base)+'</td><td class="num">'+(x.commission_percent==null?'Por definir':m(x.commission)+' ('+String(Number(x.commission_percent)).replace('.',',')+' %)')+'</td><td class="num"><b>'+(x.payout==null?'Por definir':m(x.payout))+'</b></td><td>'+pick+'</td></tr>'}).join('');
-      var deliv=o.status==='dispatched'?'<div class="pmCodeRow"><b>Entrega al comprador:</b> <span class="pmCodeIn"><input inputmode="numeric" maxlength="7" placeholder="Código del comprador" aria-label="Código de entrega del comprador"><button class="btnOk" type="button" data-pmcode="delivery" data-oid="'+e(o.id)+'">Confirmar entrega</button></span></div>':
-        o.status==='paid'||o.status==='processing'?'<div class="pmMuted pmCodeRow">Con el código de cada tienda confirmas el retiro. Cuando estén todos, el pedido pasa a «En reparto» y el comprador recibe el aviso.</div>':'';
+      var deliv=o.status==='dispatched'?'<div class="pmCodeRow"><b>'+(pickup?'Retiro del comprador en '+e(paddr)+':':'Entrega al comprador:')+'</b> <span class="pmCodeIn"><input inputmode="numeric" maxlength="7" placeholder="Código del comprador" aria-label="Código de entrega del comprador"><button class="btnOk" type="button" data-pmcode="delivery" data-oid="'+e(o.id)+'">Confirmar entrega</button></span></div>':
+        o.status==='paid'||o.status==='processing'?'<div class="pmMuted pmCodeRow">Con el código de cada tienda confirmas el retiro. Cuando estén todos, el pedido pasa a '+(pickup?'«Listo para retiro»':'«En reparto»')+' y el comprador recibe el aviso.</div>':'';
       var win=o.delivery_window_label?'<div><b>Horario de entrega:</b> '+e(o.delivery_window_label)+'</div>':'';
-      extra='<div class="reqGrid pmOrderExtra">'+who+dest+ship+'<div><b>Entrega:</b> despacho en Talca por Paw Mart</div>'+win+pay+'</div>'+
+      extra='<div class="reqGrid pmOrderExtra">'+who+dest+ship+'<div><b>Entrega:</b> '+(pickup?'retiro en '+e(paddr)+' (sin costo de despacho; día y hora por coordinar en los mensajes)':'despacho a domicilio en Talca por Paw Mart')+'</div>'+win+pay+'</div>'+
         (pts?'<table class="orderItems pmShipTable"><thead><tr><th>Retirar en</th><th>Precio de venta</th><th>Comisión</th><th>Pagar al retirar</th><th>Retiro</th></tr></thead><tbody>'+pts+'</tbody></table>':'')+deliv+'<div class="pmCodeMsg pmMuted" aria-live="polite"></div>';
       html=html.replace(/<button[^>]*data-st="(processing|dispatched|delivered)"[^>]*>[^<]*<\/button>/g,'');
     }
@@ -87,7 +88,8 @@
     b.disabled=false;
     if(r.error){say('No se pudo confirmar: '+errText(r.error));return}
     var d=r.data||{};if(!d.ok){say(d.error||'El código no coincide.');inp.select();return}
-    say(b.dataset.pmcode==='delivery'?'Entrega confirmada. El pedido quedó entregado.':d.left?'Retiro confirmado. Falta retirar en '+d.left+(d.left>1?' tiendas.':' tienda.'):'Retiro confirmado. El pedido pasó a «En reparto» y avisamos al comprador.');
+    var isPick=b.dataset.pick==='1';
+    say(b.dataset.pmcode==='delivery'?'Entrega confirmada. El pedido quedó entregado.':d.left?'Retiro confirmado. Falta retirar en '+d.left+(d.left>1?' tiendas.':' tienda.'):isPick?'Retiro confirmado. El pedido pasó a «Listo para retiro» y avisamos al comprador.':'Retiro confirmado. El pedido pasó a «En reparto» y avisamos al comprador.');
     if(typeof loadOrders==='function')setTimeout(loadOrders,900);
   },true);
   new MutationObserver(function(){document.querySelectorAll('details.pmAdmMsgs[open]:not([data-seen])').forEach(function(d){d.setAttribute('data-seen','1');loadMsgs(d)})})

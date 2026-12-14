@@ -65,15 +65,23 @@
       if(after)after();
     })});
   }
+  function isPickup(o){return !!o&&o.delivery_method==='retiro'}
+  function pickupAddr(o){return (o&&o.pickup_address)||(PAYINFO&&PAYINFO.pickup_address)||'4 Oriente 831, Talca'}
   function talcaLine(o){
+    if(isPickup(o)){
+      var sp={pending:'Esperando el pago',paid:'Pago confirmado: vamos a buscar tus productos a la tienda',processing:'Buscando tus productos en la tienda',
+        dispatched:'Listo para retiro, en el día y la hora que acordemos',delivered:'Retirado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
+      return '<p class="pmShip"><b>Retiro en '+esc(pickupAddr(o))+':</b> '+esc(sp)+' <small>(sin costo de despacho)</small></p>'+
+        (['paid','processing','dispatched'].indexOf(o.status_code)>=0?'<p class="pmHint">El día y la hora del retiro los coordinamos contigo en los mensajes de este pedido.</p>':'');
+    }
     var st={pending:'Esperando el pago',paid:'Pago confirmado: vamos a retirar tus productos',processing:'Retirando tus productos',
       dispatched:'Retirado y en reparto según lo acordado',delivered:'Entregado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
-    return '<p class="pmShip"><b>Despacho en Talca por Paw Mart:</b> '+esc(st)+' <small>('+clp(o.shipping)+')</small></p>';
+    return '<p class="pmShip"><b>Despacho a domicilio en Talca por Paw Mart:</b> '+esc(st)+' <small>('+clp(o.shipping)+')</small></p>';
   }
 
   var WINDOWS=[['12-16','Entre 12 y 16 h'],['16-20','Entre 16 y 20 h'],['12-20','Cualquier hora entre 12 y 20 h'],['acordar','Otro horario (escríbelo en las indicaciones)']];
   function codeBox(label,code,hint){return '<div class="pmCode"><span>'+esc(label)+'</span><b>'+esc(code)+'</b><small>'+esc(hint)+'</small></div>'}
-  function deliveryCodeHtml(o){return o.delivery_code?codeBox('Tu código de entrega',o.delivery_code,'Dáselo al repartidor de Paw Mart solo cuando recibas tu pedido. Con él se cierra la entrega.'):''}
+  function deliveryCodeHtml(o){return o.delivery_code?codeBox('Tu código de entrega',o.delivery_code,isPickup(o)?'Muéstralo cuando retires tu pedido en '+pickupAddr(o)+'. Con él se cierra la entrega.':'Dáselo al repartidor de Paw Mart solo cuando recibas tu pedido. Con él se cierra la entrega.'):''}
   function windowLine(o){return o.delivery_window_label?'<p class="pmShip"><b>Horario de entrega:</b> '+esc(o.delivery_window_label)+'</p>':''}
 
   // ---- Mensajes del pedido (comprador ↔ Paw Mart) ----------------------
@@ -193,12 +201,18 @@
     if(pay.local_delivery){
       var town=pay.delivery_commune||'Talca';
       sel.value='Maule';$('coCommune').value=town;$('coRegionRow').style.display='none';
-      $('coRegionRow').insertAdjacentHTML('afterend','<div class="pmTalca"><b>🚚 Despacho en '+esc(town)+': '+clp(pay.delivery_fee)+'</b><span>Por ahora despachamos solo en '+esc(town)+'. Nosotros retiramos tus productos en cada tienda y te los llevamos a tu dirección.</span></div>');
+      var pick=pay.pickup_enabled?(pay.pickup_address||'4 Oriente 831, Talca'):null;
+      $('coRegionRow').insertAdjacentHTML('afterend',pick?
+        '<fieldset class="pmMethod" id="coMethod"><legend>¿Cómo quieres recibir tu pedido?</legend>'+
+        '<label class="pmMethodOpt"><input type="radio" name="coMethod" value="domicilio" checked><span><b>🚚 Despacho a domicilio en '+esc(town)+': '+clp(pay.delivery_fee)+'</b><small>Nosotros retiramos tus productos en cada tienda y te los llevamos a tu dirección.</small></span></label>'+
+        '<label class="pmMethodOpt"><input type="radio" name="coMethod" value="retiro"><span><b>🏠 Retiro en '+esc(pick)+': sin costo de despacho</b><small>Nosotros buscamos tus productos en cada tienda y los retiras aquí. El día y la hora los coordinamos contigo en los mensajes del pedido.</small></span></label></fieldset>':
+        '<div class="pmTalca"><b>🚚 Despacho en '+esc(town)+': '+clp(pay.delivery_fee)+'</b><span>Por ahora despachamos solo en '+esc(town)+'. Nosotros retiramos tus productos en cada tienda y te los llevamos a tu dirección.</span></div>');
       $('coAddress').closest('label').insertAdjacentHTML('afterend','<label>Horario para recibir tu pedido<select id="coWindow" required>'+
         WINDOWS.map(function(w){return '<option value="'+w[0]+'"'+(w[0]==='12-20'?' selected':'')+'>'+esc(w[1])+'</option>'}).join('')+
         '</select><small class="pmHint">Entregamos durante el día, entre 12 y 20 h. Si eliges otro horario, cuéntanos cuál en las indicaciones.</small></label>');
       $('coNotice').textContent='Pagas por transferencia: al registrar el pedido te mostramos los datos para transferir. Tu pedido queda «Pendiente de pago» hasta que confirmemos la transferencia.';
       $('coSubmit').textContent='Registrar pedido y ver datos de pago';
+      if(pick)document.querySelectorAll('input[name=coMethod]').forEach(function(r){r.addEventListener('change',applyMethod)});
     }
     if(session){
       var p=session.profile||{};
@@ -213,6 +227,20 @@
     if(pay.local_delivery)refreshQuote();
   }
 
+  function coMethod(){var r=document.querySelector('input[name=coMethod]:checked');return r?r.value:null}
+  function applyMethod(){
+    var pickup=coMethod()==='retiro',addr=$('coAddress'),win=$('coWindow'),notes=$('coNotes');
+    if(addr){addr.closest('label').style.display=pickup?'none':'';addr.required=!pickup}
+    if(win)win.closest('label').style.display=pickup?'none':'';
+    if(notes){var l=notes.closest('label');if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=pickup?'Comentario para Paw Mart (opcional)':'Indicaciones para el despacho (opcional)'}
+    if(quoteState.quote)showTalcaQuote(quoteState.quote);
+  }
+  function showTalcaQuote(q){
+    var box=$('coQuote'),btn=$('coSubmit'),pickup=coMethod()==='retiro',ship=pickup?0:Number(q.shipping)||0;
+    box.innerHTML='<div class="pmTotals"><span>Productos <b>'+clp(q.subtotal)+'</b></span><span>'+(pickup?'Retiro en '+esc(q.pickup_address||'4 Oriente 831, Talca')+' <b>'+clp(0)+'</b>':'Despacho en '+esc(q.delivery_commune||'Talca')+' <b>'+clp(ship)+'</b>')+'</span><span class="pmGrand">Total <b>'+clp((Number(q.subtotal)||0)+ship)+'</b></span></div>';
+    btn.disabled=rxBlocked;
+    if(rxBlocked)box.insertAdjacentHTML('beforeend','<p class="pmFieldMsg">Inicia sesión para comprar los productos con receta, o quítalos de la canasta.</p>');
+  }
   async function refreshQuote(){
     var region=$('coRegion').value,box=$('coQuote'),btn=$('coSubmit');quoteState={ok:false};btn.disabled=true;
     if(!region){box.innerHTML='<p class="pmHint">Elige tu región para ver el costo de despacho de cada vendedor.</p>';return}
@@ -220,12 +248,7 @@
     var r=await client().rpc('quote_shipping',{p_items:cartItems(),p_region:region});
     if(r.error){box.innerHTML='<p class="pmFieldMsg">'+esc(errMsg(r.error,'No pudimos calcular el despacho.'))+'</p>';return}
     var q=r.data||{};quoteState={ok:!!q.all_ship,quote:q};
-    if(q.delivery_mode==='talca'){
-      box.innerHTML='<div class="pmTotals"><span>Productos <b>'+clp(q.subtotal)+'</b></span><span>Despacho en '+esc(q.delivery_commune||'Talca')+' <b>'+clp(q.shipping)+'</b></span><span class="pmGrand">Total <b>'+clp(q.total)+'</b></span></div>';
-      btn.disabled=rxBlocked;
-      if(rxBlocked)box.insertAdjacentHTML('beforeend','<p class="pmFieldMsg">Inicia sesión para comprar los productos con receta, o quítalos de la canasta.</p>');
-      return;
-    }
+    if(q.delivery_mode==='talca'){showTalcaQuote(q);return}
     box.innerHTML='<table class="pmQuoteTable"><thead><tr><th>Vendedor</th><th>Productos</th><th>Despacho</th></tr></thead><tbody>'+
       (q.sellers||[]).map(function(s){
         var ship=!s.ships?'<span class="pmBad">No despacha a '+esc(region)+'</span>':s.cost_pending?'Por confirmar con el vendedor':
@@ -245,9 +268,10 @@
     var rut=normalizeRut($('coRut').value);
     var buyer={rut:rut,name:$('coName').value.trim(),email:$('coEmail').value.trim(),phone:$('coPhone').value.trim(),
       region:$('coRegion').value,commune:$('coCommune').value.trim(),address:$('coAddress').value.trim(),notes:$('coNotes').value.trim()};
-    if($('coWindow'))buyer.delivery_window=$('coWindow').value;
+    var method=coMethod();if(method)buyer.delivery_method=method;
+    if(method==='retiro')buyer.address='';else if($('coWindow'))buyer.delivery_window=$('coWindow').value;
     if(!rut){msg.textContent='Revisa tu RUT: el dígito verificador no coincide.';$('coRut').focus();return}
-    if(!buyer.name||!buyer.email||!buyer.phone||!buyer.region||!buyer.commune||!buyer.address){msg.textContent='Completa todos los datos obligatorios.';return}
+    if(!buyer.name||!buyer.email||!buyer.phone||!buyer.region||!buyer.commune||(method!=='retiro'&&!buyer.address)){msg.textContent='Completa todos los datos obligatorios.';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer.email)){msg.textContent='Revisa tu correo electrónico.';return}
     if(!quoteState.ok){msg.textContent='Algunos vendedores no despachan a tu región.';return}
     if(rxBlocked){msg.textContent='Inicia sesión para comprar los productos con receta, o quítalos de la canasta.';return}
@@ -267,7 +291,8 @@
     if(d.delivery_mode==='talca'){
       var bodyEl=$('pmCheckout').querySelector('.pmBody'),sess=getSession();
       bodyEl.innerHTML='<div class="pmDone"><p class="pmDoneCode">Pedido <b>'+esc(d.code)+'</b></p>'+
-        '<p>Total: <b>'+clp(d.total)+'</b> ('+clp(d.subtotal)+' en productos y '+clp(d.shipping)+' de despacho en Talca).</p>'+
+        (d.delivery_method==='retiro'?'<p>Total: <b>'+clp(d.total)+'</b> (sin costo de despacho).</p><p><b>Retiro en:</b> '+esc(d.pickup_address||'4 Oriente 831, Talca')+'. Cuando confirmemos tu pago, coordinamos contigo en los mensajes del pedido el día y la hora para retirarlo.</p>':
+          '<p>Total: <b>'+clp(d.total)+'</b> ('+clp(d.subtotal)+' en productos y '+clp(d.shipping)+' de despacho a domicilio en Talca).</p>')+
         (d.delivery_window_label?'<p><b>Horario de entrega:</b> '+esc(d.delivery_window_label)+'</p>':'')+
         transferBoxHtml(PAYINFO,d.total)+
         (d.guest?'<p class="pmHint">Si quieres enviarnos el comprobante por aquí, inicia sesión o crea tu cuenta con el correo '+esc(buyer.email)+'. Es opcional.</p>':receiptFormHtml(d.code))+
@@ -330,8 +355,8 @@
     (both[1].error?[]:(both[1].data||[])).forEach(function(x){(rxBy[x.code]=rxBy[x.code]||[]).push(x)});
     out.innerHTML=orders.length?orders.map(function(o){
       return '<article class="profileCase"><div class="profileCaseTop"><b>'+esc(o.code)+'</b><span>'+esc(o.status)+'</span></div>'+
-        '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+(o.shipping!=null?' <small>(incluye '+clp(o.shipping)+' de despacho)</small>':'')+'</p>'+
-        (o.region?'<p><b>Despacho a:</b> '+esc(o.commune||'')+', '+esc(o.region)+'</p>':'')+
+        '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+(isPickup(o)?' <small>(sin costo de despacho)</small>':o.shipping!=null?' <small>(incluye '+clp(o.shipping)+' de despacho)</small>':'')+'</p>'+
+        (isPickup(o)?'<p><b>Retiro en:</b> '+esc(pickupAddr(o))+'</p>':o.region?'<p><b>Despacho a:</b> '+esc(o.commune||'')+', '+esc(o.region)+'</p>':'')+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+' · '+clp(i.unit_price)+' c/u</p>'}).join('')+
         (o.delivery_mode==='talca'?talcaLine(o)+windowLine(o)+deliveryCodeHtml(o)+payHtml(o,pay):shipmentsHtml(o.shipments))+buyerRxHtml(o,rxBy[o.code]||[])+msgsHtml(o)+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
     bindRxFiles(out);bindReceiptForms(out);openMsgs(out);
@@ -424,14 +449,14 @@
 
   function payoutHtml(o){
     var p=o.payout||{},st={pending:'El comprador aún no paga. Te avisaremos cuando vayamos a retirar.',paid:'Pago del comprador confirmado: Paw Mart pasará a retirar estos productos.',
-      processing:o.picked_up_at?'Productos retirados.':'Paw Mart está retirando los productos del pedido.',dispatched:'Productos retirados y en camino al comprador.',delivered:'Entregado al comprador.',
+      processing:o.picked_up_at?'Productos retirados.':'Paw Mart está retirando los productos del pedido.',dispatched:o.delivery_method==='retiro'?'Productos retirados por Paw Mart.':'Productos retirados y en camino al comprador.',delivered:'Entregado al comprador.',
       cancelled:'Pedido cancelado: no se retira.',refunded:'Pedido reembolsado.'}[o.status]||'';
     var money=p.commission_percent==null?
       '<p>Al retirar, Paw Mart te paga el precio de venta (<b>'+clp(p.base)+'</b>) menos la comisión de Paw Mart, que <b>aún no está definida</b>. Te avisaremos el monto antes del retiro.</p>':
       '<p>Al retirar, Paw Mart te paga <b>'+clp(p.payout)+'</b>: precio de venta '+clp(p.base)+' menos comisión Paw Mart '+String(Number(p.commission_percent)).replace('.',',')+' % ('+clp(p.commission)+').</p>';
     var code=o.pickup_code?codeBox('Código de retiro',o.pickup_code,'Dáselo al repartidor de Paw Mart cuando retire y te pague estos productos. Con él queda confirmado el retiro.'):
       o.picked_up_at?'<p class="pmOk">Retiro confirmado: '+new Date(o.picked_up_at).toLocaleString('es-CL')+'</p>':'';
-    return '<div class="pmPayout"><p><b>Retiro en tu tienda por Paw Mart</b> · '+esc(st)+'</p>'+code+money+'<p class="pmHint">Tú no despachas: Paw Mart retira el producto, lo paga en tu tienda y lo entrega al comprador en Talca.</p></div>';
+    return '<div class="pmPayout"><p><b>Retiro en tu tienda por Paw Mart</b> · '+esc(st)+'</p>'+code+money+'<p class="pmHint">Tú no despachas: Paw Mart retira el producto, lo paga en tu tienda y lo entrega al comprador en Talca'+(o.delivery_method==='retiro'?' (el comprador lo retira donde Paw Mart)':'')+'.</p></div>';
   }
 
   // ---- Condiciones de venta al publicar (comisión) --------------------
@@ -498,7 +523,7 @@
     var note=document.querySelector('#cartModal .notice');
     if(note)note.textContent='Puedes comprar con o sin cuenta. En el siguiente paso indicas tu RUT y dirección, y ves el despacho de cada vendedor.';
     loadPayInfo().then(function(p){if(!p||!p.local_delivery)return;var town=p.delivery_commune||'Talca';
-      if(note)note.textContent='Puedes comprar con o sin cuenta. Despacho en '+town+' por '+clp(p.delivery_fee)+' y pago por transferencia.';
+      if(note)note.textContent='Puedes comprar con o sin cuenta. Despacho en '+town+' por '+clp(p.delivery_fee)+(p.pickup_enabled?' o retiro sin costo en '+(p.pickup_address||'4 Oriente 831, Talca'):'')+', y pago por transferencia.';
       var intro=document.querySelector('.filterIntro p');if(intro)intro.textContent='Filtra por ciudad, tipo de producto, animal y etapa de vida. Por ahora despachamos solo en '+town+'.';
     }).catch(function(){});
   }
@@ -524,6 +549,9 @@
     '.pmRxLine{border-top:1px dashed #CBD5E1;margin-top:8px;padding-top:6px}.pmRxLine p{margin:4px 0}.pmRxActs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.pmRxActs .green{width:auto!important}'+
     '.pmRxSt{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.pmRxSt.ok{background:#e7f2e9;color:#1d5a3a}.pmRxSt.warn{background:#fff2d8;color:#80551b}.pmRxSt.bad{background:#fde8e8;color:#8a1f1f}'+
     '.pmRxResend{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pmRxResend input{min-height:0}'+
+    '.pmMethod{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px}.pmMethod legend{font-weight:700;font-size:14px;padding:0 4px}'+
+    '.pmBox label.pmMethodOpt{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;cursor:pointer;background:#fff;border:1px solid #d1fae5;border-radius:10px;padding:10px}'+
+    '.pmBox .pmMethodOpt input{min-height:0;width:18px;height:18px;margin-top:2px;flex:0 0 auto}.pmMethodOpt span{display:flex;flex-direction:column;gap:2px}.pmMethodOpt small{color:#475569}'+
     '.pmTalca{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:14px;margin:0}'+
     '.pmTransferBox{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin:10px 0}.pmTransferBox p{margin:0}'+
     '.pmTransferData{white-space:pre-wrap;font:inherit;background:#fff;border:1px solid #fde68a;border-radius:8px;padding:10px;margin:0;user-select:all}'+
