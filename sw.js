@@ -3,7 +3,7 @@
 // Lo único guardado es el aviso «Sin conexión», que aparece solo si no hay internet.
 // No toca nada de otros dominios (Supabase: datos, sesión, fotos) ni nada que no sea GET.
 const CACHE_PREFIX = 'pawmart-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v3';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png'];
 

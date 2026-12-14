@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06452f"><meta name="robots" content="noindex">
+<title>Paw Mart | Nueva contraseña</title>
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<style>
+:root{--g:#06452f;--g2:#08734a;--ink:#14271f;--muted:#5f7067}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,Helvetica,sans-serif;color:var(--ink)}button,input{font:inherit}
+.wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#063d2b,#08734a)}
+.card{width:min(440px,100%);background:#fff;border-radius:22px;padding:32px;box-shadow:0 22px 65px #001b1280}
+.brand{display:flex;align-items:center;gap:12px;color:var(--g);font-weight:900;font-size:22px}
+.paw{width:44px;height:44px;border-radius:13px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:23px}
+h1{font-size:25px;margin:24px 0 8px;color:var(--g)}p{line-height:1.5}.muted{color:var(--muted)}
+.field{display:grid;gap:7px;margin:16px 0}.field label{font-weight:700;color:#315344}
+.field input{width:100%;padding:13px 14px;border:1px solid #d5e1d8;border-radius:10px;outline-color:var(--g2);font-size:16px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--g2);color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:800;cursor:pointer;margin-top:10px}
+.btn.ghost{background:#eaf2ec;color:var(--g)}.btn:disabled{opacity:.55;cursor:wait}
+.msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px;line-height:1.5}.msg.err{background:#fdecea;color:#8f2219}.msg.ok{background:#e5f4ea;color:#06452f}
+.hidden{display:none!important}.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+</style>
+</head>
+<body>
+<main class="wrap"><div class="card">
+ <div class="brand"><div class="paw">🐾</div><div>PAW MART</div></div>
+
+ <section id="stLoading"><h1>Un momento…</h1><p class="muted">Estamos revisando tu enlace.</p></section>
+
+ <section id="stForm" class="hidden">
+  <h1>Elige tu nueva contraseña</h1>
+  <p class="muted" id="formFor"></p>
+  <form id="newPassForm" novalidate>
+   <input type="email" id="accEmail" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+   <div class="field"><label for="newPass">Nueva contraseña</label><input id="newPass" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" required></div>
+   <div class="field"><label for="newPass2">Repite la nueva contraseña</label><input id="newPass2" type="password" autocomplete="new-password" minlength="6" placeholder="Escríbela otra vez" required></div>
+   <button class="btn" id="saveBtn" type="submit">Guardar contraseña</button>
+  </form>
+  <div id="formMsg" class="msg err hidden" role="alert"></div>
+ </section>
+
+ <section id="stDone" class="hidden">
+  <h1>¡Listo!</h1>
+  <div class="msg ok">Tu contraseña fue cambiada. Ya quedaste con tu sesión iniciada.</div>
+  <a class="btn" id="goMain" href="/">Ir a la tienda</a>
+ </section>
+
+ <section id="stBad" class="hidden">
+  <h1>Pide un enlace nuevo</h1>
+  <p class="muted" id="badText">Este enlace venció o ya se usó. Escribe tu correo y te enviaremos uno nuevo.</p>
+  <form id="againForm" novalidate>
+   <div class="field"><label for="againEmail">Correo electrónico</label><input id="againEmail" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.cl" required></div>
+   <button class="btn" id="againBtn" type="submit">Enviar enlace</button>
+  </form>
+  <div id="againMsg" class="msg hidden" role="status"></div>
+  <a class="btn ghost" id="goBack" href="/">Volver a la tienda</a>
+ </section>
+</div></main>
+<script src="../vendor/supabase-2.120.0.js"></script>
+<script src="../supabase-config.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var params=new URLSearchParams(location.search);
+  var fromAdmin=params.get('desde')==='admin';
+  var home=fromAdmin?'/admin/':'/';
+  $('goMain').href=home;$('goMain').textContent=fromAdmin?'Ir al administrador':'Ir a la tienda';
+  $('goBack').href=home;$('goBack').textContent=fromAdmin?'Volver al administrador':'Volver a la tienda';
+
+  function show(id){['stLoading','stForm','stDone','stBad'].forEach(function(s){$(s).classList.toggle('hidden',s!==id)})}
+  function msg(el,text,kind){el.textContent=text;el.className='msg '+(kind||'err');el.classList.remove('hidden')}
+
+  // Lee un posible error que Supabase deja en la dirección (enlace vencido o ya usado).
+  var hash=new URLSearchParams(location.hash.replace(/^#/,''));
+  var urlError=hash.get('error_code')||hash.get('error')||params.get('error_code')||params.get('error');
+
+  var cfg=window.PAW_MART_SUPABASE||{};
+  if(!cfg.url||!cfg.anonKey||!window.supabase){show('stBad');$('badText').textContent='No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.';return}
+  var sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+  var recoveryEvent=false;
+  sb.auth.onAuthStateChange(function(event){if(event==='PASSWORD_RECOVERY')recoveryEvent=true});
+
+  function friendly(err,fallback){
+    var m=String((err&&err.message)||''),c=String((err&&err.code)||'');
+    if(c==='same_password'||/different from the old/i.test(m))return 'La nueva contraseña debe ser distinta de la anterior.';
+    if(c==='weak_password'||/Password should be|at least|weak/i.test(m))return 'La contraseña es muy débil. Usa al menos 6 caracteres, idealmente con letras y números.';
+    if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||/rate limit|seconds|too many/i.test(m))return 'Pediste un enlace hace muy poco. Espera un minuto e inténtalo de nuevo.';
+    if(/Failed to fetch|NetworkError/i.test(m))return 'No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.';
+    if(c==='session_not_found'||c==='session_expired'||/session/i.test(m))return 'El enlace ya no sirve. Pide uno nuevo desde «¿Olvidaste tu contraseña?».';
+    return fallback||'Ocurrió un problema. Inténtalo nuevamente.';
+  }
+
+  async function start(){
+    try{
+      var code=params.get('code'),th=params.get('token_hash');
+      if(th){var v=await sb.auth.verifyOtp({token_hash:th,type:'recovery'});if(v.error)throw v.error}
+      else if(code){var x=await sb.auth.exchangeCodeForSession(code);if(x.error)throw x.error}
+      var r=await sb.auth.getSession();
+      var session=r&&r.data&&r.data.session;
+      if(urlError&&!session){show('stBad');return}
+      if(!session){show('stBad');$('badText').textContent='Para cambiar tu contraseña, abre el enlace que te enviamos por correo. Si no lo tienes o ya venció, pide uno nuevo aquí.';return}
+      var email=(session.user&&session.user.email)||'';
+      $('accEmail').value=email;$('againEmail').value=email;
+      $('formFor').textContent=email?'Para la cuenta '+email+'.':'';
+      if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+      show('stForm');$('newPass').focus();
+    }catch(e){console.error(e);show('stBad')}
+  }
+
+  $('newPassForm').addEventListener('submit',async function(e){
+    e.preventDefault();var box=$('formMsg');box.classList.add('hidden');
+    var p1=$('newPass').value,p2=$('newPass2').value;
+    if(p1.length<6){msg(box,'La contraseña debe tener al menos 6 caracteres.');return}
+    if(p1!==p2){msg(box,'Las dos contraseñas no coinciden. Revísalas con el ojo.');return}
+    var b=$('saveBtn');b.disabled=true;b.textContent='Guardando…';
+    try{
+      var r=await sb.auth.updateUser({password:p1});
+      if(r.error)throw r.error;
+      $('newPassForm').reset();show('stDone');
+    }catch(err){msg(box,friendly(err,'No pudimos guardar la contraseña. Inténtalo de nuevo.'))}
+    finally{b.disabled=false;b.textContent='Guardar contraseña'}
+  });
+
+  $('againForm').addEventListener('submit',async function(e){
+    e.preventDefault();var box=$('againMsg'),email=$('againEmail').value.trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email)){msg(box,'Escribe un correo válido.');return}
+    var b=$('againBtn');b.disabled=true;b.textContent='Enviando…';
+    try{
+      var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/restablecer-contrasena/'+(fromAdmin?'?desde=admin':'')});
+      if(r.error)throw r.error;
+      msg(box,'Si hay una cuenta con ese correo, te llegará un enlace en unos minutos. Revisa también la carpeta de spam.','ok');
+    }catch(err){console.error(err);msg(box,friendly(err,'No pudimos enviar el correo ahora. Inténtalo más tarde o escríbenos desde el Centro de ayuda.'))}
+    finally{b.disabled=false;b.textContent='Enviar enlace'}
+  });
+
+  start();
+})();
+</script>
+<script src="/js/password-toggle.js?v=1"></script>
+</body>
+</html>
