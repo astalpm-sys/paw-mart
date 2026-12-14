@@ -33,6 +33,7 @@ export function renderEmail(m: AdminMail): { html: string; text: string } {
 ${rows ? `<table style="border-collapse:collapse;font-size:14px;line-height:1.4">${rows}</table>` : ''}
 ${quote}
 <p style="margin:24px 0 0"><a href="${ADMIN_URL}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold">Abrir el panel</a></p>
+<p style="margin:12px 0 0;font-size:13px;color:#667085">Panel de administrador: <a href="${ADMIN_URL}" style="color:#7c3aed">${ADMIN_URL}</a></p>
 </div>
 <p style="font-size:12px;color:#98a2b3;text-align:center;margin:16px 0 0">Recibes este correo porque administras Paw Mart.</p>
 </div></body></html>`;
@@ -40,7 +41,7 @@ ${quote}
     m.title, '', m.intro, '',
     ...(m.rows ?? []).map(([k, v]) => `${k}: ${String(v).replace(/\n/g, '\n  ')}`),
     ...(m.quote ? ['', `«${m.quote}»`] : []),
-    '', `Abrir el panel: ${ADMIN_URL}`,
+    '', `Panel de administrador: ${ADMIN_URL}`,
   ].join('\n');
   return { html, text };
 }
