@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#06452f"><title>Paw Mart | Administración</title>
+<link rel="manifest" href="/admin/manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="/admin/icons/favicon-48.png"><link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PM Admin"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--g:#06452f;--g2:#08734a;--pale:#edf5ef;--bg:#f4f7f4;--ink:#14271f;--muted:#718078;--line:#e2eae4;--white:#fff;--warn:#fff3dc;--warnink:#80551b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
@@ -35,6 +36,7 @@
    <button id="loginBtn" class="primary wide" type="submit">Iniciar sesión</button>
   </form>
   <div id="loginMsg" class="prototypeNote hidden" role="alert"></div>
+  <div data-pm-install-slot="login"></div>
    <div class="prototypeNote"><b>Acceso privado.</b> Usa el mismo correo y contraseña de tu cuenta en Paw Mart. Solo las cuentas marcadas como administrador pueden entrar; las demás se rechazan.</div>
  </div>
 </section>
@@ -59,7 +61,7 @@
   <div class="sideBottom"><div class="roleChip">♛ Superadministrador · Propietario</div><button class="navBtn" id="backLogin"><span class="ico">↪</span><span class="navText">Cerrar sesión</span></button></div>
  </aside>
  <main class="main">
-  <header class="topbar"><div class="crumb">Paw Mart <span style="color:#aab7ae">/</span> <b id="crumbName">Resumen general</b></div><div class="topRight"><span class="status" id="connStatus" style="background:#e5f4ea;color:#08734a">● CONECTADO</span><div class="avatar" id="adminAvatar">SA</div></div></header>
+  <header class="topbar"><div class="crumb">Paw Mart <span style="color:#aab7ae">/</span> <b id="crumbName">Resumen general</b></div><div class="topRight"><span data-pm-install-slot="topbar"></span><span class="status" id="connStatus" style="background:#e5f4ea;color:#08734a">● CONECTADO</span><div class="avatar" id="adminAvatar">SA</div></div></header>
   <div class="content" id="pageContent"></div>
  </main>
 </div>
@@ -111,4 +113,5 @@ document.getElementById('backLogin').addEventListener('click',async()=>{try{if(S
 document.querySelectorAll('.navBtn[data-page]').forEach(b=>b.addEventListener('click',()=>{render(b.dataset.page);if(SB&&ADMIN&&['overview','sellerRequests','productReview'].includes(b.dataset.page))loadPending();if(SB&&ADMIN&&b.dataset.page==='orders')loadOrders()}));
 </script>
 <script src="categories.js"></script><script src="orders-extra.js?v=4"></script><script src="rx-admin.js?v=2"></script><script src="claims-admin.js?v=1"></script><script src="revenue-admin.js?v=1"></script><script src="payment-admin.js?v=2"></script><script src="reviews-admin.js?v=1"></script><script src="admin-layout.js?v=1"></script>
+<script src="/js/install-app.js?v=1" data-app="admin"></script>
 </body></html>
