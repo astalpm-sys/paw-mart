@@ -70,19 +70,19 @@
   function talcaLine(o){
     if(isPickup(o)){
       var sp={pending:'Esperando el pago',paid:'Pago confirmado: vamos a buscar tus productos a la tienda',processing:'Buscando tus productos en la tienda',
-        dispatched:'Listo para retiro, en el día y la hora que acordemos',delivered:'Retirado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
+        dispatched:'Listo para retiro',delivered:'Retirado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
       return '<p class="pmShip"><b>Retiro en '+esc(pickupAddr(o))+':</b> '+esc(sp)+' <small>(sin costo de despacho)</small></p>'+
-        (['paid','processing','dispatched'].indexOf(o.status_code)>=0?'<p class="pmHint">El día y la hora del retiro los coordinamos contigo en los mensajes de este pedido.</p>':'');
+        (['paid','processing','dispatched'].indexOf(o.status_code)>=0?'<p class="pmHint">'+(['12-16','16-19','19-21'].indexOf(o.delivery_window)>=0?'Te avisamos en los mensajes de este pedido qué día queda listo. Si necesitas otro horario, escríbenos ahí.':'El día y la hora del retiro los coordinamos contigo en los mensajes de este pedido.')+'</p>':'');
     }
     var st={pending:'Esperando el pago',paid:'Pago confirmado: vamos a retirar tus productos',processing:'Retirando tus productos',
       dispatched:'Retirado y en reparto según lo acordado',delivered:'Entregado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
     return '<p class="pmShip"><b>Despacho a domicilio en Talca por Paw Mart:</b> '+esc(st)+' <small>('+clp(o.shipping)+')</small></p>';
   }
 
-  var WINDOWS=[['12-16','Entre 12 y 16 h'],['16-20','Entre 16 y 20 h'],['12-20','Cualquier hora entre 12 y 20 h'],['acordar','Otro horario (escríbelo en las indicaciones)']];
+  var WINDOWS=[['12-16','Entre 12 y 16 h'],['16-19','Entre 16 y 19 h'],['19-21','Entre 19 y 21 h'],['acordar','Otro horario, por acordar']];
   function codeBox(label,code,hint){return '<div class="pmCode"><span>'+esc(label)+'</span><b>'+esc(code)+'</b><small>'+esc(hint)+'</small></div>'}
   function deliveryCodeHtml(o){return o.delivery_code?codeBox('Tu código de entrega',o.delivery_code,isPickup(o)?'Muéstralo cuando retires tu pedido en '+pickupAddr(o)+'. Con él se cierra la entrega.':'Dáselo al repartidor de Paw Mart solo cuando recibas tu pedido. Con él se cierra la entrega.'):''}
-  function windowLine(o){return o.delivery_window_label?'<p class="pmShip"><b>Horario de entrega:</b> '+esc(o.delivery_window_label)+'</p>':''}
+  function windowLine(o){return o.delivery_window_label?'<p class="pmShip"><b>'+(isPickup(o)?'Horario de retiro':'Horario de entrega')+':</b> '+esc(o.delivery_window_label)+'</p>':''}
 
   // ---- Mensajes del pedido (comprador ↔ Paw Mart) ----------------------
   function msgsHtml(o,email){
@@ -205,11 +205,11 @@
       $('coRegionRow').insertAdjacentHTML('afterend',pick?
         '<fieldset class="pmMethod" id="coMethod"><legend>¿Cómo quieres recibir tu pedido?</legend>'+
         '<label class="pmMethodOpt"><input type="radio" name="coMethod" value="domicilio" checked><span><b>🚚 Despacho a domicilio en '+esc(town)+': '+clp(pay.delivery_fee)+'</b><small>Nosotros retiramos tus productos en cada tienda y te los llevamos a tu dirección.</small></span></label>'+
-        '<label class="pmMethodOpt"><input type="radio" name="coMethod" value="retiro"><span><b>🏠 Retiro en '+esc(pick)+': sin costo de despacho</b><small>Nosotros buscamos tus productos en cada tienda y los retiras aquí. El día y la hora los coordinamos contigo en los mensajes del pedido.</small></span></label></fieldset>':
+        '<label class="pmMethodOpt"><input type="radio" name="coMethod" value="retiro"><span><b>🏠 Retiro en '+esc(pick)+': sin costo de despacho</b><small>Nosotros buscamos tus productos en cada tienda y los retiras aquí, en el horario que elijas.</small></span></label></fieldset>':
         '<div class="pmTalca"><b>🚚 Despacho en '+esc(town)+': '+clp(pay.delivery_fee)+'</b><span>Por ahora despachamos solo en '+esc(town)+'. Nosotros retiramos tus productos en cada tienda y te los llevamos a tu dirección.</span></div>');
-      $('coAddress').closest('label').insertAdjacentHTML('afterend','<label>Horario para recibir tu pedido<select id="coWindow" required>'+
-        WINDOWS.map(function(w){return '<option value="'+w[0]+'"'+(w[0]==='12-20'?' selected':'')+'>'+esc(w[1])+'</option>'}).join('')+
-        '</select><small class="pmHint">Entregamos durante el día, entre 12 y 20 h. Si eliges otro horario, cuéntanos cuál en las indicaciones.</small></label>');
+      $('coAddress').closest('label').insertAdjacentHTML('afterend','<label><span id="coWindowTitle">Horario para recibir tu pedido</span><select id="coWindow" required>'+
+        WINDOWS.map(function(w){return '<option value="'+w[0]+'"'+(w[0]==='12-16'?' selected':'')+'>'+esc(w[1])+'</option>'}).join('')+
+        '</select><small class="pmHint" id="coWindowHint">Entregamos entre 12 y 21 h. Si eliges otro horario, cuéntanos cuál en las indicaciones.</small></label>');
       $('coNotice').textContent='Pagas por transferencia: al registrar el pedido te mostramos los datos para transferir. Tu pedido queda «Pendiente de pago» hasta que confirmemos la transferencia.';
       $('coSubmit').textContent='Registrar pedido y ver datos de pago';
       if(pick)document.querySelectorAll('input[name=coMethod]').forEach(function(r){r.addEventListener('change',applyMethod)});
@@ -231,7 +231,8 @@
   function applyMethod(){
     var pickup=coMethod()==='retiro',addr=$('coAddress'),win=$('coWindow'),notes=$('coNotes');
     if(addr){addr.closest('label').style.display=pickup?'none':'';addr.required=!pickup}
-    if(win)win.closest('label').style.display=pickup?'none':'';
+    if($('coWindowTitle'))$('coWindowTitle').textContent=pickup?'Horario para retirar tu pedido':'Horario para recibir tu pedido';
+    if($('coWindowHint'))$('coWindowHint').textContent=pickup?'Puedes retirar entre 12 y 21 h. El día te lo avisamos en los mensajes del pedido. Si eliges otro horario, cuéntanos cuál en el comentario.':'Entregamos entre 12 y 21 h. Si eliges otro horario, cuéntanos cuál en las indicaciones.';
     if(notes){var l=notes.closest('label');if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=pickup?'Comentario para Paw Mart (opcional)':'Indicaciones para el despacho (opcional)'}
     if(quoteState.quote)showTalcaQuote(quoteState.quote);
   }
@@ -269,7 +270,7 @@
     var buyer={rut:rut,name:$('coName').value.trim(),email:$('coEmail').value.trim(),phone:$('coPhone').value.trim(),
       region:$('coRegion').value,commune:$('coCommune').value.trim(),address:$('coAddress').value.trim(),notes:$('coNotes').value.trim()};
     var method=coMethod();if(method)buyer.delivery_method=method;
-    if(method==='retiro')buyer.address='';else if($('coWindow'))buyer.delivery_window=$('coWindow').value;
+    if(method==='retiro')buyer.address='';if($('coWindow'))buyer.delivery_window=$('coWindow').value;
     if(!rut){msg.textContent='Revisa tu RUT: el dígito verificador no coincide.';$('coRut').focus();return}
     if(!buyer.name||!buyer.email||!buyer.phone||!buyer.region||!buyer.commune||(method!=='retiro'&&!buyer.address)){msg.textContent='Completa todos los datos obligatorios.';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer.email)){msg.textContent='Revisa tu correo electrónico.';return}
@@ -291,9 +292,9 @@
     if(d.delivery_mode==='talca'){
       var bodyEl=$('pmCheckout').querySelector('.pmBody'),sess=getSession();
       bodyEl.innerHTML='<div class="pmDone"><p class="pmDoneCode">Pedido <b>'+esc(d.code)+'</b></p>'+
-        (d.delivery_method==='retiro'?'<p>Total: <b>'+clp(d.total)+'</b> (sin costo de despacho).</p><p><b>Retiro en:</b> '+esc(d.pickup_address||'4 Oriente 831, Talca')+'. Cuando confirmemos tu pago, coordinamos contigo en los mensajes del pedido el día y la hora para retirarlo.</p>':
+        (d.delivery_method==='retiro'?'<p>Total: <b>'+clp(d.total)+'</b> (sin costo de despacho).</p><p><b>Retiro en:</b> '+esc(d.pickup_address||'4 Oriente 831, Talca')+'. Cuando confirmemos tu pago, vamos a buscar tus productos y te avisamos en los mensajes del pedido qué día queda listo.</p>':
           '<p>Total: <b>'+clp(d.total)+'</b> ('+clp(d.subtotal)+' en productos y '+clp(d.shipping)+' de despacho a domicilio en Talca).</p>')+
-        (d.delivery_window_label?'<p><b>Horario de entrega:</b> '+esc(d.delivery_window_label)+'</p>':'')+
+        (d.delivery_window_label?'<p><b>'+(d.delivery_method==='retiro'?'Horario de retiro':'Horario de entrega')+':</b> '+esc(d.delivery_window_label)+'</p>':'')+
         transferBoxHtml(PAYINFO,d.total)+
         (d.guest?'<p class="pmHint">Si quieres enviarnos el comprobante por aquí, inicia sesión o crea tu cuenta con el correo '+esc(buyer.email)+'. Es opcional.</p>':receiptFormHtml(d.code))+
         (d.prescription?'<p>Tu receta quedó por validar. Un médico veterinario la revisa antes del despacho; verás el resultado en «Mis pedidos».</p>':'')+
