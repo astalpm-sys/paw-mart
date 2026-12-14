@@ -5,7 +5,7 @@
 (function(){
   'use strict';
   titles.payment='Datos para transferencia';
-  descriptions.payment='Lo que ve el comprador al pagar: los datos de tu cuenta y tu QR. También el costo del despacho en Talca.';
+  descriptions.payment='Lo que ve el comprador al pagar: los datos de tu cuenta y tu QR. También el costo del despacho en Talca y el punto de retiro.';
   var PS=null,MSG='',BUSY=false,NEWQR=null;
   function e(v){return esc(v)}
   function qrUrl(path){if(!SB||!path)return '';try{return SB.storage.from('payment-qr').getPublicUrl(path).data.publicUrl}catch(x){return ''}}
@@ -48,7 +48,9 @@
       '<div class="reqActions"><label class="btnGhost" style="cursor:pointer">'+(qr?'Cambiar QR':'Subir QR')+'<input id="pmQrFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"></label>'+
       (qr?'<button class="btnNo" data-act="pmqrdel">Quitar QR</button>':'')+'</div>'+(NEWQR?'<small class="pmHelp">QR nuevo listo. Se publica cuando guardes.</small>':'')+'</section>'+
       '<section class="card"><h2>Despacho</h2><div class="reqGrid"><div class="field"><label for="pmFee">Costo del despacho en '+e(PS.delivery_commune||'Talca')+' (pesos)</label><input id="pmFee" inputmode="numeric" value="'+e(PS.delivery_fee==null?'':String(PS.delivery_fee))+'"><small class="pmHelp">Un solo cobro por pedido, aunque tenga productos de varias tiendas.</small></div>'+
-      '<div><label><input type="checkbox" id="pmLocal"'+(PS.local_delivery?' checked':'')+'> Despacho en '+e(PS.delivery_commune||'Talca')+' por Paw Mart como única opción</label><small class="pmHelp" style="display:block">Si lo desmarcas, vuelve el despacho que define cada vendedor.</small></div></div>'+
+      '<div><label><input type="checkbox" id="pmLocal"'+(PS.local_delivery?' checked':'')+'> Entrega en '+e(PS.delivery_commune||'Talca')+' por Paw Mart como única opción (despacho a domicilio o retiro)</label><small class="pmHelp" style="display:block">Si lo desmarcas, vuelve el despacho que define cada vendedor.</small></div></div>'+
+      '<div class="reqGrid" style="margin-top:10px"><div class="field"><label for="pmPickAddr">Dirección de retiro (sin costo de despacho)</label><input id="pmPickAddr" maxlength="200" value="'+e(PS.pickup_address||'4 Oriente 831, Talca')+'"><small class="pmHelp">El comprador puede elegir retirar aquí en vez del despacho a domicilio. El día y la hora se coordinan en los mensajes del pedido.</small></div>'+
+      '<div><label><input type="checkbox" id="pmPickOn"'+(PS.pickup_enabled!==false?' checked':'')+'> Ofrecer retiro en esta dirección</label><small class="pmHelp" style="display:block">En ambos casos Paw Mart va a buscar los productos a cada tienda.</small></div></div>'+
       '<div class="cardSub" style="margin-top:8px">Al retirar en cada tienda, pagas el precio de venta menos la comisión de Paw Mart, que hoy '+(PS.commission_percent==null?'':'es ')+e(comm)+'. Cada pedido muestra cuánto pagar en cada tienda.</div></section>'+
       '<div class="reqActions"><button class="btnOk" data-act="pmpaysave">Guardar</button>'+(PS.updated_at?'<small style="color:var(--muted)">Último cambio: '+fdate(PS.updated_at)+'</small>':'')+'</div>';
   }
@@ -70,7 +72,8 @@
       if(!confirm('¿Quitar el QR? El comprador dejará de verlo cuando guardes.'))return;
       NEWQR={remove:true,preview:''};PS.qr_path_pending_removal=true;MSG='El QR se quitará cuando guardes.';render('payment');return;
     }
-    var details=document.getElementById('pmTrDetails').value,fee=document.getElementById('pmFee').value.replace(/[.\s$]/g,'').trim(),local=document.getElementById('pmLocal').checked;
+    var details=document.getElementById('pmTrDetails').value,fee=document.getElementById('pmFee').value.replace(/[.\s$]/g,'').trim(),local=document.getElementById('pmLocal').checked,
+        pickOn=document.getElementById('pmPickOn').checked,pickAddr=document.getElementById('pmPickAddr').value.trim();
     b.disabled=true;var oldQr=PS.qr_path||null,qrPath=oldQr,uploaded=null;
     try{
       if(NEWQR&&NEWQR.remove)qrPath=null;
@@ -79,7 +82,7 @@
         var up=await SB.storage.from('payment-qr').upload(uploaded,NEWQR.file,{contentType:NEWQR.file.type,upsert:false});
         if(up.error)throw up.error;qrPath=uploaded;
       }
-      var r=await SB.rpc('admin_save_payment_settings',{p:{transfer_details:details,qr_path:qrPath,delivery_fee:fee,local_delivery:local}});
+      var r=await SB.rpc('admin_save_payment_settings',{p:{transfer_details:details,qr_path:qrPath,delivery_fee:fee,local_delivery:local,pickup_enabled:pickOn,pickup_address:pickAddr}});
       if(r.error)throw r.error;
       if(oldQr&&oldQr!==qrPath)SB.storage.from('payment-qr').remove([oldQr]).catch(function(){});
       if(NEWQR&&NEWQR.preview)URL.revokeObjectURL(NEWQR.preview);
