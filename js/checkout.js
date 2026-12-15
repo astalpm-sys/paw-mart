@@ -189,7 +189,7 @@
       '<label>Dirección<input id="coAddress" autocomplete="street-address" required maxlength="200" placeholder="Calle, número, depto."></label>'+
       '<label>Indicaciones para el despacho (opcional)<input id="coNotes" maxlength="300"></label>'+
       '<div id="coQuote" class="pmQuote"><p class="pmHint">Elige tu región para ver el costo de despacho de cada vendedor.</p></div>'+
-      '<p class="notice" id="coNotice">Aún no se cobra en línea: registramos tu pedido y Paw Mart te contactará para el pago. Cada vendedor despacha sus propios productos.</p>'+
+      '<p class="notice" id="coNotice">Pagas por transferencia: al registrar el pedido te mostramos los datos para transferir. Tu pedido queda «Pendiente de pago» hasta que confirmemos la transferencia.</p>'+
       rxBlock+'<p class="pmFieldMsg" id="coMsg" aria-live="polite"></p>'+
       '<button class="green" type="submit" id="coSubmit" disabled>Registrar pedido</button></form>';
     var loginRx=$('pmCoLoginRx');if(loginRx)loginRx.addEventListener('click',function(){m.classList.remove('show');if(typeof closeModal==='function')closeModal('cartModal');if(typeof openAccount==='function')openAccount()});

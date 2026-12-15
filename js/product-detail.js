@@ -180,7 +180,7 @@
       '<div class="pmDetailPrice"><strong>'+clp(p.price)+'</strong>'+(save?'<del>'+clp(old)+'</del><span class="pmDetailSave">Ahorras '+clp(save)+'</span>':'')+'</div>'+
       '<span class="pmDetailExpiry">⏳ Vence el '+esc(exp)+(remain?' · '+esc(remain):'')+'</span>'+
       '<dl class="pmDetailFacts">'+facts+'</dl>'+
-      '<p class="pmDetailShip">📍 Envía desde '+esc(p.city||'ciudad no indicada')+'. Despacho según vendedor.</p>'+
+      '<p class="pmDetailShip">📍 Tienda en '+esc(p.city||'ciudad no indicada')+'. Despacho en Talca o retiro gratis en 4 Oriente 831.</p>'+
       '<div class="pmDetailBuy"><div class="pmDetailAdded" id="pmDetailAdded" role="status" aria-live="polite"><span>✓ Agregado al carrito</span><button type="button" data-pm-cart>Ver carrito</button></div>'+btn+'</div>';
     if(fav){var f=fav.cloneNode(true);f.style.cssText='position:static;flex:none';box.querySelector('.pmDetailTags').appendChild(f)}
   }

@@ -196,7 +196,7 @@
     var m=document.createElement('div');m.className='modal';m.id='pmFaq';
     m.innerHTML='<div class="box pmFaqBox" role="dialog" aria-labelledby="pmFaqTitle"><button class="close" type="button" aria-label="Cerrar">×</button>'+
       '<h2 id="pmFaqTitle">Preguntas frecuentes</h2><p class="aboutLead">Respuestas rápidas sobre compras, despacho, recetas y devoluciones.</p>'+
-      '<input id="pmFaqSearch" class="pmFaqSearch" type="search" placeholder="Busca tu duda, por ejemplo: despacho a regiones" aria-label="Buscar en preguntas frecuentes">'+
+      '<input id="pmFaqSearch" class="pmFaqSearch" type="search" placeholder="Busca tu duda, por ejemplo: horario de despacho" aria-label="Buscar en preguntas frecuentes">'+
       '<div class="pmFaqCats" id="pmFaqCats"><button type="button" class="active" data-cat="">Todas</button>'+CATS.map(function(c){return '<button type="button" data-cat="'+c[0]+'">'+esc(c[1])+'</button>'}).join('')+'</div>'+
       '<div id="pmFaqList"></div>'+
       '<div class="pmFaqMore"><b>¿No encontraste tu respuesta?</b><p style="margin:6px 0 10px">Nuestro equipo de médicos veterinarios y atención te responde por el Centro de ayuda.</p><button type="button" class="green" id="pmFaqWrite">Escribir al equipo</button></div></div>';
