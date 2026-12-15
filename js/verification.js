@@ -60,7 +60,17 @@
     var out=baseFeedback.apply(this,arguments),el=$('authFeedback');if(!el)return out;
     var s=getSession();
     if(title==='Solicitud recibida'){
-      el.querySelector('p').insertAdjacentHTML('afterend','<p>Después, entra con tu correo y contraseña en el Portal de vendedores para completar tu verificación: RUT, documento del negocio y, si vendes medicamentos, tu autorización sanitaria. Paw Mart revisa tu solicitud con esos datos.</p>');
+      /* El paso que falta va destacado y numerado, no como texto secundario. */
+      var confirm=/confirmar tu direcci/i.test(String(message||'')),steps=[];
+      if(confirm)steps.push(['Confirma tu correo','Abre el correo que te enviamos y toca el enlace de confirmación.']);
+      steps.push(['Entra al Portal de vendedores','Inicia sesión aquí con tu correo y contraseña.']);
+      steps.push(['Toca «Completar verificación»','Envía tu RUT, el documento del negocio y, si vendes medicamentos, tu autorización sanitaria.']);
+      el.innerHTML='<b>Solicitud recibida</b><p>Tu solicitud quedó registrada. Para que Paw Mart pueda revisarla, <b>falta tu verificación</b>.</p>'+
+        '<div class="pmNextStep" role="note"><div class="pmNextTitle">Falta un paso: completa tu verificación</div><ol class="pmSteps">'+
+        steps.map(function(x){return '<li><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></li>'}).join('')+
+        '</ol></div><p class="pmHint">También te enviamos estos pasos a tu correo. Hasta que Paw Mart apruebe tu solicitud, no podrás publicar productos.</p>'+
+        '<button type="button" class="green">Entendido</button>';
+      el.querySelector('button').addEventListener('click',function(){closeModal('auth')});
     }else if(s&&s.role==='applicant'){
       el.querySelector('p').textContent='Para revisar tu solicitud, Paw Mart necesita tu verificación: RUT, documento del negocio y, si vendes medicamentos, tu autorización sanitaria.';
       var b=document.createElement('button');b.type='button';b.className='green';b.textContent='Completar verificación';b.style.marginRight='8px';
@@ -70,6 +80,22 @@
     }
     return out;
   };
+
+  /* Enlace del correo al postulante: pawmart.cl/#vendedores abre el Portal de vendedores
+     (o la verificación, si ya entró). */
+  function openFromHash(){
+    if(location.hash!=='#vendedores')return;
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    var s=getSession();
+    if(s&&s.role==='applicant'){openVerification();return}
+    if(s&&s.role==='seller'){openMyProfile();return}
+    if(typeof openAuth==='function')openAuth('seller');
+  }
+  window.addEventListener('hashchange',openFromHash);
+  if(location.hash==='#vendedores')setTimeout(function(){
+    // Espera a que se cargue la sesión, si la hay.
+    var tries=0;(function wait(){if(getSession()||tries++>15||!sb)openFromHash();else setTimeout(wait,200)})();
+  },300);
 
   var baseOpenProfile=openMyProfile;
   openMyProfile=function(){
@@ -217,6 +243,13 @@
     '.pmVBadge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}.pmVBadge.ok{background:#e7f2e9;color:#1d5a3a}.pmVBadge.warn{background:#fff2d8;color:#80551b}.pmVBadge.bad{background:#fde8e8;color:#8a1f1f}'+
     '.pmVNote{background:#fde8e8;color:#8a1f1f;border-radius:8px;padding:8px 10px;font-size:14px}'+
     '.pmVType{border:1px solid #E2E8F0;border-radius:10px;display:flex;gap:16px;padding:8px 12px}.pmVType label,.pmBox .pmCheck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:500!important}'+
-    '.pmBox input[type=radio],.pmBox input[type=checkbox]{min-height:0}.pmBox input[type=file]{min-height:0;padding:8px}';
+    '.pmBox input[type=radio],.pmBox input[type=checkbox]{min-height:0}.pmBox input[type=file]{min-height:0;padding:8px}'+
+    '.pmNextStep{border:2px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:12px 14px;margin:4px 0 12px}'+
+    '.pmNextTitle{font-weight:800;color:#7a4a06;margin-bottom:8px}'+
+    '.pmSteps{list-style:none;counter-reset:pmstep;margin:0;padding:0}'+
+    '.pmSteps li{counter-increment:pmstep;position:relative;padding:0 0 10px 40px;min-height:30px;line-height:1.4}.pmSteps li:last-child{padding-bottom:0}'+
+    '.pmSteps li::before{content:counter(pmstep);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#0F766E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}'+
+    '.pmSteps li b{display:block;color:#1f2a24}.pmSteps li span{display:block;font-size:14px;color:#3d4a43}'+
+    '.authFeedback .pmHint{font-size:13px;color:#5d6b63;margin:0 0 12px}';
   document.head.appendChild(css);
 })();
