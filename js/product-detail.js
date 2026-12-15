@@ -1,4 +1,5 @@
 /* Paw Mart: ficha ampliada del producto.
+   (v2) El banner de ofertas también abre esta ficha: «Ver oferta», la foto o el nombre.
    Al tocar una tarjeta del catálogo (su foto, su nombre o cualquier parte que no
    sea un botón), la tarjeta «crece» hasta una ficha grande con todas las fotos,
    el precio, el vencimiento, el vendedor y el botón para agregar al carrito.
@@ -58,6 +59,8 @@
     '.pmDetailFacts dt{color:var(--muted)}.pmDetailFacts dd{margin:0;font-weight:700;overflow-wrap:anywhere}'+
     '.pmDetailFacts a{color:var(--g2)}'+
     '.pmDetailShip{font-size:13px;color:var(--muted)}'+
+    '#offerVisual,#offerTitle{cursor:pointer}'+
+    '@media(hover:hover){#offerTitle:hover{text-decoration:underline}}'+
     '.pmDetailBuy{position:sticky;bottom:0;margin:6px -28px -22px;padding:14px 28px 18px;background:linear-gradient(#ffffff00,#fff 22%);display:flex;flex-direction:column;gap:8px}'+
     '.pmDetailBuy button{width:100%;border-radius:12px;padding:14px;font-weight:900;font-size:16px}'+
     '.pmDetailBuy .pmAdd{background:var(--g2);color:#fff}'+
@@ -201,6 +204,8 @@
     var el=build(),box=el.querySelector('.pmDetailBox');
     state.i=i;state.photo=0;state.card=card||document.querySelector('#products .product[data-pm-i="'+i+'"]');state.closing=false;state.lastFocus=document.activeElement;
     paintMedia();paintInfo();
+    // mientras la ficha está abierta, el banner de ofertas no cambia solo
+    try{if(typeof offerTimer!=='undefined'&&offerTimer){clearInterval(offerTimer);offerTimer=null}}catch(e){}
     box.classList.remove('anim');box.style.transform='';box.style.opacity='';
     el.classList.add('show');document.body.classList.add('pmDetailLock');box.scrollTop=0;
     var t=fromCard(box,state.card);
@@ -215,6 +220,7 @@
     el.classList.remove('show','open');document.body.classList.remove('pmDetailLock');
     var box=el.querySelector('.pmDetailBox');box.classList.remove('anim');box.style.transform='';box.style.opacity='';
     state.closing=false;state.i=-1;
+    try{if(typeof restartOfferRotation==='function')restartOfferRotation()}catch(e){}
     var f=state.lastFocus;if(f&&f.focus&&document.contains(f))f.focus({preventScroll:true});
   }
   function hide(){
@@ -232,7 +238,15 @@
     state.pushed=false;hide();
   }
   window.addEventListener('popstate',function(){if(state.pushed){state.pushed=false;hide()}});
-  window.pmOpenProductDetail=function(i){open(Number(i))};
+  // también la usa el banner de ofertas (desde: el elemento del que «crece» la ficha)
+  window.pmOpenProductDetail=function(i,desde){open(Number(i),desde||null)};
+
+  /* ---------- banner de ofertas: la foto y el nombre abren la ficha ---------- */
+  document.addEventListener('click',function(e){
+    if(!e.target.closest||!e.target.closest('#offerVisual,#offerTitle'))return;
+    if(typeof openBannerProduct!=='function')return;
+    e.preventDefault();openBannerProduct();
+  });
 
   /* ---------- clics en el catálogo ---------- */
   document.addEventListener('click',function(e){
