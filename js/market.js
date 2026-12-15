@@ -130,9 +130,10 @@
       if(sort==='discount')return discountPercent(y)-discountPercent(x);
       if(sort==='expiry')return (expiryDays(x.exp)||0)-(expiryDays(y.exp)||0);
       if(sort==='new')return String(y.createdAt).localeCompare(String(x.createdAt));return 0})}
-    $('products').innerHTML=order.map(cardHtml).join('')||'<p>No encontramos productos con esos filtros. Prueba con otra combinación.</p>';
+    var loading=typeof productsLoaded!=='undefined'&&!productsLoaded&&!products.length;
+    $('products').innerHTML=order.map(cardHtml).join('')||(loading?'<p class="pmLoading" role="status">Cargando productos…</p>':'<p>No encontramos productos con esos filtros. Prueba con otra combinación.</p>');
     var sold=filtered.filter(function(p){return Number(p.stock)<1}).length;
-    $('filterSummary').textContent=filtered.length+' producto(s) encontrados'+(sold?' ('+sold+' agotado'+(sold>1?'s':'')+')':'');
+    $('filterSummary').textContent=loading?'Cargando productos…':filtered.length+' producto(s) encontrados'+(sold?' ('+sold+' agotado'+(sold>1?'s':'')+')':'');
     refreshOfferItems();
   };
   clearFilters=function(){
