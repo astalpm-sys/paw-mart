@@ -10,6 +10,50 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js', {scope: '/', updateViaCache: 'none'}).catch(function (e) { console.warn('SW', e); });
     });
+
+    // Aviso «Hay una versión nueva»: la app instalada puede quedar abierta en segundo
+    // plano por días y, al volver, no recarga sola. Cada vez que vuelve a primer plano
+    // (y cada 15 minutos mientras se usa) se pregunta si hay versión nueva; si la hay
+    // (cada publicación sube la versión de sw.js), se ofrece «Actualizar». No recarga
+    // sola para no perder el carrito ni un formulario a medio llenar.
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) showUpdateNotice();
+      hadController = true;
+    });
+    var lastCheck = 0;
+    var checkForUpdate = function () {
+      var now = Date.now();
+      if (now - lastCheck < 30000) return;
+      lastCheck = now;
+      navigator.serviceWorker.getRegistration('/').then(function (r) { if (r) return r.update(); }).catch(function () {});
+    };
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkForUpdate(); });
+    window.addEventListener('focus', checkForUpdate);
+    setInterval(function () { if (document.visibilityState === 'visible') checkForUpdate(); }, 15 * 60 * 1000);
+  }
+
+  function showUpdateNotice() {
+    if (document.getElementById('pmUpdateNotice')) return;
+    var st = document.createElement('style');
+    st.textContent =
+      '#pmUpdateNotice{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;' +
+      'display:flex;align-items:center;gap:10px;width:min(520px,calc(100% - 20px));box-sizing:border-box;padding:10px 10px 10px 16px;border-radius:14px;' +
+      'background:#063d2b;color:#fff;font:600 14px/1.3 Inter,Arial,sans-serif;box-shadow:0 10px 30px #0004}' +
+      '#pmUpdateNotice span{flex:1;min-width:0}'+
+      '#pmUpdateNotice button{border:0;border-radius:10px;font:800 14px Inter,Arial,sans-serif;cursor:pointer;min-height:40px}' +
+      '#pmUpdateNotice .pmUpdGo{background:#fff;color:#063d2b;padding:8px 14px;white-space:nowrap}' +
+      '#pmUpdateNotice .pmUpdX{background:transparent;color:#fff;font-size:22px;padding:0 8px;line-height:1}';
+    document.head.appendChild(st);
+    var bar = document.createElement('div');
+    bar.id = 'pmUpdateNotice';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>Hay una versión nueva de ' + (IS_ADMIN ? 'Paw Mart Admin' : 'Paw Mart') + '.</span>' +
+      '<button type="button" class="pmUpdGo">Actualizar</button>' +
+      '<button type="button" class="pmUpdX" aria-label="Cerrar aviso">×</button>';
+    bar.querySelector('.pmUpdGo').addEventListener('click', function () { location.reload(); });
+    bar.querySelector('.pmUpdX').addEventListener('click', function () { bar.remove(); });
+    (document.body || document.documentElement).appendChild(bar);
   }
 
   var script = document.currentScript;
