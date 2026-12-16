@@ -1,7 +1,9 @@
 // Paw Mart · notify-admin
-// Envía al administrador los avisos que la base dejó en private.admin_email_outbox.
+// Envía los avisos que la base dejó en private.admin_email_outbox: al administrador
+// y, desde 2026-12-15, al postulante a vendedor con el paso que le falta.
 // No recibe datos: cualquier llamada solo hace que revise la cola. El destinatario
-// sale de private.admin_email_settings, nunca de la petición.
+// lo pone la base (private.admin_email_settings para el administrador, la cuenta
+// del postulante para su correo), nunca la petición.
 // Secretos: RESEND_API_KEY (lo guarda el dueño en Supabase). SUPABASE_DB_URL viene
 // incluido en todas las Edge Functions.
 import postgres from 'npm:postgres@3.4.5';
@@ -9,6 +11,8 @@ import { renderEmail, type AdminMail } from './render.ts';
 
 const FROM = 'Paw Mart <avisos@pawmart.cl>';
 const BATCH = 10;
+// Las respuestas del postulante llegan al correo de ayuda de Paw Mart.
+const SELLER_REPLY_TO = 'pawmartchile@gmail.com';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -24,7 +28,10 @@ async function sendOne(apiKey: string, mail: AdminMail): Promise<{ ok: boolean; 
         'Content-Type': 'application/json',
         'Idempotency-Key': `pawmart-admin-${mail.id}-${mail.attempt}`,
       },
-      body: JSON.stringify({ from: FROM, to: [mail.to], subject: mail.subject, html, text }),
+      body: JSON.stringify({
+        from: FROM, to: [mail.to], subject: mail.subject, html, text,
+        ...(mail.audience === 'seller' ? { reply_to: SELLER_REPLY_TO } : {}),
+      }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data?.id) return { ok: true, id: String(data.id) };

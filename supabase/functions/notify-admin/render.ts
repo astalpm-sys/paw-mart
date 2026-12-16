@@ -8,16 +8,56 @@ export type AdminMail = {
   intro: string;
   rows: [string, string][];
   quote: string | null;
+  // Correo al postulante a vendedor (desde 2026-12-15)
+  audience?: 'admin' | 'seller';
+  steps?: [string, string][];
+  outro?: string;
 };
 
 export const ADMIN_URL = 'https://pawmart.cl/admin/';
+// Abre la tienda con el Portal de vendedores a la vista.
+export const SELLER_PORTAL_URL = 'https://pawmart.cl/#vendedores';
+export const HELP_EMAIL = 'pawmartchile@gmail.com';
 
 function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+// Correo al postulante: pasos numerados y botón al Portal de vendedores.
+function renderSellerEmail(m: AdminMail): { html: string; text: string } {
+  const steps = (m.steps ?? []).map(([t, d], i) =>
+    `<tr><td style="vertical-align:top;padding:8px 12px 8px 0"><div style="width:28px;height:28px;border-radius:14px;background:#0f766e;color:#ffffff;font-weight:bold;font-size:15px;line-height:28px;text-align:center">${i + 1}</div></td>` +
+    `<td style="vertical-align:top;padding:8px 0"><div style="font-weight:bold;color:#101828;font-size:15px">${esc(t)}</div>` +
+    `<div style="color:#344054;font-size:14px;line-height:1.45;margin-top:2px">${esc(d)}</div></td></tr>`).join('');
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;padding:24px 16px">
+<div style="background:#ffffff;border-radius:12px;padding:24px">
+<div style="font-size:13px;color:#0f766e;font-weight:bold;margin-bottom:8px">Paw Mart · Portal de vendedores</div>
+<h1 style="font-size:20px;margin:0 0 8px;color:#101828">${esc(m.title)}</h1>
+<p style="margin:0 0 12px;color:#344054;line-height:1.5">${esc(m.intro)}</p>
+<div style="border:2px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 14px">
+<table style="border-collapse:collapse">${steps}</table>
+</div>
+<p style="margin:24px 0 0"><a href="${SELLER_PORTAL_URL}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:bold">Ir al Portal de vendedores</a></p>
+${m.outro ? `<p style="margin:16px 0 0;color:#344054;line-height:1.5">${esc(m.outro)}</p>` : ''}
+<p style="margin:12px 0 0;font-size:13px;color:#667085">¿Dudas? Escríbenos a <a href="mailto:${HELP_EMAIL}" style="color:#0f766e">${HELP_EMAIL}</a> o responde este correo.</p>
+</div>
+<p style="font-size:12px;color:#98a2b3;text-align:center;margin:16px 0 0">Recibes este correo porque se pidió una cuenta de vendedor en Paw Mart con esta dirección. Si no fuiste tú, puedes ignorarlo.</p>
+</div></body></html>`;
+  const text = [
+    m.title, '', m.intro, '',
+    ...(m.steps ?? []).map(([t, d], i) => `${i + 1}. ${t}: ${d}`),
+    '', `Portal de vendedores: ${SELLER_PORTAL_URL}`,
+    ...(m.outro ? ['', m.outro] : []),
+    '', `¿Dudas? Escríbenos a ${HELP_EMAIL} o responde este correo.`,
+    '', 'Recibes este correo porque se pidió una cuenta de vendedor en Paw Mart con esta dirección. Si no fuiste tú, puedes ignorarlo.',
+  ].join('\n');
+  return { html, text };
+}
+
 export function renderEmail(m: AdminMail): { html: string; text: string } {
+  if (m.audience === 'seller') return renderSellerEmail(m);
   const rows = (m.rows ?? []).map(([k, v]) =>
     `<tr><td style="padding:6px 12px 6px 0;color:#667085;vertical-align:top;white-space:nowrap">${esc(k)}</td>` +
     `<td style="padding:6px 0;color:#101828">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('');
