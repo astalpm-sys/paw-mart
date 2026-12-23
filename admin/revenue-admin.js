@@ -10,7 +10,7 @@
   titles.revenue='Cobros e ingresos';
   descriptions.revenue='Cobros a vendedores por planes, destacados y comisiones. Marca cada cobro como pagado cuando recibas el dinero.';
   titles.pricing='Tarifas y planes';
-  descriptions.pricing='Define la comisión por venta, la tarifa para destacar productos y el precio de los planes mensual y anual.';
+  descriptions.pricing='Define la comisión general por venta, la tarifa para destacar productos y los planes (precio y banner incluido).';
   titles.promotions='Promociones y destacados';
   descriptions.promotions='Productos destacados pagados por los vendedores. Se activan cuando marcas su cobro como pagado.';
   var CH=null,SUM=null,SET=null,FEAT=null,ST='pending',KIND='',FFILT='current',MSG='',BUSY={};
@@ -97,26 +97,29 @@
     var mTable=months.length?'<div class="tableWrap"><table class="table"><thead><tr><th>Mes</th><th>Planes</th><th>Destacados</th><th>Comisiones</th><th>Total</th></tr></thead><tbody>'+months.map(function(x){return '<tr><td>'+e(x.month)+'</td><td>'+money(x.subscription)+'</td><td>'+money(x.featured)+'</td><td>'+money(x.commission)+'</td><td><b>'+money(x.total)+'</b></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Aún no hay cobros pagados.</div>';
     var sellers=(SUM.sellers||[]);
     var planOpts=((SET&&SET.plans)||[]).map(function(p){return '<option value="'+e(p.code)+'">'+e(p.name)+'</option>'}).join('');
-    var sTable=sellers.length?'<div class="tableWrap"><table class="table"><thead><tr><th>Vendedor</th><th>Plan</th><th>Vence</th><th>Debe</th><th></th></tr></thead><tbody>'+sellers.map(function(s){return '<tr><td>'+e(s.seller)+'</td><td>'+(s.has_plan?badge('paid',s.plan_name||'Activo'):badge('pending',s.pending_plan?'Esperando pago':'Sin plan'))+'</td><td>'+day(s.plan_until)+'</td><td>'+money(s.owed)+'</td><td><select class="pmGrantPlan" data-seller="'+e(s.seller_id)+'">'+planOpts+'</select> <button class="btnGhost" data-act="pmgrant" data-id="'+e(s.seller_id)+'" data-name="'+e(s.seller)+'">Dar plan sin costo</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No hay vendedores activos.</div>';
+    var sTable=sellers.length?'<div class="tableWrap"><table class="table"><thead><tr><th>Vendedor</th><th>Plan</th><th>Vence</th><th>Comisión</th><th>Debe</th><th></th></tr></thead><tbody>'+sellers.map(function(s){return '<tr><td>'+e(s.seller)+'</td><td>'+(s.has_plan?badge('paid',s.plan_name||'Activo'):badge('pending',s.pending_plan?'Esperando pago':'Sin plan'))+'</td><td>'+day(s.plan_until)+'</td><td class="num">'+pctTxt(s.commission_effective)+' <small style="color:var(--muted)">'+(s.commission_percent==null?'general':'propia')+'</small><br><button class="btnGhost" data-act="pmcomm" data-id="'+e(s.seller_id)+'" data-name="'+e(s.seller)+'" data-cur="'+e(s.commission_percent==null?'':String(s.commission_percent))+'">Cambiar</button></td><td>'+money(s.owed)+'</td><td><select class="pmGrantPlan" data-seller="'+e(s.seller_id)+'">'+planOpts+'</select> <button class="btnGhost" data-act="pmgrant" data-id="'+e(s.seller_id)+'" data-name="'+e(s.seller)+'">Dar plan sin costo</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No hay vendedores activos.</div>';
     return warn+stats+'<section class="card"><h2>Cobros a vendedores</h2><div class="cardSub">Los cobros se crean solos: cuando un vendedor pide un plan o un destacado, y cuando marcas un pedido como pagado (comisión). Marca «pagado» solo cuando recibas el dinero: un plan o destacado se activa en ese momento. Cada cambio queda en la auditoría.</div>'+filt+table+'</section>'+
       '<div class="grid2"><section class="card"><h2>Ingresos por mes</h2><div class="cardSub">Cobros marcados como pagados, últimos 12 meses. Solo tú ves estos montos.</div>'+mTable+'</section>'+
-      '<section class="card"><h2>Planes de vendedores</h2><div class="cardSub">Puedes dar un plan sin costo, por ejemplo a tu propia tienda o como período de prueba.'+(SET&&SET.plan_required?' Exigir plan está <b>activado</b>: las tiendas sin plan no se muestran.':'')+'</div>'+sTable+'</section></div>'+
+      '<section class="card"><h2>Planes de vendedores</h2><div class="cardSub">Puedes dar un plan sin costo, por ejemplo a tu propia tienda o como período de prueba. En «Comisión» fijas el porcentaje de cada tienda (por ejemplo entre 7 % y 10 %); si no lo fijas, paga la comisión general de «Tarifas y planes».'+(SET&&SET.plan_required?' Exigir plan está <b>activado</b>: las tiendas sin plan no se muestran.':'')+'</div>'+sTable+'</section></div>'+
       '<div class="reqActions"><button class="btnGhost" data-act="pmrevreload">Actualizar</button></div>';
   }
 
   /* ---------- Tarifas y planes ---------- */
   function num(v){return v==null?'':String(v)}
+  function pctTxt(v){return v==null?'Por definir':String(Number(v)).replace('.',',')+' %'}
   function pricingPage(){
     if(!SET)return '<section class="card"><div class="empty"><div class="emptyIcon">◷</div>Cargando tarifas…</div></section>';
     if(SET.error)return '<section class="card"><div class="empty">No se pudieron cargar las tarifas.</div></section>';
-    var plans=(SET.plans||[]).map(function(p){return '<div class="reqCard pmPlanEdit" data-code="'+e(p.code)+'"><h3>'+(p.months===1?'Plan mensual':'Plan anual')+' <small style="color:var(--muted)">('+p.months+(p.months===1?' mes':' meses')+')</small></h3>'+
+    var plans=(SET.plans||[]).map(function(p){return '<div class="reqCard pmPlanEdit" data-code="'+e(p.code)+'"><h3>'+e(p.name)+' <small style="color:var(--muted)">('+p.months+(p.months===1?' mes':' meses')+')</small></h3>'+
       '<div class="reqGrid"><div class="field"><label>Nombre que ve el vendedor</label><input class="pmPName" maxlength="60" value="'+e(p.name)+'"></div>'+
       '<div class="field"><label>Precio en pesos (vacío = por definir)</label><input class="pmPPrice" inputmode="numeric" placeholder="Ej.: 9990" value="'+e(num(p.price))+'"></div>'+
       '<div class="field" style="grid-column:1/-1"><label>Descripción</label><input class="pmPDesc" maxlength="400" value="'+e(p.description||'')+'"></div>'+
-      '<div><label><input type="checkbox" class="pmPActive"'+(p.is_active?' checked':'')+'> Disponible para contratar</label></div></div></div>'}).join('');
+      '<div><label><input type="checkbox" class="pmPActive"'+(p.is_active?' checked':'')+'> Disponible para contratar</label></div>'+
+      '<div><label><input type="checkbox" class="pmPFeat"'+(p.featured_included?' checked':'')+'> Incluye destacar productos en el banner sin costo</label></div>'+
+      '<div class="field"><label>Cupo de productos en el banner (vacío = sin límite)</label><input class="pmPFeatLim" inputmode="numeric" placeholder="Ej.: 20" value="'+e(num(p.featured_limit))+'"></div></div></div>'}).join('');
     return '<section class="card"><h2>Comisión y destacados</h2><div class="cardSub">Deja un campo vacío si aún no defines el monto. Los cambios valen para cobros nuevos; los cobros ya creados mantienen su monto.</div>'+
-      '<div class="reqGrid"><div class="field"><label for="pmComm">Comisión por venta (%)</label><input id="pmComm" inputmode="decimal" placeholder="Ej.: 8" value="'+e(num(SET.commission_percent))+'"><small class="pmHelp">Se calcula sobre el valor de los productos de cada vendedor (sin despacho) cuando marcas un pedido como pagado. Máximo 50 %.</small></div>'+
-      '<div class="field"><label for="pmPpd">Destacar un producto: precio por día (pesos)</label><input id="pmPpd" inputmode="numeric" placeholder="Ej.: 1000" value="'+e(num(SET.featured_price_per_day))+'"><small class="pmHelp">El vendedor elige 3, 7, 14 o 30 días y ve el total antes de pedirlo.</small></div></div></section>'+
+      '<div class="reqGrid"><div class="field"><label for="pmComm">Comisión general por venta (%)</label><input id="pmComm" inputmode="decimal" placeholder="Ej.: 8" value="'+e(num(SET.commission_percent))+'"><small class="pmHelp">Vale para las tiendas sin comisión propia. La de cada tienda se fija en «Cobros e ingresos», en Planes de vendedores. Se calcula sobre el valor de los productos (sin despacho) cuando marcas un pedido como pagado. Máximo 50 %.</small></div>'+
+      '<div class="field"><label for="pmPpd">Destacar un producto: precio por día (pesos)</label><input id="pmPpd" inputmode="numeric" placeholder="Ej.: 1000" value="'+e(num(SET.featured_price_per_day))+'"><small class="pmHelp">El vendedor elige 3, 7, 14 o 30 días y ve el total antes de pedirlo. Si su plan incluye banner y le queda cupo, no paga.</small></div></div></section>'+
       '<section class="card"><h2>Planes de suscripción</h2><div class="cardSub">Cada vendedor ve estos planes en «Mi plan». El plan se activa cuando marcas su cobro como pagado.</div>'+plans+
       '<label style="display:block;margin-top:10px"><input type="checkbox" id="pmPlanReq"'+(SET.plan_required?' checked':'')+'> Exigir plan para vender: los productos de tiendas sin plan vigente no se muestran en la tienda.</label>'+
       '<small class="pmHelp">Hoy hay '+Number(SET.sellers_without_plan||0)+' tienda(s) activa(s) sin plan. Antes de activarlo, puedes darles un plan sin costo desde «Cobros e ingresos».</small></section>'+
@@ -126,7 +129,8 @@
   }
   async function saveSettings(btn){
     var plans=[].map.call(document.querySelectorAll('.pmPlanEdit'),function(c){return {code:c.dataset.code,name:c.querySelector('.pmPName').value.trim(),
-      price:c.querySelector('.pmPPrice').value.replace(/[.\s$]/g,'').trim(),description:c.querySelector('.pmPDesc').value.trim(),is_active:c.querySelector('.pmPActive').checked}});
+      price:c.querySelector('.pmPPrice').value.replace(/[.\s$]/g,'').trim(),description:c.querySelector('.pmPDesc').value.trim(),is_active:c.querySelector('.pmPActive').checked,
+      featured_included:c.querySelector('.pmPFeat').checked,featured_limit:c.querySelector('.pmPFeatLim').value.replace(/[.\s]/g,'').trim()}});
     var payload={commission_percent:document.getElementById('pmComm').value.replace(',','.').replace('%','').trim(),
       featured_price_per_day:document.getElementById('pmPpd').value.replace(/[.\s$]/g,'').trim(),
       plan_required:document.getElementById('pmPlanReq').checked,payment_instructions:document.getElementById('pmPayInstr').value,plans:plans};
@@ -158,7 +162,7 @@
   document.addEventListener('click',async function(ev){
     var a=ev.target.closest('#pageContent a[data-go="pricing"]');if(a){ev.preventDefault();ev.stopImmediatePropagation();MSG='';render('pricing');return}
     var b=ev.target.closest('button[data-act^="pm"]');if(!b)return;
-    var act=b.dataset.act,known=['pmpaid','pmcancelch','pmchst','pmchkind','pmrevreload','pmsaveset','pmgrant','pmfeatfilter','pmfeatreload','pmendfeat'];
+    var act=b.dataset.act,known=['pmpaid','pmcancelch','pmchst','pmchkind','pmrevreload','pmsaveset','pmgrant','pmfeatfilter','pmfeatreload','pmendfeat','pmcomm'];
     if(known.indexOf(act)<0)return;
     ev.stopImmediatePropagation();
     var r;
@@ -187,6 +191,13 @@
       if(reason===null)return;reason=reason.trim();if(!reason){alert('Escribe el motivo.');return}
       b.disabled=true;r=await SB.rpc('admin_grant_plan',{p_seller_id:b.dataset.id,p_plan_code:code,p_note:reason});
       MSG=r.error?'No se pudo: '+friendly(r.error):b.dataset.name+': '+r.data.message;SET=null;refreshAll();return;
+    }
+    if(act==='pmcomm'){
+      var val=prompt('Comisión de «'+b.dataset.name+'» en % (por ejemplo 7 o 7,5).\nDéjalo vacío para que pague la comisión general.\nVale para los pedidos que marques como pagados desde ahora.',b.dataset.cur.replace('.',','));
+      if(val===null)return;
+      var why3=prompt('Escribe el motivo (queda en la auditoría):','');if(why3===null)return;why3=why3.trim();if(!why3){alert('Escribe el motivo.');return}
+      b.disabled=true;r=await SB.rpc('admin_set_seller_commission',{p_seller_id:b.dataset.id,p_percent:val.trim(),p_note:why3});
+      MSG=r.error?'No se pudo: '+friendly(r.error):r.data.message;refreshAll();return;
     }
     if(act==='pmendfeat'){
       var why2=prompt('Vas a terminar ahora el destacado de «'+b.dataset.name+'». Si corresponde devolver dinero, hazlo por fuera.\nEscribe el motivo:','');
