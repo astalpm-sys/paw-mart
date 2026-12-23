@@ -1,5 +1,5 @@
-/* Paw Mart · «Mi plan» del vendedor (planes mensual y anual, comisión por
-   venta y cobros) y destacados pagados. Paw Mart marca cada pago a mano
+/* Paw Mart · «Mi plan» del vendedor (planes Esencial, Plus, Premium y Full,
+   comisión por venta de cada tienda, banner incluido en el plan y cobros) y destacados pagados. Paw Mart marca cada pago a mano
    mientras no exista pago en línea. Se carga después de claims.js. */
 (function(){
   'use strict';
@@ -38,8 +38,13 @@
     return LOADING;
   }
 
+  function bannerText(inc,lim){
+    if(!inc)return '';
+    return lim==null?'Banner sin límite incluido':'Hasta '+Number(lim)+' productos en el banner incluidos';
+  }
   function planStatusLine(p){
-    if(p.current)return '<span class="pmRxSt ok">'+esc(p.current.plan_name)+'</span> vigente hasta el <b>'+fday(p.current.ends_at)+'</b> ('+Number(p.current.days_left)+' días).'+
+    var base=p.current&&p.current.base_plan_name&&p.current.base_plan_name!==p.current.plan_name?' ('+esc(p.current.base_plan_name)+')':'';
+    if(p.current)return '<span class="pmRxSt ok">'+esc(p.current.plan_name)+'</span>'+base+' vigente hasta el <b>'+fday(p.current.ends_at)+'</b> ('+Number(p.current.days_left)+' días).'+
       (p.next?' Luego sigue '+esc(p.next.plan_name)+' hasta el '+fday(p.next.ends_at)+'.':'');
     return '<span class="pmRxSt '+(p.plan_required?'bad':'warn')+'">Sin plan activo</span>'+
       (p.plan_required?' Tus productos no se muestran en la tienda hasta que actives un plan.':'');
@@ -70,6 +75,7 @@
       var noPrice=pl.price==null;
       return '<div class="pmPlanCardItem"><b>'+esc(pl.name)+'</b><div class="pmPlanPrice">'+clp(pl.price)+(noPrice?'':'<small> / '+(pl.months===1?'mes':pl.months+' meses')+'</small>')+'</div>'+
         (pl.description?'<p>'+esc(pl.description)+'</p>':'')+
+        (pl.featured_included?'<p class="pmPlanBanner">★ '+esc(bannerText(true,pl.featured_limit))+'</p>':'')+
         '<button type="button" class="green" data-plan="'+esc(pl.code)+'" data-name="'+esc(pl.name)+'" data-price="'+esc(pl.price)+'"'+(noPrice||blocked?' disabled':'')+'>'+
         (noPrice?'Precio por definir':p.current?'Renovar con este plan':'Elegir este plan')+'</button></div>';
     }).join('')+'</div>'+(blocked?'<p class="pmHint">Ya tienes una solicitud esperando pago. Cancélala si quieres cambiar de plan.</p>':'')+
@@ -88,9 +94,22 @@
       (p.pending?'<div class="pmPlanBox pmPlanPending"><p><b>Solicitud esperando pago:</b> '+esc(p.pending.plan_name)+' · '+clp(p.pending.price)+(p.pending.charge_code?' · código <b>'+esc(p.pending.charge_code)+'</b>':'')+'</p>'+howToPay(p)+
         '<button type="button" class="navbtn" id="pmPlanCancel">Cancelar solicitud</button></div>':'')+
       '<h3>Planes</h3>'+planCards(p)+
-      '<h3>Comisión y destacados</h3><ul class="pmPlanFacts"><li><b>Comisión por venta:</b> '+pct(p.commission_percent)+(p.commission_percent!=null?' del valor de tus productos en cada pedido pagado (sin el despacho).':'.')+'</li>'+
-      '<li><b>Destacar un producto:</b> '+clp(p.featured_price_per_day)+(p.featured_price_per_day!=null?' por día.':'.')+' Lo pides más abajo en tu panel, en «Promocionar un producto en Paw Mart».</li></ul>'+
+      '<h3>Comisión y destacados</h3><ul class="pmPlanFacts"><li><b>Tu comisión por venta:</b> '+pct(p.commission_percent)+(p.commission_percent!=null?' del valor de tus productos en cada pedido pagado (sin el despacho).':'.')+'</li>'+
+      featuredFact(p)+'</ul>'+
       '<h3>Mis cobros</h3>'+(Number(p.pending_total)>0?'<p>Por pagar: <b>'+clp(p.pending_total)+'</b></p>'+(p.pending?'':howToPay(p)):'')+chargesTable(p.charges);
+  }
+  function featuredFact(p){
+    var paid=clp(p.featured_price_per_day)+(p.featured_price_per_day!=null?' por día':'');
+    if(p.featured_included){
+      var cupo=p.featured_limit==null?'Tu plan incluye destacar productos en el banner sin límite y sin costo.':
+        'Tu plan incluye hasta '+Number(p.featured_limit)+' productos destacados en el banner sin costo. Hoy usas '+Number(p.featured_used||0)+'.';
+      return '<li><b>Destacar un producto:</b> '+cupo+(p.featured_limit!=null?' Sobre ese cupo, cuesta '+paid+'.':'')+' Lo pides más abajo en tu panel, en «Promocionar un producto en Paw Mart».</li>';
+    }
+    return '<li><b>Destacar un producto:</b> '+paid+'. Con los planes Plus, Premium y Full viene incluido. Lo pides más abajo en tu panel, en «Promocionar un producto en Paw Mart».</li>';
+  }
+  function includedFree(){
+    var p=PLAN;if(!p||p.error||!p.featured_included)return false;
+    return p.featured_limit==null||Number(p.featured_used||0)<Number(p.featured_limit);
   }
   async function showMyPlan(){
     ensureUi();var sec=$('planSection'),out=$('planContent');if(!sec||!out)return;
@@ -126,6 +145,7 @@
   function sponsorPrice(){
     var el=$('pmSponsorPrice'),dur=$('sponsorDuration');if(!el||!dur)return;
     var ppd=PLAN&&!PLAN.error?PLAN.featured_price_per_day:undefined,btn=document.querySelector('.sponsorForm button[type="submit"],.sponsorForm button:not([type])');
+    if(includedFree()){if(btn)btn.disabled=false;el.innerHTML='<b>Incluido en tu plan:</b> sin costo. Se activa apenas lo pides.';return}
     if(ppd==null){el.textContent=PLAN?'Paw Mart aún no define la tarifa para destacar productos.':'';if(btn&&PLAN)btn.disabled=true;return}
     if(btn)btn.disabled=false;
     var d=Number(dur.value)||0;el.innerHTML='Total: <b>'+clp(ppd*d)+'</b> ('+d+' días × '+clp(ppd)+')';
@@ -137,7 +157,8 @@
     var form=document.querySelector('.sponsorForm');
     if(form&&!$('pmSponsorPrice')){var p=document.createElement('p');p.id='pmSponsorPrice';p.className='pmHint';form.insertAdjacentElement('afterend',p)}
     var note=document.querySelector('#sellerSponsorPanel .sponsorNote');
-    if(note)note.textContent='Al enviar la solicitud queda un cobro por pagar a Paw Mart. El destacado se activa cuando Paw Mart confirma tu pago y dura los días que elegiste. Puedes cancelarla mientras espera el pago. Este formulario no cobra nada.';
+    if(note)note.textContent=includedFree()?'Tu plan incluye destacar productos: el destacado se activa al enviar la solicitud, sin cobro, y dura los días que elegiste.':
+      'Al enviar la solicitud queda un cobro por pagar a Paw Mart. El destacado se activa cuando Paw Mart confirma tu pago y dura los días que elegiste. Puedes cancelarla mientras espera el pago. Este formulario no cobra nada.';
   }
   window.renderSponsorPanel=renderSponsorPanel=async function(){
     var select=$('sponsorProduct'),list=$('sponsorRequests');if(!select||!list)return;
@@ -147,13 +168,13 @@
     select.innerHTML='<option value="">Selecciona una publicación propia</option>'+mine.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
     if(mine.some(function(p){return p.id===selected}))select.value=selected;
     if(!isSeller()||!client()){list.innerHTML='<b>Mis solicitudes</b><p class="sponsorNote">Todavía no has enviado solicitudes de promoción.</p>';return}
-    if(!PLAN)await loadPlan();sponsorPrice();
+    if(!PLAN)await loadPlan();prepSponsorForm();sponsorPrice();
     var r=await client().rpc('list_my_sponsorship_requests');if(r.error){console.error(r.error);return}
     var names={};cache.forEach(function(p){names[p.id]=p.name});
     var reqs=r.data||[];
     list.innerHTML='<b>Mis solicitudes</b>'+(reqs.length?reqs.map(function(q){
       var when=q.status_code==='active'&&q.starts_at?(q.live?' · hasta el '+fday(q.ends_at):new Date(q.starts_at)>new Date()?' · desde el '+fday(q.starts_at):''):'';
-      return '<div class="sponsorRequest"><span>'+esc(names[q.product_id]||'Producto')+' · '+q.days+' días'+(q.price!=null?' · '+clp(q.price):'')+(q.charge_code&&q.status_code==='pending'?' · código '+esc(q.charge_code):'')+when+'</span>'+
+      return '<div class="sponsorRequest"><span>'+esc(names[q.product_id]||'Producto')+' · '+q.days+' días'+(q.price!=null?' · '+(Number(q.price)===0?'incluido en tu plan':clp(q.price)):'')+(q.charge_code&&q.status_code==='pending'?' · código '+esc(q.charge_code):'')+when+'</span>'+
         '<span><span class="sponsorStatus">'+esc(q.status)+'</span>'+(q.status_code==='pending'?' <button type="button" class="navbtn" data-sponsor-cancel="'+esc(q.id)+'">Cancelar</button>':'')+'</span></div>'}).join(''):'<p class="sponsorNote">Todavía no has enviado solicitudes de promoción.</p>');
   };
   window.requestSponsoredCampaign=requestSponsoredCampaign=async function(e){
@@ -162,12 +183,14 @@
     var cache=typeof sellerProductsCache!=='undefined'?sellerProductsCache:[];
     var product=cache.find(function(p){return p.id===$('sponsorProduct').value&&p.status==='Aprobado'});
     if(!product){alert('Selecciona una de tus publicaciones aprobadas.');return}
-    var days=Number($('sponsorDuration').value),ppd=PLAN&&PLAN.featured_price_per_day;
-    if(ppd!=null&&!confirm('Vas a pedir destacar «'+product.name+'» por '+days+' días.\nTotal: '+clp(ppd*days)+'. Se activa cuando Paw Mart confirme tu pago. Aquí no se cobra nada.\n¿Continuar?'))return;
+    var days=Number($('sponsorDuration').value),ppd=PLAN&&PLAN.featured_price_per_day,free=includedFree();
+    if(free&&!confirm('Vas a destacar «'+product.name+'» por '+days+' días.\nEstá incluido en tu plan: no tiene costo y se activa ahora.\n¿Continuar?'))return;
+    if(!free&&ppd!=null&&!confirm('Vas a pedir destacar «'+product.name+'» por '+days+' días.\nTotal: '+clp(ppd*days)+'. Se activa cuando Paw Mart confirme tu pago. Aquí no se cobra nada.\n¿Continuar?'))return;
     var r=await client().rpc('request_sponsorship',{p_product_id:product.id,p_days:days});
     if(r.error){alert(errMsg(r.error,'No pudimos registrar la solicitud. Inténtalo nuevamente.'));return}
+    var inc=r.data&&r.data.included;
     PLAN=null;await loadPlan();renderSponsorPanel();renderPlanCard();
-    alert('Solicitud registrada. Revisa «Mi plan» para ver el código del cobro y cómo pagar. No se ha realizado ningún cobro.');
+    alert(inc?'Listo: «'+product.name+'» ya está destacado en el banner, incluido en tu plan.':'Solicitud registrada. Revisa «Mi plan» para ver el código del cobro y cómo pagar. No se ha realizado ningún cobro.');
   };
 
   /* ---------- enganches ---------- */
@@ -184,7 +207,7 @@
   var css=document.createElement('style');
   css.textContent='.pmPlanGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}'+
     '.pmPlanCardItem{border:1px solid #e2e8e3;border-radius:14px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px}'+
-    '.pmPlanCardItem p{margin:0;color:#53645a;font-size:13px}.pmPlanCardItem button{margin-top:auto}.pmPlanCardItem button:disabled{opacity:.55;cursor:not-allowed}'+
+    '.pmPlanCardItem p{margin:0;color:#53645a;font-size:13px}.pmPlanCardItem p.pmPlanBanner{color:#06452f;font-weight:700}.pmPlanCardItem button{margin-top:auto}.pmPlanCardItem button:disabled{opacity:.55;cursor:not-allowed}'+
     '.pmPlanPrice{font-size:22px;font-weight:800;color:#06452f}.pmPlanPrice small{font-size:13px;font-weight:600;color:#5b6b62}'+
     '.pmPlanBox{border:1px solid #e2e8e3;border-radius:12px;padding:12px 14px;margin:8px 0;background:#fafcf9}.pmPlanPending{background:#fffaf0;border-color:#ead9b6}'+
     '.pmPlanPay{margin:8px 0}.pmPlanPay p{margin:4px 0}.pmPlanFacts{margin:6px 0 4px;padding-left:18px;line-height:1.6}'+
