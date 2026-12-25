@@ -132,7 +132,7 @@ update private.products
                        "options": ["atún", "atún con camarón", "pollo", "pollo con queso", "pollo con ostión"]}'::jsonb
  where id = '9f29f683-3301-41ed-acc0-f6a8201134f7';
 
--- Arena Catit Go Natural 5,6 kg a elección: un aroma por bolsa, natural o lavanda.
+-- Arena Catit 5,6 kg a elección: un aroma por bolsa, natural o lavanda.
 update private.products
    set choice_spec = '{"label": "Aroma", "picks": 1, "max_same": 1, "unit": "bolsa",
                        "options": ["natural", "lavanda"]}'::jsonb
