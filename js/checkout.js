@@ -152,7 +152,7 @@
   }
   function rxBadge(r){var cls=r.status==='approved'?'ok':r.status==='rejected'?'bad':'warn';return '<span class="pmRxSt '+cls+'">'+esc(r.status_label)+'</span>'}
 
-  function cartItems(){return (typeof cart!=='undefined'?cart:[]).filter(function(p){return p.id}).map(function(p){return {product_id:p.id,quantity:p.qty||1}})}
+  function cartItems(){return (typeof cart!=='undefined'?cart:[]).filter(function(p){return p.id}).map(function(p){var it={product_id:p.id,quantity:p.qty||1},ch=window.pmCartChoices&&window.pmCartChoices(p);if(ch)it.choices=ch;return it})}
 
   // ---- Modal genérico ---------------------------------------------------
   function modal(id,title){
@@ -284,7 +284,7 @@
       catch(err){btn.disabled=false;btn.textContent=PAYINFO&&PAYINFO.local_delivery?'Registrar pedido y ver datos de pago':'Registrar pedido';msg.textContent=errMsg(err,'No pudimos subir la receta. Inténtalo nuevamente.');return}
       buyer.prescription_paths=rxPaths;
     }
-    var r=await client().rpc('create_order_checkout',{p_items:cartItems(),p_buyer:buyer});
+    var r=await client().rpc('create_order_checkout_choices',{p_items:cartItems(),p_buyer:buyer});
     btn.textContent=PAYINFO&&PAYINFO.local_delivery?'Registrar pedido y ver datos de pago':'Registrar pedido';
     if(r.error){rxRemove(rxPaths);btn.disabled=false;msg.textContent=errMsg(r.error,'No pudimos registrar tu pedido. Inténtalo nuevamente.');return}
     var d=r.data||{};
