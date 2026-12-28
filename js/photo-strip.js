@@ -90,7 +90,7 @@
     function html(list,copy){
       return list.map(function(x){
         return '<button type="button" class="pmStripItem" data-pm-i="'+x.i+'"'+(copy?' tabindex="-1" aria-hidden="true"':' aria-label="Ver '+esc(x.name)+'"')+
-          '><img src="'+esc(x.src)+'" alt="" loading="lazy" decoding="async" draggable="false"></button>';
+          '><img src="'+esc(x.src)+'" alt="" loading="eager" decoding="async" draggable="false"></button>';
       }).join('');
     }
     if(reduce()){
