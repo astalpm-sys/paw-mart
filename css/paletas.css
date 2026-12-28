@@ -109,3 +109,10 @@ body.themeA.pal .pm-footer .footerHelpButton{background:var(--pl-help)!important
 
 /* Contador de fotos sobre la imagen */
 body.themeA.pal .photoCount{background:var(--pl-accent-dark)!important;color:#fff!important}
+
+/* Filtros */
+body.themeA.pal .pmFilterToggle{background:var(--pl-accent-dark)!important;color:#fff!important}
+body.themeA.pal .pmFilterActive b{color:var(--pl-accent-dark)!important}
+body.themeA.pal .pmFilterClear{background:var(--pl-soft)!important;color:var(--pl-accent-dark)!important}
+body.themeA.pal .categoryFilters .pmFilterDone{background:var(--pl-btn)!important;color:var(--pl-btn-ink)!important}
+body.themeA.pal.pmClinical .pmFilterToggle{background:var(--pl-cl-dark)!important}
