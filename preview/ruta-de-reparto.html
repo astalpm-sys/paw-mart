@@ -64,6 +64,7 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
 .pmRtPin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0F766E;color:#fff;font:800 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pmRtPin.start span{background:#0F172A}.pmRtPin.w1 span{background:#2563EB}.pmRtPin.w2 span{background:#7C3AED}.pmRtPin.wx span{background:#64748B}
 .pmRtPin.late span{box-shadow:0 0 0 3px #F59E0B}
+.pmRtPick[hidden]{display:none}
 
 </style></head><body>
 <header><div><h1>Ruta de reparto</h1><p>Vista previa con pedidos y direcciones de muestra. Nada de esto está publicado en pawmart.cl.</p></div></header>
@@ -246,7 +247,9 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
   function inBox(p){return p&&p.lat>=-35.70&&p.lat<=-35.20&&p.lng>=-71.95&&p.lng<=-71.35}
   /* Para buscar: sin depto, casa, block ni indicaciones. */
   function searchText(addr){
-    return String(addr||'').replace(/\s*(,|\s)\s*(depto\.?|dpto\.?|departamento|depa|casa|block|torre|of\.?|oficina|piso|#)\s*.*$/i,'').replace(/\s+/g,' ').trim();
+    var t=String(addr||'').replace(/\s*(,|\s)\s*(depto\.?|dpto\.?|departamento|depa|casa|block|torre|of\.?|oficina|piso|#)\s*.*$/i,'').replace(/\s+/g,' ').trim();
+    // En OpenStreetMap las calles numeradas de Talca se llaman «Calle 4 Oriente», «Calle 1 Sur»…
+    return t.replace(/^(\d{1,2})\s+(norte|sur|oriente|poniente)\b/i,'Calle $1 $2');
   }
 
   /* ---------- Servicios en vivo ---------- */
@@ -380,9 +383,13 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
       var order=R.planOrder(pts,M.durations,{respectWindows:S.respect,returnToStart:S.ret});
       var dm=/^(\d{1,2}):(\d{2})$/.exec(S.depart||''),dep=dm?Number(dm[1])*60+Number(dm[2]):12*60;
       var sch=R.schedule(order,M.durations,dep,SERVICE_MIN,S.ret);
+      // Si llega antes del horario del comprador, la entrega queda para el inicio de su horario.
+      var tt=dep,pv=0;sch.stops.forEach(function(st){var w=R.windowRange(pts[st.idx].window);tt+=M.durations[pv][st.idx]/60;st.drive=tt;
+        if(w&&tt<w[0]){st.wait=w[0]-tt;tt=w[0]}st.arrive=tt;tt+=SERVICE_MIN;pv=st.idx});
+      sch.end=tt+(S.ret&&order.length?M.durations[pv][0]/60:0);
       var dist=0,prev=0;order.forEach(function(i){dist+=M.distances[prev][i];prev=i});if(S.ret&&order.length)dist+=M.distances[prev][0];
       var stops=sch.stops.map(function(s){var o=ok[s.idx-1],p=point(o),w=R.windowRange(o.delivery_window);
-        return {o:o,p:p,arrive:s.arrive,leg:s.legSeconds,late:!!(w&&s.arrive>w[1]),early:!!(w&&s.arrive<w[0])}});
+        return {o:o,p:p,arrive:s.arrive,leg:s.legSeconds,late:!!(w&&s.arrive>w[1]),wait:s.wait||0}});
       var ordered=[pts[0]].concat(order.map(function(i){return pts[i]}));if(S.ret)ordered.push(pts[0]);
       var line=null;try{line=await env.geometry(ordered)}catch(x){}
       S.busy='';
@@ -405,12 +412,12 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
     }
     function stopRow(s,i){
       var o=s.o,sd=o.shipping_data||{},w=WIN_LABEL[o.delivery_window]||'Sin horario',phone=String(o.buyer_phone||'').replace(/[^\d+]/g,'');
-      var warn=s.late?'<span class="pmRtWarn">Llega fuera de su horario ('+e(w)+')</span>':s.early?'<span class="pmRtMuted">Llega antes de su horario: puedes esperar o llamar</span>':'';
+      var warn=s.late?'<span class="pmRtWarn">Llega después de su horario ('+e(w)+')</span>':s.wait>=5?'<span class="pmRtWarn">Llegas a las '+hhmm(s.arrive-s.wait)+', antes de su horario: entregas a las '+hhmm(s.arrive)+' o llama para adelantar</span>':'';
       var check=s.p.src==='buscado'&&!s.p.exact;
       return '<li class="pmRtStop'+(S.pick&&S.pick.id===o.id?' picking':'')+'"><span class="pmRtNum w'+(R.WINDOW_ORDER[o.delivery_window]==null?'x':R.WINDOW_ORDER[o.delivery_window])+'">'+(i+1)+'</span><div>'+
         '<div><b>'+e(sd.address||'')+'</b>'+(sd.notes?' <span class="pmRtMuted">· '+e(sd.notes)+'</span>':'')+'</div>'+
         '<div>'+e(o.code)+' · '+e(o.buyer_name||'')+(phone?' · <a href="tel:'+e(phone)+'">'+e(o.buyer_phone)+'</a>':'')+'</div>'+
-        '<div><span class="pmRtTag">'+e(w)+'</span> Llegada aprox. <b>'+hhmm(s.arrive)+'</b> · '+durTxt(s.leg)+' desde la parada anterior '+warn+'</div>'+
+        '<div><span class="pmRtTag">'+e(w)+'</span> Entrega aprox. <b>'+hhmm(s.arrive)+'</b> · '+durTxt(s.leg)+' desde la parada anterior '+warn+'</div>'+
         '<div class="pmRtMuted'+(check?' pmRtWarn':'')+'">'+e(srcTxt(s.p))+'</div>'+
         '<div class="pmRtBtns"><a class="btnGhost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+s.p.lat.toFixed(6)+','+s.p.lng.toFixed(6)+'">Google Maps</a>'+
         '<a class="btnGhost" target="_blank" rel="noopener" href="'+e(R.wazeLink(s.p))+'">Waze</a>'+
@@ -424,8 +431,8 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
       var links=r.links.map(function(l,k){return '<a class="btnOk" target="_blank" rel="noopener" href="'+e(l.url)+'">'+(r.links.length>1?'Google Maps · paradas '+l.from+' a '+Math.min(l.to,r.stops.length)+(l.to>r.stops.length?' y regreso':''):'Abrir la ruta en Google Maps')+'</a>'}).join('');
       var src=r.source==='osrm'?(r.partial?'Tiempos de manejo por calles (algunos tramos estimados en línea recta).':'Tiempos de manejo por calles, sin tráfico.'):'No respondió el servicio de rutas: tiempos estimados en línea recta a 25 km/h.';
       return '<section class="card pmRtRes"><h2>Orden de entrega</h2>'+
-        '<div class="pmRtSum"><div><strong>'+r.stops.length+'</strong><span>'+(r.stops.length===1?'parada':'paradas')+'</span></div><div><strong>'+kmTxt(r.dist)+'</strong><span>recorrido</span></div><div><strong>'+durTxt(r.drive)+'</strong><span>manejando</span></div><div><strong>'+hhmm(r.end)+'</strong><span>'+(S.ret?'de vuelta en la partida':'última entrega lista')+'</span></div></div>'+
-        '<p class="pmRtMuted">'+src+' Sales a las '+hhmm(r.dep)+' y se cuentan '+SERVICE_MIN+' minutos en cada entrega.'+(S.respect?' Primero 12 a 16 h, luego 16 a 19 h y 19 a 21 h; los «por acordar» van donde menos alargan.':'')+'</p>'+
+        '<div class="pmRtSum"><div><strong>'+r.stops.length+'</strong><span>'+(r.stops.length===1?'parada':'paradas')+'</span></div><div><strong>'+kmTxt(r.dist)+'</strong><span>recorrido</span></div><div><strong>'+durTxt(r.drive)+'</strong><span>manejando</span></div><div><strong>'+hhmm(r.end)+'</strong><span>'+(S.ret?'de vuelta en la partida':'termina la última entrega')+'</span></div></div>'+
+        '<p class="pmRtMuted">'+src+' Sales a las '+hhmm(r.dep)+', se cuentan '+SERVICE_MIN+' minutos en cada entrega y, si llegas antes del horario de un comprador, la hora de entrega pasa al inicio de su horario.'+(S.respect?' Primero 12 a 16 h, luego 16 a 19 h y 19 a 21 h; los «por acordar» van donde menos alargan.':'')+'</p>'+
         '<div class="pmRtBtns pmRtMain">'+links+'</div>'+(r.links.length>1?'<p class="pmRtMuted">Google Maps abre hasta 10 paradas por enlace, por eso la ruta va en tramos: abre el siguiente al terminar el anterior.</p>':'')+
         lost+'<ol class="pmRtList"><li class="pmRtStop start"><span class="pmRtNum p">P</span><div><b>Partida</b> · '+startTxt()+'</div></li>'+r.stops.map(stopRow).join('')+
         (S.ret?'<li class="pmRtStop start"><span class="pmRtNum p">P</span><div><b>Regreso</b> a la partida</div></li>':'')+'</ol></section>';
@@ -440,6 +447,7 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
         '<div class="pmRtRow"><input id="pmRtStartIn" maxlength="200" placeholder="Otra dirección de partida en Talca" aria-label="Otra dirección de partida"><button type="button" class="btnGhost" data-rt="startSearch">Usar esta dirección</button></div>'+
         '<div class="pmRtBtns"><button type="button" class="btnGhost" data-rt="gps">Usar mi ubicación actual</button><button type="button" class="btnGhost" data-rt="startPick">Marcar en el mapa</button>'+
         (S.start.kind!=='default'||S.start.label!==DEFAULT_START?'<button type="button" class="btnGhost" data-rt="startReset">Volver a '+e(DEFAULT_START)+'</button>':'')+'</div>'+
+        (S.start.approx&&S.start.lat!=null?'<div class="pmRtLost">El mapa de Talca no tiene el número de la dirección de partida, así que la «P» quedó solo en la calle. Toca «Marcar en el mapa» y elige el lugar exacto: queda guardado en este equipo.</div>':'')+
         '<label class="pmRtChk"><input type="checkbox" id="pmRtRet"'+(S.ret?' checked':'')+'> Volver al punto de partida al terminar</label></section>'+
         '<section class="card"><h2>Pedidos para repartir</h2>'+
         '<div class="pmRtFilters"><label class="pmRtChk"><input type="checkbox" id="pmRtTodo"'+(S.todo?' checked':'')+'> Pagados por despachar</label><label class="pmRtChk"><input type="checkbox" id="pmRtRoute"'+(S.route?' checked':'')+'> En reparto</label>'+
@@ -472,7 +480,7 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
         L.polyline(r.line,{color:'#0F766E',weight:5,opacity:.8,dashArray:r.straightLine?'8 8':null}).addTo(layer);
         r.stops.forEach(function(s,i){var w=R.WINDOW_ORDER[s.o.delivery_window];
           L.marker([s.p.lat,s.p.lng],{icon:icon(i+1,'w'+(w==null?'x':w)+(s.late?' late':'')),title:s.o.code}).addTo(layer)
-            .bindPopup('<b>'+(i+1)+'. '+e((s.o.shipping_data||{}).address||'')+'</b><br>'+e(s.o.code)+' · llegada aprox. '+hhmm(s.arrive));
+            .bindPopup('<b>'+(i+1)+'. '+e((s.o.shipping_data||{}).address||'')+'</b><br>'+e(s.o.code)+' · entrega aprox. '+hhmm(s.arrive));
           bounds.push([s.p.lat,s.p.lng])});
       }else{
         (S.orders||[]).filter(function(o){return wanted(o)&&S.sel[o.id]}).forEach(function(o){var p=point(o);if(p&&p.lat!=null){L.marker([p.lat,p.lng],{icon:icon('•','wx')}).addTo(layer);bounds.push([p.lat,p.lng])}});
@@ -579,7 +587,9 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
   function $(id){return document.getElementById(id)}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function inBox(p){return p&&p.lat>=-35.70&&p.lat<=-35.20&&p.lng>=-71.95&&p.lng<=-71.35}
-  function clean(t){return String(t||'').replace(/\s*(,|\s)\s*(depto\.?|dpto\.?|departamento|depa|casa|block|torre|of\.?|oficina|piso|#)\s*.*$/i,'').replace(/\s+/g,' ').trim()}
+  function clean(t){t=String(t||'').replace(/\s*(,|\s)\s*(depto\.?|dpto\.?|departamento|depa|casa|block|torre|of\.?|oficina|piso|#)\s*.*$/i,'').replace(/\s+/g,' ').trim();
+    // En OpenStreetMap las calles numeradas de Talca se llaman «Calle 4 Oriente», «Calle 1 Sur»…
+    return t.replace(/^(\d{1,2})\s+(norte|sur|oriente|poniente)\b/i,'Calle $1 $2')}
   function msg(t,warn){var m=$('coGeoMsg');if(m){m.textContent=t||'';m.classList.toggle('pmGeoWarn',!!warn)}}
 
   function css(){
@@ -651,6 +661,7 @@ button,a.btnOk,a.btnGhost{font:inherit;cursor:pointer;border:0}
       var d=await r.json();
       if(!d||!d.length){msg('No encontré esa dirección. Toca en el mapa el lugar de tu casa.',true);return}
       setPoint({lat:Number(d[0].lat),lng:Number(d[0].lon)},'search',true);
+      if(d[0].addresstype!=='house')msg('Encontré tu calle, pero no el número: toca tu casa en el mapa o arrastra el punto hasta ella.',true);
     }catch(x){msg('La búsqueda no respondió. Toca en el mapa el lugar de tu casa.',true)}
   }
   function gps(){

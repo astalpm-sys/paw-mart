@@ -15,7 +15,9 @@
   function $(id){return document.getElementById(id)}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function inBox(p){return p&&p.lat>=-35.70&&p.lat<=-35.20&&p.lng>=-71.95&&p.lng<=-71.35}
-  function clean(t){return String(t||'').replace(/\s*(,|\s)\s*(depto\.?|dpto\.?|departamento|depa|casa|block|torre|of\.?|oficina|piso|#)\s*.*$/i,'').replace(/\s+/g,' ').trim()}
+  function clean(t){t=String(t||'').replace(/\s*(,|\s)\s*(depto\.?|dpto\.?|departamento|depa|casa|block|torre|of\.?|oficina|piso|#)\s*.*$/i,'').replace(/\s+/g,' ').trim();
+    // En OpenStreetMap las calles numeradas de Talca se llaman «Calle 4 Oriente», «Calle 1 Sur»…
+    return t.replace(/^(\d{1,2})\s+(norte|sur|oriente|poniente)\b/i,'Calle $1 $2')}
   function msg(t,warn){var m=$('coGeoMsg');if(m){m.textContent=t||'';m.classList.toggle('pmGeoWarn',!!warn)}}
 
   function css(){
@@ -87,6 +89,7 @@
       var d=await r.json();
       if(!d||!d.length){msg('No encontré esa dirección. Toca en el mapa el lugar de tu casa.',true);return}
       setPoint({lat:Number(d[0].lat),lng:Number(d[0].lon)},'search',true);
+      if(d[0].addresstype!=='house')msg('Encontré tu calle, pero no el número: toca tu casa en el mapa o arrastra el punto hasta ella.',true);
     }catch(x){msg('La búsqueda no respondió. Toca en el mapa el lugar de tu casa.',true)}
   }
   function gps(){

@@ -44,3 +44,4 @@
 .pmRtPin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0F766E;color:#fff;font:800 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pmRtPin.start span{background:#0F172A}.pmRtPin.w1 span{background:#2563EB}.pmRtPin.w2 span{background:#7C3AED}.pmRtPin.wx span{background:#64748B}
 .pmRtPin.late span{box-shadow:0 0 0 3px #F59E0B}
+.pmRtPick[hidden]{display:none}
