@@ -1,0 +1,108 @@
+/* Paw Mart · Paletas de color en prueba (cupcake, gatos, menta).
+   Se activa con la clase pal-<nombre> en <body>. Los textos usan tonos oscuros
+   de la misma familia para que se lean bien sobre colores pastel. */
+body.pal-cupcake{--pl-bg:#FEF6F0;--pl-top:#F7C7D9;--pl-top-ink:#4A2338;--pl-help:#FDEBDD;--pl-help-ink:#4A2338;
+ --pl-logo:#8C3B66;--pl-logo-soft:#FBE3EC;--pl-accent:#8C3B66;--pl-accent-dark:#6B2B4D;--pl-soft:#FBE3EC;--pl-border:#F0DDE3;--pl-border2:#E2C9D3;
+ --pl-btn:#F7C7D9;--pl-btn-ink:#4A2338;--pl-btn-hover:#F2B3CB;--pl-badge:#D9CDE4;--pl-badge-ink:#3D2A52;
+ --pl-ban:linear-gradient(110deg,#F7C7D9,#FDEBDD 58%,#D9CDE4);--pl-ban-ink:#3B2233;--pl-ban-ink2:#5E3A4E;--pl-ban-chip:#FFFFFF;--pl-ban-chip-ink:#8C3B66;
+ --pl-cl:#2B5F82;--pl-cl-dark:#1F4763;--pl-cl-soft:#E4F1F8;--pl-cl-border:#A6CCE3;--pl-cl-btn:#A6CCE3;--pl-cl-btn-ink:#16324A;
+ --pl-cl-ban:linear-gradient(110deg,#A6CCE3,#B9E3DD 58%,#E4F1F8);--pl-cl-ban-ink:#16324A;--pl-cl-ban-ink2:#2E4F66;
+ --pl-t1:#E3F4F1;--pl-t2:#FBE3EC;--pl-t3:#E4F1F8;--pl-t4:#EFE9F5;--pl-t5:#FEF2E8;--pl-t6:#E3F4F1;
+ --pl-foot:#3B2233;--pl-foot-ink:#FBE3EC;--pl-foot-ink2:#E7CFDA;--pl-focus:#C4628F}
+body.pal-gatos{--pl-bg:#FFF6ED;--pl-top:#956074;--pl-top-ink:#FFFFFF;--pl-help:#F8A928;--pl-help-ink:#3D2412;
+ --pl-logo:#7A4A5E;--pl-logo-soft:#FEDDBE;--pl-accent:#7A4A5E;--pl-accent-dark:#5E3646;--pl-soft:#FEEBD8;--pl-border:#F3E1D0;--pl-border2:#E8CDB5;
+ --pl-btn:#F8A928;--pl-btn-ink:#3D2412;--pl-btn-hover:#E67F06;--pl-badge:#956074;--pl-badge-ink:#FFFFFF;
+ --pl-ban:linear-gradient(110deg,#F8A928,#FAC38A 55%,#FEDDBE);--pl-ban-ink:#3D2412;--pl-ban-ink2:#5C3A1E;--pl-ban-chip:#FFFFFF;--pl-ban-chip-ink:#7A4A5E;
+ --pl-cl:#7A4A5E;--pl-cl-dark:#5E3646;--pl-cl-soft:#F7E9EC;--pl-cl-border:#CE9695;--pl-cl-btn:#956074;--pl-cl-btn-ink:#FFFFFF;
+ --pl-cl-ban:linear-gradient(110deg,#7E4C61,#956074 50%,#CE9695);--pl-cl-ban-ink:#FFFFFF;--pl-cl-ban-ink2:#FBEAEE;
+ --pl-t1:#FEDDBE;--pl-t2:#FDE4E3;--pl-t3:#FEEBD8;--pl-t4:#F4E6EA;--pl-t5:#FDE4E3;--pl-t6:#FFF0DF;
+ --pl-foot:#5E3646;--pl-foot-ink:#FFF6ED;--pl-foot-ink2:#F1D9DF;--pl-focus:#E67F06}
+body.pal-menta{--pl-bg:#FCF5EC;--pl-top:#B8CEC2;--pl-top-ink:#23423A;--pl-help:#FDB3A4;--pl-help-ink:#4A2018;
+ --pl-logo:#3E6B5A;--pl-logo-soft:#E3ECE6;--pl-accent:#3E6B5A;--pl-accent-dark:#2F5345;--pl-soft:#E8EFEA;--pl-border:#E5E3D8;--pl-border2:#D1DBCD;
+ --pl-btn:#FDB3A4;--pl-btn-ink:#4A2018;--pl-btn-hover:#F99D8A;--pl-badge:#B8CEC2;--pl-badge-ink:#23423A;
+ --pl-ban:linear-gradient(110deg,#FDB3A4,#EBC8B4 55%,#F8E6CE);--pl-ban-ink:#4A2018;--pl-ban-ink2:#6A3A2C;--pl-ban-chip:#FFFFFF;--pl-ban-chip-ink:#A4432F;
+ --pl-cl:#3E6B5A;--pl-cl-dark:#2F5345;--pl-cl-soft:#EAF1EC;--pl-cl-border:#B8CEC2;--pl-cl-btn:#B8CEC2;--pl-cl-btn-ink:#23423A;
+ --pl-cl-ban:linear-gradient(110deg,#B8CEC2,#D1DBCD 55%,#F8E6CE);--pl-cl-ban-ink:#23423A;--pl-cl-ban-ink2:#3E5A50;
+ --pl-t1:#E8EFEA;--pl-t2:#FDE3DC;--pl-t3:#F8EEDF;--pl-t4:#F5E3D9;--pl-t5:#FDE3DC;--pl-t6:#EEF2EB;
+ --pl-foot:#2F4A41;--pl-foot-ink:#F8E6CE;--pl-foot-ink2:#D1DBCD;--pl-focus:#E0806C}
+
+/* Variables del tema base */
+body.pal{--g:var(--pl-accent);--g2:var(--pl-accent);--a-teal:var(--pl-accent);--a-teal-dark:var(--pl-accent-dark);--a-teal-soft:var(--pl-soft);
+ --a-bg:var(--pl-bg);--cream:var(--pl-bg);--a-border:var(--pl-border);--a-border2:var(--pl-border2)}
+body.themeA.pal{background:var(--pl-bg)!important}
+body.themeA.pal :focus-visible{outline-color:var(--pl-focus)!important}
+
+/* Franja superior y cabecera */
+body.themeA.pal .top{background:var(--pl-top)!important;color:var(--pl-top-ink)!important}
+body.themeA.pal .top *{color:inherit}
+body.themeA.pal .top .helpLink{background:var(--pl-help)!important;color:var(--pl-help-ink)!important;box-shadow:0 2px 7px #00000018!important}
+body.themeA.pal .top .helpLink:hover{filter:brightness(.96)}
+body.themeA.pal .logo{color:var(--pl-logo)!important}
+body.themeA.pal .logo small{background:var(--pl-logo-soft)!important;color:var(--pl-accent-dark)!important}
+body.themeA.pal .navbtn[onclick="showCart()"],body.themeA.pal .navbtn[onclick="showCart()"] b{background:var(--pl-btn)!important;color:var(--pl-btn-ink)!important}
+body.themeA.pal .navbtn[onclick="showCart()"] b{background:transparent!important}
+
+/* Botones */
+body.themeA.pal .green,body.themeA.pal button.green{background:var(--pl-btn)!important;color:var(--pl-btn-ink)!important}
+body.themeA.pal .green:hover,body.themeA.pal button.green:hover{background:var(--pl-btn-hover)!important}
+body.themeA.pal .cart{background:var(--pl-btn)!important;color:var(--pl-btn-ink)!important;box-shadow:0 6px 18px #00000022!important}
+body.themeA.pal .heroGhost{border-color:var(--pl-accent)!important;color:var(--pl-accent)!important;background:#fff!important}
+
+/* Portada: tarjetas de especies */
+body.themeA.pal .tileDog{background:var(--pl-t1)}body.themeA.pal .tileCat{background:var(--pl-t2)}body.themeA.pal .tileBird{background:var(--pl-t3)}
+body.themeA.pal .tileRodent{background:var(--pl-t4)}body.themeA.pal .tileRabbit{background:var(--pl-t5)}body.themeA.pal .tileOther{background:var(--pl-t6)}
+
+/* Selector de sección */
+body.themeA.pal .pmSwitch{border-color:var(--pl-border)!important}
+body.themeA.pal .pmSwitch button[aria-pressed="true"]{background:var(--pl-btn)!important;color:var(--pl-btn-ink)!important}
+body.themeA.pal .pmSwitch button[aria-pressed="true"] small{color:var(--pl-btn-ink)!important;opacity:.85}
+body.themeA.pal .pmSwitch button.pmSwClinical[aria-pressed="true"]{background:var(--pl-cl-btn)!important;color:var(--pl-cl-btn-ink)!important}
+body.themeA.pal .pmSwitch button.pmSwClinical[aria-pressed="true"] small{color:var(--pl-cl-btn-ink)!important;opacity:.85}
+body.themeA.pal .pmSwitch button:focus-visible{outline-color:var(--pl-focus)!important}
+body.themeA.pal .pmClinicalIntro{background:var(--pl-cl-soft)!important;border-color:var(--pl-cl-border)!important;color:var(--pl-cl-dark)!important}
+
+/* Banner «Oferta destacada» (mascotas) */
+body.themeA.pal .offerBanner{background:var(--pl-ban)!important;color:var(--pl-ban-ink)!important;box-shadow:0 8px 24px #0000001a!important}
+body.themeA.pal .offerBanner .offerEyebrow{background:#ffffff8c!important;border-color:#ffffffb3!important;color:var(--pl-ban-ink)!important}
+body.themeA.pal .offerBanner .offerCopy h2,body.themeA.pal .offerBanner .offerPrice .offerFinal strong{color:var(--pl-ban-ink)!important}
+body.themeA.pal .offerBanner .offerCopy p,body.themeA.pal .offerBanner .offerPrice .offerOriginal,body.themeA.pal .offerBanner .offerPrice .offerFinal,body.themeA.pal .offerBanner .offerPrice del{color:var(--pl-ban-ink2)!important}
+body.themeA.pal .offerBanner .offerDiscount{background:var(--pl-ban-chip)!important;color:var(--pl-ban-chip-ink)!important}
+body.themeA.pal .offerBanner #offerActionButton{background:#fff!important;color:var(--pl-ban-ink)!important}
+body.themeA.pal .offerBanner .offerPause{background:#ffffff8c!important;color:var(--pl-ban-ink)!important;border-color:#ffffffb3!important}
+body.themeA.pal .offerBanner .offerDots button{background:#00000026!important}
+body.themeA.pal .offerBanner .offerDots button.active{background:var(--pl-ban-ink)!important}
+body.themeA.pal .offerBanner .offerArrow{background:#ffffffb3!important;color:var(--pl-ban-ink)!important}
+body.themeA.pal .offerBanner .offerVisual{background:#fff!important}
+
+/* Banner «Oferta destacada» (insumos) */
+body.themeA.pal .offerBanner.pmClinicalBanner{background:var(--pl-cl-ban)!important;color:var(--pl-cl-ban-ink)!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerEyebrow{color:var(--pl-cl-ban-ink)!important;background:#ffffff33!important;border-color:#ffffff66!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerCopy h2,body.themeA.pal .offerBanner.pmClinicalBanner .offerPrice .offerFinal strong{color:var(--pl-cl-ban-ink)!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerCopy p,body.themeA.pal .offerBanner.pmClinicalBanner .offerPrice .offerOriginal,body.themeA.pal .offerBanner.pmClinicalBanner .offerPrice .offerFinal,body.themeA.pal .offerBanner.pmClinicalBanner .offerPrice del{color:var(--pl-cl-ban-ink2)!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerDiscount,body.themeA.pal .offerBanner.pmClinicalBanner #offerActionButton{background:#fff!important;color:var(--pl-cl-dark)!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerPause{color:var(--pl-cl-ban-ink)!important;background:#ffffff33!important;border-color:#ffffff66!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerDots button.active{background:var(--pl-cl-ban-ink)!important}
+body.themeA.pal .offerBanner.pmClinicalBanner .offerArrow{background:#ffffffb3!important;color:var(--pl-cl-dark)!important}
+
+/* Cinta de fotos */
+body.themeA.pal .pmStrip{border-color:var(--pl-border)!important}
+body.themeA.pal .pmStripItem{border-color:var(--pl-border)!important}
+body.themeA.pal .pmStripItem:hover{border-color:var(--pl-accent)!important}
+body.themeA.pal .pmStripPrice b{color:var(--pl-accent)!important}
+body.themeA.pal.pmClinical .pmStripPrice b{color:var(--pl-cl)!important}
+body.themeA.pal.pmClinical .pmStripItem:hover{border-color:var(--pl-cl)!important}
+
+/* Tarjetas de productos */
+body.themeA.pal .product .badge{background:var(--pl-badge)!important;color:var(--pl-badge-ink)!important}
+body.themeA.pal .product .price{color:var(--pl-accent)!important}
+body.themeA.pal .product>button{color:var(--pl-accent-dark)!important;border-color:var(--pl-border2)!important;background:var(--pl-soft)!important}
+body.themeA.pal .product>button:hover{background:var(--pl-btn)!important;color:var(--pl-btn-ink)!important;border-color:var(--pl-btn)!important}
+body.themeA.pal.pmClinical #shop h2{color:var(--pl-cl-dark)!important}
+body.themeA.pal.pmClinical .product .price{color:var(--pl-cl)!important}
+body.themeA.pal.pmClinical .product .badge{background:var(--pl-cl-btn)!important;color:var(--pl-cl-btn-ink)!important}
+body.themeA.pal .pmShopSide button{color:var(--pl-accent)!important;border-color:var(--pl-border2)!important}
+
+/* Pie de página */
+body.themeA.pal .pm-footer{background:var(--pl-foot)!important;color:var(--pl-foot-ink)!important}
+body.themeA.pal .pm-footer p{color:var(--pl-foot-ink2)!important}
+body.themeA.pal .pm-footer .footerHelpButton{background:var(--pl-help)!important;color:var(--pl-help-ink)!important}
