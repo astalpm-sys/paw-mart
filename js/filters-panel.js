@@ -19,7 +19,8 @@
     // computador: cerrado, el catálogo usa todo el ancho (sin la columna lateral vacía)
     'body.themeA .pmCatalog.pmCatalogWide{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}'+
     'body.themeA .pmCatalog .categoryFilters.pmFiltersClosed{position:static!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:row!important;padding:10px 12px!important}'+
-    '@media(min-width:1101px){body.themeA .pmCatalog.pmCatalogWide .products{grid-template-columns:repeat(4,minmax(0,1fr))!important}}'+
+    // 3 por fila (antes 4) para que las fotos se vean más grandes
+    '@media(min-width:1101px){body.themeA .pmCatalog.pmCatalogWide .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}}'+
     '@media(min-width:901px) and (max-width:1100px){body.themeA .pmCatalog.pmCatalogWide .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}}'+
     '.categoryFilters .filterIntro h3{display:none!important}'+
     '.categoryFilters .pmFilterBar{grid-column:1/-1;flex:1 1 100%;width:100%;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}'+
