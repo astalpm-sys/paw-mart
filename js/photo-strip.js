@@ -4,6 +4,8 @@
    cinta transportadora. Cada foto lleva su precio debajo (oferta y normal tachado). Se detiene solo mientras el mouse está
    encima o el dedo la toca, para poder elegir; al tocar una foto se abre la ficha.
    Con «reducir movimiento» activado en el equipo se mueve aún más lento.
+   Reemplaza al banner «Oferta destacada», que queda oculto; los productos destacados
+   (patrocinados) van primero en la cinta y «Ofertas 🔥» del menú lleva a la cinta.
    Solo muestra lo que ya cargó la tienda: no cambia la base de datos.
    Se carga al final, después de sections.js. */
 (function(){
@@ -20,21 +22,23 @@
     '.pmStrip{position:relative;margin:14px 4% 0;padding:10px 0;border-radius:18px;background:#fff;border:1px solid #E2E8F0;overflow:hidden;'+
       '-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}'+
     '.pmStrip[hidden]{display:none}'+
+    '#offerBanner{display:none!important}'+
+    '.pmStrip{scroll-margin-top:118px}'+
     '.pmStripTrack{display:flex;width:max-content;will-change:transform;animation:pmStripMove var(--pm-strip-time,60s) linear infinite}'+
     '@keyframes pmStripMove{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'+
     '.pmStrip:hover .pmStripTrack,.pmStrip:focus-within .pmStripTrack,.pmStrip.pmStripHold .pmStripTrack,body.pmDetailLock .pmStripTrack{animation-play-state:paused}'+
-    '.pmStripItem{flex:0 0 auto;width:172px;margin-right:14px;padding:8px 8px 10px;border:1px solid #E2E8F0;border-radius:16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:8px;font:inherit;color:#0F172A;transition:transform .2s,box-shadow .2s,border-color .2s}'+
-    '.pmStripPic{display:block;width:100%;height:156px}'+
+    '.pmStripItem{flex:0 0 auto;width:206px;margin-right:14px;padding:9px 9px 11px;border:1px solid #E2E8F0;border-radius:16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:8px;font:inherit;color:#0F172A;transition:transform .2s,box-shadow .2s,border-color .2s}'+
+    '.pmStripPic{display:block;width:100%;height:188px}'+
     '.pmStripPrice{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 7px;line-height:1.2;min-height:22px;text-align:center}'+
-    '.pmStripPrice b{font-size:18px;font-weight:800;color:#0F766E}'+
-    '.pmStripPrice del{font-size:13px;color:#64748B}'+
+    '.pmStripPrice b{font-size:20px;font-weight:800;color:#0F766E}'+
+    '.pmStripPrice del{font-size:14px;color:#64748B}'+
     '.pmStripPrice small{font-size:12px;color:#475569;font-weight:600}'+
     'body.pmClinical .pmStripPrice b{color:#1D4ED8}'+
     '.pmStripItem:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0F172A1a;border-color:#0F766E}'+
     '.pmStripItem:focus-visible{outline:3px solid #B45309;outline-offset:2px}'+
     '.pmStripPic img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}'+
     'body.pmClinical .pmStripItem:hover{border-color:#1D4ED8}'+
-    '@media(max-width:600px){.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:132px;margin-right:10px;padding:6px 6px 8px;gap:6px;border-radius:14px}.pmStripPic{height:118px}.pmStripPrice b{font-size:16px}.pmStripPrice del{font-size:12px}.pmStripPrice small{font-size:11px}}';
+    '@media(max-width:600px){.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:158px;margin-right:10px;padding:7px 7px 9px;gap:6px;border-radius:14px}.pmStripPic{height:142px}.pmStripPrice b{font-size:17px}.pmStripPrice del{font-size:12.5px}.pmStripPrice small{font-size:11px}}';
   document.head.appendChild(css);
 
   var strip=null,track=null,lastKey='',lastWidth=0,holdTimer=null;
@@ -44,7 +48,7 @@
     var store=$('store'),banner=$('offerBanner');
     if(!store||!banner)return false;
     strip=document.createElement('section');
-    strip.className='pmStrip';strip.hidden=true;
+    strip.className='pmStrip';strip.id='pmStrip';strip.hidden=true;
     strip.setAttribute('aria-label','Fotos de los productos');
     track=document.createElement('div');track.className='pmStripTrack';
     strip.appendChild(track);
@@ -76,11 +80,13 @@
       if(!(Number(p.stock)>0))return;                                         // agotados no
       if(typeof expiryDays==='function'&&expiryDays(p.exp)<0)return;          // vencidos no
       var src=pic(p);if(!src)return;                                          // solo con foto
-      out.push({i:i,id:p.id,src:src,name:p.name||'Producto'});
+      out.push({i:i,id:p.id,src:src,name:p.name||'Producto',sp:!!p.sponsored});
     });
+    // los destacados pagados (patrocinados) van primero
+    out.sort(function(a,b){return Number(b.sp)-Number(a.sp)||a.i-b.i});
     return out;
   }
-  function tileWidth(){return window.matchMedia&&matchMedia('(max-width:600px)').matches?142:186} // ancho + margen
+  function tileWidth(){return window.matchMedia&&matchMedia('(max-width:600px)').matches?168:220} // ancho + margen
   function money$(n){return typeof money==='function'?money(n):'$'+Math.round(Number(n)||0).toLocaleString('es-CL')}
   // precio a mostrar: el de oferta y, si hay, el normal tachado; con tallas o tamaños de distinto precio, «Desde»
   function priceHtml(p){
@@ -141,6 +147,11 @@
       try{paint()}catch(e){console.error(e)}
       return r;
     };
+  }
+  // «Ofertas 🔥» del menú apuntaba al banner antiguo: ahora lleva a la cinta
+  var baseNav=window.navigateStoreTo;
+  if(typeof baseNav==='function'){
+    window.navigateStoreTo=navigateStoreTo=function(id){return baseNav.call(this,id==='offerBanner'?'pmStrip':id)};
   }
   var rt=null;
   window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){try{paint()}catch(e){}},200)});
