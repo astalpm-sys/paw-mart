@@ -23,7 +23,6 @@
       '-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}'+
     '.pmStrip[hidden]{display:none}'+
     '#offerBanner{display:none!important}'+
-    '.pmStrip{scroll-margin-top:118px}'+
     '.pmStripTrack{display:flex;width:max-content;will-change:transform;animation:pmStripMove var(--pm-strip-time,60s) linear infinite}'+
     '@keyframes pmStripMove{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'+
     '.pmStrip:hover .pmStripTrack,.pmStrip:focus-within .pmStripTrack,.pmStrip.pmStripHold .pmStripTrack,body.pmDetailLock .pmStripTrack{animation-play-state:paused}'+
@@ -151,7 +150,10 @@
   // «Ofertas 🔥» del menú apuntaba al banner antiguo: ahora lleva a la cinta
   var baseNav=window.navigateStoreTo;
   if(typeof baseNav==='function'){
-    window.navigateStoreTo=navigateStoreTo=function(id){return baseNav.call(this,id==='offerBanner'?'pmStrip':id)};
+    window.navigateStoreTo=navigateStoreTo=function(id){
+      if(id!=='offerBanner')return baseNav.apply(this,arguments);
+      var r=baseNav.call(this,'store');window.scrollTo({top:0,behavior:'smooth'});return r;   // la cinta está arriba, bajo el selector
+    };
   }
   var rt=null;
   window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){try{paint()}catch(e){}},200)});
