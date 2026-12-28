@@ -261,15 +261,32 @@
       var f=el.matches&&el.matches('input,select')?el:el.querySelector&&el.querySelector('input,select');if(f&&f.focus)try{f.focus({preventScroll:true})}catch(x){f.focus()}}
   }
   window.pmFormProblem=formProblem;
+  ['input','change'].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target&&e.target.closest&&e.target.closest('#sellerProductForm')&&!e.target.closest('#pimgPreview')&&$('sellerEditId')&&$('sellerEditId').value)photosChangedNote()})});
   document.addEventListener('change',function(){var m=$('sellerMessage');if(m&&m.className==='pmFormProblem'&&!document.querySelector('#sellerProductForm .pmNeedsFix')){m.textContent='';m.className=''}});
   function photosChangedNote(){
     var id=$('sellerEditId'),msg=$('sellerMessage');if(!id||!id.value||!msg)return;
     var now=sellerPhotos.map(function(ph){return ph.url||'new'}).join('|'),before=(sellerPhotosOriginal||[]).join('|');
-    if(now!==before){msg.textContent='Cambiaste las fotos. Presiona «Guardar y reenviar a revisión» para enviar el cambio a Paw Mart.';msg.className='pmFormHint'}
+    var onlyOrder=now!==before&&photosOnlyReordered()&&editSnapshot&&JSON.stringify(sellerRowData())===editSnapshot,btn=$('sellerProductSubmit');
+    if(btn)btn.textContent=onlyOrder?'Guardar el nuevo orden':'Guardar y reenviar a revisión';
+    if(onlyOrder){msg.textContent='Cambiaste solo el orden de las fotos: al guardar, el producto sigue publicado y no vuelve a revisión. Si cambias otro dato, sí vuelve a revisión.';msg.className='pmFormHint'}
+    else if(now!==before){msg.textContent='Cambiaste las fotos. Presiona «Guardar y reenviar a revisión» para enviar el cambio a Paw Mart.';msg.className='pmFormHint'}
     else if(msg.className==='pmFormHint'){msg.textContent='';msg.className=''}
   }
+  /* Mismas fotos en otro orden (sin agregar ni quitar). */
+  function photosOnlyReordered(){
+    var orig=(sellerPhotosOriginal||[]).slice();if(!orig.length||sellerPhotos.length!==orig.length)return false;
+    var now=[];for(var i=0;i<sellerPhotos.length;i++){if(!sellerPhotos[i].url)return false;now.push(sellerPhotos[i].url)}
+    return now.join('|')!==orig.join('|')&&now.slice().sort().join('|')===orig.slice().sort().join('|');
+  }
+  function sellerRowData(){
+    return {name:$('pn').value.trim(),brand:$('pb').value.trim(),city:$('sellerCity').value.trim(),species:selectedSpecies(),product_type:$('pt').value,
+      life_stage:$('pa').value,price:+$('pp').value,regular_price:+$('po').value,expiry:$('pe').value,lot:$('pl').value.trim(),stock:+$('ps').value,
+      package_size:$('pxSize').value.trim(),weight:$('pxWeight').value.trim(),active_ingredient:$('pxIngredient').value.trim(),
+      dose:$('pxDose').value.trim(),datasheet_url:$('pxSheet').value.trim(),requires_prescription:!!($('pxRx')&&$('pxRx').checked)};
+  }
+  var editSnapshot='';
   var baseResetForm=resetSellerProductForm;
-  resetSellerProductForm=function(){var r=baseResetForm.apply(this,arguments);var w=$('pmSpeciesWarn');if(w)w.remove();
+  resetSellerProductForm=function(){var r=baseResetForm.apply(this,arguments);editSnapshot='';var w=$('pmSpeciesWarn');if(w)w.remove();
     Array.prototype.forEach.call(document.querySelectorAll('#sellerProductForm .pmNeedsFix'),function(x){clearField(x);x.classList.remove('pmNeedsFix')});
     var m=$('sellerMessage');if(m&&(m.className==='pmFormHint'||m.className==='pmFormProblem')){m.textContent='';m.className=''}return r};
   var baseRenderPhotos=renderPhotoPreview;
@@ -280,12 +297,14 @@
     var msg=$('sellerMessage'),d=$('pe').value,price=+$('pp').value,old=+$('po').value;
     if(msg)msg.className='';
     if(!checkSellerForm())return;
-    var species=selectedSpecies(),type=$('pt').value,sheet=$('pxSheet').value.trim();
     var editId=$('sellerEditId').value;
-    var row={name:$('pn').value.trim(),brand:$('pb').value.trim(),city:$('sellerCity').value.trim(),species:species,product_type:type,
-      life_stage:$('pa').value,price:price,regular_price:old,expiry:d,lot:$('pl').value.trim(),stock:+$('ps').value,
-      package_size:$('pxSize').value.trim(),weight:$('pxWeight').value.trim(),active_ingredient:$('pxIngredient').value.trim(),
-      dose:$('pxDose').value.trim(),datasheet_url:sheet,requires_prescription:!!($('pxRx')&&$('pxRx').checked)};
+    var row=sellerRowData();
+    if(editId&&editSnapshot&&JSON.stringify(row)===editSnapshot&&photosOnlyReordered()){
+      msg.textContent='Guardando el orden de las fotos…';
+      var ro=await sb.rpc('reorder_my_product_photos',{p_id:editId,p_urls:sellerPhotos.map(function(ph){return ph.url})});
+      if(ro.error){msg.textContent=friendlyError(ro.error,'No pudimos guardar el orden de las fotos. Inténtalo nuevamente.');return}
+      resetSellerProductForm();msg.textContent='Listo: guardamos el nuevo orden de las fotos. El producto sigue igual que antes, sin volver a revisión.';renderSeller();loadProducts();return;
+    }
     if(sellerPhotos.length<PRODUCT_PHOTO_MIN){msg.textContent=PRODUCT_PHOTO_MIN===1?'Agrega al menos una foto del producto.':'Agrega al menos '+PRODUCT_PHOTO_MIN+' fotos del producto.';return}
     if(sellerPhotos.length>PRODUCT_PHOTO_LIMIT){msg.textContent='Puedes subir hasta '+PRODUCT_PHOTO_LIMIT+' fotos por producto.';return}
     var uploaded=[],urls=[],toUpload=sellerPhotos.filter(function(ph){return ph.file}).length,done=0;
@@ -311,6 +330,7 @@
     $('pxSize').value=p.packageSize||'';$('pxWeight').value=p.weight||'';$('pxIngredient').value=p.activeIngredient||'';$('pxDose').value=p.dose||'';$('pxSheet').value=p.datasheet||'';
     if(p.packageSize||p.weight||p.activeIngredient||p.dose||p.datasheet)$('pmExtras').open=true;
     var rx=$('pxRx');if(rx){rx.checked=!!p.rx;if(window.pmRefreshRxHint)window.pmRefreshRxHint()}
+    editSnapshot=JSON.stringify(sellerRowData());
   };
 
   /* ---------- avisos de vencimiento para el vendedor ---------- */
