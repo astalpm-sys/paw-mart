@@ -47,6 +47,7 @@
     return {min:min,max:max,old:low.length?Math.min.apply(null,low):min,exps:list.filter(function(v){return v.expiry}).length};
   }
   window.pmChoiceVariants=vars;
+  window.pmChoicePriceRange=function(s){return vars(s)?vRange(s):null};
   // Texto de una combinación en el orden de la lista: «atún ×2, pollo, pollo con queso».
   function summary(s,choice){
     var counts={};(choice||[]).forEach(function(v){counts[v]=(counts[v]||0)+1});
