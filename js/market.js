@@ -107,9 +107,10 @@
   }
   render=function(){
     var brandEl=$('brandFilter');
-    if(brandEl){var brands=[...new Set(products.map(function(p){return (p.brand||'').trim()}).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es')});fillSelect(brandEl,'Todas las marcas',brands,true)}
+    var pool=window.pmInSection?products.filter(function(p){return window.pmInSection(p)}):products;
+    if(brandEl){var brands=[...new Set(pool.map(function(p){return (p.brand||'').trim()}).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es')});fillSelect(brandEl,'Todas las marcas',brands,true)}
     var cityEl=$('cityFilter');
-    if(cityEl&&products.some(function(p){return p.id})){var cities=[...new Set(products.map(function(p){return (p.city||'').trim()}).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es')});fillSelect(cityEl,'Todas las ciudades',cities,true)}
+    if(cityEl&&products.some(function(p){return p.id})){var cities=[...new Set(pool.map(function(p){return (p.city||'').trim()}).filter(Boolean))].sort(function(a,b){return a.localeCompare(b,'es')});fillSelect(cityEl,'Todas las ciudades',cities,true)}
     function v(id){var e=$(id);return e?e.value:''}
     var q=normalizeSearch(v('search')),t=v('productType'),a=v('animalType'),st=v('lifeStage'),city=v('cityFilter'),brand=v('brandFilter'),
         expiry=v('expiryFilter'),discount=Number(v('discountFilter')||0),min=v('priceMin')===''?null:Number(v('priceMin')),
@@ -119,7 +120,7 @@
       var expiryMatch=!expiry||(expiry==='weeks'?days>=0&&days<=28:expiry==='1month'?days>28&&days<=60:expiry==='2months'?days>60&&days<=90:expiry==='3plus'?days>90:false);
       var searchable=[p.name,p.brand,p.city,p.cat,p.species,p.type,p.stage,p.lot,p.exp,p.activeIngredient,p.sellerName].map(normalizeSearch).join(' ');
       var sp=p.speciesList||[];
-      return (!q||searchable.indexOf(q)>=0)&&(!legacy||p.cat===legacy)&&(!t||p.type===t)&&(!a||!sp.length||sp.indexOf(a)>=0)&&
+      return (!window.pmInSection||window.pmInSection(p))&&(!q||searchable.indexOf(q)>=0)&&(!legacy||p.cat===legacy)&&(window.pmTypeMatch?window.pmTypeMatch(p,t):(!t||p.type===t))&&(!a||!sp.length||sp.indexOf(a)>=0)&&
         (!st||p.stage===st||p.stage==='Todas las etapas')&&(!city||p.city===city)&&(!brand||p.brand===brand)&&expiryMatch&&off>=discount&&
         (min==null||Number(p.price)>=min)&&(max==null||Number(p.price)<=max)&&
         (!stock||(stock==='in'?Number(p.stock)>0:Number(p.stock)<1));
