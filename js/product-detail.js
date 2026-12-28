@@ -59,7 +59,7 @@
     '.pmDetailFacts dt{color:var(--muted)}.pmDetailFacts dd{margin:0;font-weight:700;overflow-wrap:anywhere}'+
     '.pmDetailFacts a{color:var(--g2)}'+
     '.pmDetailShip{font-size:13px;color:var(--muted)}'+
-    '#offerVisual,#offerTitle{cursor:pointer}'+
+    '#offerBanner,#offerVisual,#offerTitle{cursor:pointer}'+
     '@media(hover:hover){#offerTitle:hover{text-decoration:underline}}'+
     '.pmDetailBuy{position:sticky;bottom:0;margin:6px -28px -22px;padding:14px 28px 18px;background:linear-gradient(#ffffff00,#fff 22%);display:flex;flex-direction:column;gap:8px}'+
     '.pmDetailBuy button{width:100%;border-radius:12px;padding:14px;font-weight:900;font-size:16px}'+
@@ -241,9 +241,10 @@
   // también la usa el banner de ofertas (desde: el elemento del que «crece» la ficha)
   window.pmOpenProductDetail=function(i,desde){open(Number(i),desde||null)};
 
-  /* ---------- banner de ofertas: la foto y el nombre abren la ficha ---------- */
+  /* ---------- banner de ofertas: un clic en cualquier parte abre la ficha con toda la información ---------- */
   document.addEventListener('click',function(e){
-    if(!e.target.closest||!e.target.closest('#offerVisual,#offerTitle'))return;
+    if(!e.target.closest||!e.target.closest('#offerBanner'))return;
+    if(e.target.closest('button,a'))return; // flechas, puntos, pausa y «Ver oferta» tienen su propia acción
     if(typeof openBannerProduct!=='function')return;
     e.preventDefault();openBannerProduct();
   });

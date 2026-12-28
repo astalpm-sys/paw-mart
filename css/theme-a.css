@@ -146,3 +146,21 @@ body.themeA .offerVisual img{padding:6px;box-sizing:border-box}
  body.themeA .offerVisual{width:100%!important;height:210px!important;border-radius:14px!important;font-size:72px!important}
  body.themeA .offerBanner .offerArrow{top:119px!important;background:#063d2b80!important}
 }
+
+/* Banner con producto: solo foto, título y precio (marca, lote, etc. siguen en la ficha) */
+body.themeA .offerBanner.pmOfferProduct .offerBannerInner{grid-template-columns:232px minmax(0,1fr) auto!important}
+body.themeA .offerBanner.pmOfferProduct .offerVisual{width:216px!important;height:196px!important}
+body.themeA .offerBanner.pmOfferProduct #offerDescription{display:none!important}
+body.themeA .offerBanner.pmOfferProduct .offerCopy h2{font-size:clamp(22px,2.4vw,32px)!important;margin-bottom:10px!important}
+body.themeA .offerBanner.pmOfferProduct .offerPrice{align-items:center!important;gap:12px!important}
+body.themeA .offerBanner.pmOfferProduct .offerPrice .offerOriginal,body.themeA .offerBanner.pmOfferProduct .offerPrice .offerFinal{font-size:0!important}
+body.themeA .offerBanner.pmOfferProduct .offerPrice .offerFinal strong{font-size:34px!important;order:-1}
+body.themeA .offerBanner.pmOfferProduct .offerPrice .offerFinal{order:-1}
+body.themeA .offerBanner.pmOfferProduct .offerPrice .offerOriginal del{font-size:16px!important}
+@media(max-width:700px){
+ body.themeA .offerBanner.pmOfferProduct .offerBannerInner{grid-template-columns:minmax(0,1fr)!important}
+ body.themeA .offerBanner.pmOfferProduct .offerVisual{width:100%!important;height:240px!important}
+ body.themeA .offerBanner.pmOfferProduct .offerArrow{top:134px!important}
+ body.themeA .offerBanner.pmOfferProduct .offerCopy h2{font-size:21px!important;margin-bottom:8px!important}
+ body.themeA .offerBanner.pmOfferProduct .offerPrice .offerFinal strong{font-size:30px!important}
+}
