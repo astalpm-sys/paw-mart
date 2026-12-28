@@ -125,9 +125,8 @@ body.themeA .pm-footer .footerHelpButton{color:var(--a-teal-dark)!important}
  body.themeA .heroA{padding:22px!important;margin:8px 4% 18px!important}
  body.themeA .speciesTiles button{padding:14px}
  body.themeA .pmCatalog .categoryFilters{grid-template-columns:1fr!important}
- /* celular: un producto por fila para que la foto se vea grande */
- body.themeA .products{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
- body.themeA .product .pic:not(:has(img)){aspect-ratio:2/1}
+ /* celular: dos por fila, con la foto cuadrada y completa */
+ body.themeA .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
  body.themeA .product>*:not(.pic):not(.badge){margin-left:10px!important;margin-right:10px!important}
  body.themeA .product h3{margin:4px 10px!important;font-size:15px!important}
  body.themeA .product .expiry{margin:6px 10px!important;font-size:12px!important}
