@@ -106,3 +106,6 @@ body.themeA.pal .pmShopSide button{color:var(--pl-accent)!important;border-color
 body.themeA.pal .pm-footer{background:var(--pl-foot)!important;color:var(--pl-foot-ink)!important}
 body.themeA.pal .pm-footer p{color:var(--pl-foot-ink2)!important}
 body.themeA.pal .pm-footer .footerHelpButton{background:var(--pl-help)!important;color:var(--pl-help-ink)!important}
+
+/* Contador de fotos sobre la imagen */
+body.themeA.pal .photoCount{background:var(--pl-accent-dark)!important;color:#fff!important}
