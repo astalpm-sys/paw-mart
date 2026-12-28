@@ -1,7 +1,7 @@
 /* Paw Mart: cinta de fotos arriba de la «Oferta destacada».
    Las fotos de portada de los productos de la sección abierta (mascotas o
    insumos) pasan siempre, lento, de izquierda a derecha, sin cortes, como una
-   cinta transportadora. Solo imágenes. Se detiene solo mientras el mouse está
+   cinta transportadora. Cada foto lleva su precio debajo (oferta y normal tachado). Se detiene solo mientras el mouse está
    encima o el dedo la toca, para poder elegir; al tocar una foto se abre la ficha.
    Con «reducir movimiento» activado en el equipo se mueve aún más lento.
    Solo muestra lo que ya cargó la tienda: no cambia la base de datos.
@@ -23,12 +23,18 @@
     '.pmStripTrack{display:flex;width:max-content;will-change:transform;animation:pmStripMove var(--pm-strip-time,60s) linear infinite}'+
     '@keyframes pmStripMove{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}'+
     '.pmStrip:hover .pmStripTrack,.pmStrip:focus-within .pmStripTrack,.pmStrip.pmStripHold .pmStripTrack,body.pmDetailLock .pmStripTrack{animation-play-state:paused}'+
-    '.pmStripItem{flex:0 0 auto;width:116px;height:116px;margin-right:12px;padding:6px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s,border-color .2s}'+
+    '.pmStripItem{flex:0 0 auto;width:172px;margin-right:14px;padding:8px 8px 10px;border:1px solid #E2E8F0;border-radius:16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:8px;font:inherit;color:#0F172A;transition:transform .2s,box-shadow .2s,border-color .2s}'+
+    '.pmStripPic{display:block;width:100%;height:156px}'+
+    '.pmStripPrice{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 7px;line-height:1.2;min-height:22px;text-align:center}'+
+    '.pmStripPrice b{font-size:18px;font-weight:800;color:#0F766E}'+
+    '.pmStripPrice del{font-size:13px;color:#64748B}'+
+    '.pmStripPrice small{font-size:12px;color:#475569;font-weight:600}'+
+    'body.pmClinical .pmStripPrice b{color:#1D4ED8}'+
     '.pmStripItem:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0F172A1a;border-color:#0F766E}'+
     '.pmStripItem:focus-visible{outline:3px solid #B45309;outline-offset:2px}'+
-    '.pmStripItem img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}'+
+    '.pmStripPic img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}'+
     'body.pmClinical .pmStripItem:hover{border-color:#1D4ED8}'+
-    '@media(max-width:600px){.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:84px;height:84px;margin-right:8px;padding:4px;border-radius:12px}}';
+    '@media(max-width:600px){.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:132px;margin-right:10px;padding:6px 6px 8px;gap:6px;border-radius:14px}.pmStripPic{height:118px}.pmStripPrice b{font-size:16px}.pmStripPrice del{font-size:12px}.pmStripPrice small{font-size:11px}}';
   document.head.appendChild(css);
 
   var strip=null,track=null,lastKey='',lastWidth=0,holdTimer=null;
@@ -70,11 +76,32 @@
       if(!(Number(p.stock)>0))return;                                         // agotados no
       if(typeof expiryDays==='function'&&expiryDays(p.exp)<0)return;          // vencidos no
       var src=pic(p);if(!src)return;                                          // solo con foto
-      out.push({i:i,src:src,name:p.name||'Producto'});
+      out.push({i:i,id:p.id,src:src,name:p.name||'Producto'});
     });
     return out;
   }
-  function tileWidth(){return window.matchMedia&&matchMedia('(max-width:600px)').matches?92:128} // ancho + margen
+  function tileWidth(){return window.matchMedia&&matchMedia('(max-width:600px)').matches?142:186} // ancho + margen
+  function money$(n){return typeof money==='function'?money(n):'$'+Math.round(Number(n)||0).toLocaleString('es-CL')}
+  // precio a mostrar: el de oferta y, si hay, el normal tachado; con tallas o tamaños de distinto precio, «Desde»
+  function priceHtml(p){
+    var price=Number(p.price)||0,old=Number(p.old)||0,from=false;
+    try{
+      var s=typeof window.pmChoiceSpec==='function'?window.pmChoiceSpec(p.id):null;
+      var r=s&&typeof window.pmChoicePriceRange==='function'?window.pmChoicePriceRange(s):null;
+      if(r&&isFinite(r.min)){price=r.min;old=r.old;from=r.max>r.min}
+    }catch(e){}
+    if(!price)return '';
+    return (from?'<small>Desde</small>':'')+'<b>'+esc(money$(price))+'</b>'+(old>price?'<del>'+esc(money$(old))+'</del>':'');
+  }
+  // los precios se actualizan sin reiniciar la cinta (las tallas y tamaños llegan un poco después)
+  function paintPrices(){
+    if(!track)return;
+    var list=(typeof products!=='undefined'&&products)||[];
+    Array.prototype.forEach.call(track.querySelectorAll('.pmStripItem'),function(b){
+      var p=list[Number(b.getAttribute('data-pm-i'))],el=b.querySelector('.pmStripPrice');
+      if(p&&el){var h=priceHtml(p);if(el.innerHTML!==h)el.innerHTML=h}
+    });
+  }
 
   function paint(force){
     if(!build())return;
@@ -84,14 +111,14 @@
     var items=pool();
     var w=strip.clientWidth||document.documentElement.clientWidth||360;
     var key=items.map(function(x){return x.i+'|'+x.src}).join(',')+'#'+reduce()+'#'+tileWidth();
-    if(!force&&key===lastKey&&Math.abs(w-lastWidth)<40)return;
+    if(!force&&key===lastKey&&Math.abs(w-lastWidth)<40){paintPrices();return}
     lastKey=key;lastWidth=w;
     if(!items.length){strip.hidden=true;track.innerHTML='';return}
     strip.hidden=false;
     function html(list,copy){
       return list.map(function(x){
         return '<button type="button" class="pmStripItem" data-pm-i="'+x.i+'"'+(copy?' tabindex="-1" aria-hidden="true"':' aria-label="Ver '+esc(x.name)+'"')+
-          '><img src="'+esc(x.src)+'" alt="" loading="eager" decoding="async" draggable="false"></button>';
+          '><span class="pmStripPic"><img src="'+esc(x.src)+'" alt="" loading="eager" decoding="async" draggable="false"></span><span class="pmStripPrice"></span></button>';
       }).join('');
     }
     // la mitad de la cinta tiene que cubrir todo el ancho, así nunca se ve un hueco
@@ -103,6 +130,7 @@
     for(var k=items.length;k<half.length;k++){btns[k].setAttribute('tabindex','-1');btns[k].setAttribute('aria-hidden','true');btns[k].removeAttribute('aria-label')}
     var secs=(half.length*tw)/(reduce()?SPEED_REDUCED:SPEED);
     track.style.setProperty('--pm-strip-time',secs.toFixed(1)+'s');
+    paintPrices();
   }
 
   // se vuelve a pintar cada vez que la tienda actualiza productos o cambia de sección
@@ -117,6 +145,8 @@
   var rt=null;
   window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){try{paint()}catch(e){}},200)});
   if(reduceMq){var onMq=function(){try{paint(true)}catch(e){}};if(reduceMq.addEventListener)reduceMq.addEventListener('change',onMq);else if(reduceMq.addListener)reduceMq.addListener(onMq)}
-  function start(){try{paint(true)}catch(e){console.error(e)}}
+  function start(){try{paint(true)}catch(e){console.error(e)}
+    // las tallas y tamaños con precio propio se cargan aparte: se revisan los precios un rato
+    var n=0,t=setInterval(function(){try{paintPrices()}catch(e){}if(++n>=15)clearInterval(t)},2000);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
