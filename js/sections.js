@@ -44,6 +44,7 @@
   /* ---------- estilos ---------- */
   var css=document.createElement('style');
   css.textContent=
+    '.pmSwitch,#shop,#filterSummary{scroll-margin-top:118px}'+
     '.pmSwitch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 4% 0;padding:6px;background:#fff;border:1px solid #E2E8F0;border-radius:18px}'+
     '.pmSwitch button{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border:0;border-radius:13px;background:transparent;color:#0F172A;cursor:pointer;text-align:left;font:inherit}'+
     '.pmSwitch button:hover{background:#F1F5F9}'+
@@ -138,6 +139,9 @@
       '<span>Estás viendo <b>productos para mascotas</b>.</span><button type="button">🩺 Ver insumos veterinarios</button>';
     var typeEl=$('productType');
     if(typeEl){var lab=typeEl.closest('label');if(lab){var tn=typeEl.previousSibling;if(tn&&tn.nodeType===3)tn.textContent=clin?'Tipo de insumo':'Categoría'}}
+    var ip=document.querySelector('.categoryFilters .filterIntro p');
+    if(ip){if(!ip.hasAttribute('data-pm-general'))ip.setAttribute('data-pm-general',ip.textContent);
+      ip.textContent=clin?'Filtra por tipo de insumo, especie, marca, precio y vencimiento. Por ahora despachamos solo en Talca.':ip.getAttribute('data-pm-general')}
     var banner=$('offerBanner');
     if(banner){banner.classList.toggle('pmClinicalBanner',clin);banner.setAttribute('aria-label',clin?'Insumos veterinarios destacados':'Ofertas destacadas')}
   }
