@@ -24,6 +24,7 @@
 @media(max-width:700px){.sidebar{width:74px;padding:16px 9px}.sideBrand{justify-content:center;padding:0 0 18px}.sideBrand .brandText,.navLabel,.navBtn .navText,.roleChip{display:none}.navBtn{justify-content:center;padding:12px 6px}.navBtn .ico{font-size:19px}.main{margin-left:74px}.topbar{padding:0 15px}.content{padding:22px 15px}.pageHead{display:block}.pageHead .tag{display:inline-block;margin-top:12px}.roleGrid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:24px}.topRight .status{display:none}}
 @media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.statTop{font-size:10px}.statIcon{width:29px;height:29px}.pageHead h1{font-size:23px}}
 </style>
+<link rel="stylesheet" href="route-admin.css?v=1">
 </head>
 <body>
 <section id="loginScreen" class="loginWrap">
@@ -112,7 +113,7 @@ document.getElementById('backLogin').addEventListener('click',async()=>{try{if(S
 (async function boot(){if(!initSB())return;try{const {data}=await SB.auth.getSession();if(data&&data.session){await checkAdmin();showApp()}}catch(e){loginMsg(friendly(e))}})();
 document.querySelectorAll('.navBtn[data-page]').forEach(b=>b.addEventListener('click',()=>{render(b.dataset.page);if(SB&&ADMIN&&['overview','sellerRequests','productReview'].includes(b.dataset.page))loadPending();if(SB&&ADMIN&&b.dataset.page==='orders')loadOrders()}));
 </script>
-<script src="categories.js"></script><script src="orders-extra.js?v=5"></script><script src="rx-admin.js?v=2"></script><script src="claims-admin.js?v=1"></script><script src="revenue-admin.js?v=2"></script><script src="payment-admin.js?v=4"></script><script src="reviews-admin.js?v=1"></script><script src="accounts-admin.js?v=2"></script><script src="admin-layout.js?v=3"></script>
+<script src="categories.js"></script><script src="orders-extra.js?v=5"></script><script src="rx-admin.js?v=2"></script><script src="claims-admin.js?v=1"></script><script src="revenue-admin.js?v=2"></script><script src="payment-admin.js?v=4"></script><script src="reviews-admin.js?v=1"></script><script src="accounts-admin.js?v=2"></script><script src="route-core.js?v=1"></script><script src="route-admin.js?v=1"></script><script src="admin-layout.js?v=4"></script>
 <script src="/js/install-app.js?v=2" data-app="admin"></script>
 <script src="forgot-password.js?v=1"></script><script src="change-password.js?v=1"></script>
 <script src="/js/password-toggle.js?v=1"></script>

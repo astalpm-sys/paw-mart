@@ -1,0 +1,47 @@
+/* Paw Mart admin · Ruta de reparto */
+.pmRt h2{margin:0 0 10px}
+.pmRtStart{font-size:15px;margin-bottom:10px}
+.pmRtRow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pmRtRow input{flex:1 1 220px;min-width:0;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:9px}
+.pmRtBtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pmRtBtns a,.pmRtBtns button{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.pmRtMain{margin-top:14px}
+.pmRtChk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.pmRtChk input{width:20px;height:20px}
+.pmRtFilters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:6px}
+.pmRtFilters label{display:flex;align-items:center;gap:6px;font-size:14px}
+.pmRtFilters select,.pmRtFilters input[type=time]{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.pmRtOrds{display:grid;gap:6px;margin-top:8px}
+.pmRtOrd{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.pmRtOrd input{width:20px;height:20px;margin-top:2px;flex:none}
+.pmRtOrd small{display:block;color:#475569;margin-top:2px}
+.pmRtTag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#ECFDF5;color:#115E59;font-weight:700;white-space:nowrap}
+.pmRtTag.soft{background:#F1F5F9;color:#334155}
+.pmRtOk{color:#0F766E;font-weight:700}
+.pmRtMuted{color:#64748b;font-size:13px}
+.pmRtWarn{color:#B45309;font-weight:700;font-size:13px;margin-left:6px}
+.pmRtEmpty{padding:18px;text-align:center;color:#64748b;border:1px dashed var(--line);border-radius:10px}
+.pmRtStatus{min-height:20px;font-size:14px;color:#0F766E}
+.pmRtMap{height:420px;border-radius:12px;overflow:hidden;background:#e9eef0}
+@media(max-width:700px){.pmRtMap{height:340px}}
+.pmRtPick{background:#FEF3C7;color:#78350F;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pmRtCredit{margin:8px 0 0}
+.pmRtSum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+@media(max-width:600px){.pmRtSum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pmRtSum div{background:#F0FDFA;border-radius:10px;padding:10px}
+.pmRtSum strong{display:block;font-size:22px;color:#0F172A}
+.pmRtSum span{font-size:12px;color:#475569}
+.pmRtList{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.pmRtStop{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.pmRtStop>div{flex:1;min-width:0;display:grid;gap:3px;font-size:14px}
+.pmRtStop.start{background:#F8FAFC}
+.pmRtStop.picking,.pmRtLostRow.picking{outline:3px solid #F59E0B}
+.pmRtNum{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:#0F766E}
+.pmRtNum.p{background:#0F172A}.pmRtNum.w1{background:#2563EB}.pmRtNum.w2{background:#7C3AED}.pmRtNum.wx{background:#64748B}
+.pmRtLost{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+.pmRtLostRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-top:8px}
+.pmRtPin{background:none;border:0}
+.pmRtPin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0F766E;color:#fff;font:800 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pmRtPin.start span{background:#0F172A}.pmRtPin.w1 span{background:#2563EB}.pmRtPin.w2 span{background:#7C3AED}.pmRtPin.wx span{background:#64748B}
+.pmRtPin.late span{box-shadow:0 0 0 3px #F59E0B}
+.pmRtPick[hidden]{display:none}

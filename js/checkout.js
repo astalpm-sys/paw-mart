@@ -210,6 +210,7 @@
       $('coAddress').closest('label').insertAdjacentHTML('afterend','<label><span id="coWindowTitle">Horario para recibir tu pedido</span><select id="coWindow" required>'+
         WINDOWS.map(function(w){return '<option value="'+w[0]+'"'+(w[0]==='12-16'?' selected':'')+'>'+esc(w[1])+'</option>'}).join('')+
         '</select><small class="pmHint" id="coWindowHint">Entregamos entre 12 y 21 h. Si eliges otro horario, cuéntanos cuál en las indicaciones.</small></label>');
+      if(window.pmAddrMap)pmAddrMap.attach($('coAddress'));
       $('coNotice').textContent='Pagas por transferencia: al registrar el pedido te mostramos los datos para transferir. Tu pedido queda «Pendiente de pago» hasta que confirmemos la transferencia.';
       $('coSubmit').textContent='Registrar pedido y ver datos de pago';
       if(pick)document.querySelectorAll('input[name=coMethod]').forEach(function(r){r.addEventListener('change',applyMethod)});
@@ -231,6 +232,7 @@
   function applyMethod(){
     var pickup=coMethod()==='retiro',addr=$('coAddress'),win=$('coWindow'),notes=$('coNotes');
     if(addr){addr.closest('label').style.display=pickup?'none':'';addr.required=!pickup}
+    if(window.pmAddrMap)pmAddrMap.show(!pickup);
     if($('coWindowTitle'))$('coWindowTitle').textContent=pickup?'Horario para retirar tu pedido':'Horario para recibir tu pedido';
     if($('coWindowHint'))$('coWindowHint').textContent=pickup?'Puedes retirar entre 12 y 21 h. El día te lo avisamos en los mensajes del pedido. Si eliges otro horario, cuéntanos cuál en el comentario.':'Entregamos entre 12 y 21 h. Si eliges otro horario, cuéntanos cuál en las indicaciones.';
     if(notes){var l=notes.closest('label');if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=pickup?'Comentario para Paw Mart (opcional)':'Indicaciones para el despacho (opcional)'}
@@ -274,6 +276,11 @@
     if(!rut){msg.textContent='Revisa tu RUT: el dígito verificador no coincide.';$('coRut').focus();return}
     if(!buyer.name||!buyer.email||!buyer.phone||!buyer.region||!buyer.commune||(method!=='retiro'&&!buyer.address)){msg.textContent='Completa todos los datos obligatorios.';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer.email)){msg.textContent='Revisa tu correo electrónico.';return}
+    if(method!=='retiro'&&window.pmAddrMap&&pmAddrMap.attached()){
+      var gp=pmAddrMap.value();
+      if(gp){buyer.lat=gp.lat;buyer.lng=gp.lng}
+      else if(pmAddrMap.required()){msg.textContent='Marca tu casa en el mapa para que podamos llegar a tu dirección.';pmAddrMap.focus();return}
+    }
     if(!quoteState.ok){msg.textContent='Algunos vendedores no despachan a tu región.';return}
     if(rxBlocked){msg.textContent='Inicia sesión para comprar los productos con receta, o quítalos de la canasta.';return}
     var rxFiles=rxNeeded&&$('coRx')?Array.prototype.slice.call($('coRx').files):[],rxPaths=[];
