@@ -1,14 +1,15 @@
 /* Paw Mart: cinta de fotos arriba de la «Oferta destacada».
    Las fotos de portada de los productos de la sección abierta (mascotas o
-   insumos) pasan lento de izquierda a derecha, sin cortes, como una cinta
-   transportadora. Solo imágenes. Se detiene al pasar el mouse o al tocarla;
-   al tocar una foto se abre la ficha del producto.
-   Con «reducir movimiento» activado en el equipo no se mueve: se desliza a mano.
+   insumos) pasan siempre, lento, de izquierda a derecha, sin cortes, como una
+   cinta transportadora. Solo imágenes. Se detiene solo mientras el mouse está
+   encima o el dedo la toca, para poder elegir; al tocar una foto se abre la ficha.
+   Con «reducir movimiento» activado en el equipo se mueve aún más lento.
    Solo muestra lo que ya cargó la tienda: no cambia la base de datos.
    Se carga al final, después de sections.js. */
 (function(){
   'use strict';
-  var SPEED=32;                 // píxeles por segundo: lento
+  var SPEED=22;                 // píxeles por segundo: lento, igual en celular y computador
+  var SPEED_REDUCED=12;         // con «reducir movimiento» en el equipo: más lento todavía
   var reduceMq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
   function reduce(){return !!(reduceMq&&reduceMq.matches)}
   function $(id){return document.getElementById(id)}
@@ -27,8 +28,6 @@
     '.pmStripItem:focus-visible{outline:3px solid #B45309;outline-offset:2px}'+
     '.pmStripItem img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}'+
     'body.pmClinical .pmStripItem:hover{border-color:#1D4ED8}'+
-    '.pmStrip.pmStripStill{overflow-x:auto;-webkit-mask-image:none;mask-image:none;scrollbar-width:thin}'+
-    '.pmStrip.pmStripStill .pmStripTrack{animation:none;padding:0 10px}'+
     '@media(max-width:600px){.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:84px;height:84px;margin-right:8px;padding:4px;border-radius:12px}}';
   document.head.appendChild(css);
 
@@ -51,7 +50,9 @@
     });
     // al tocar en el celular: se detiene un momento para poder elegir
     strip.addEventListener('touchstart',function(){strip.classList.add('pmStripHold');clearTimeout(holdTimer)},{passive:true});
-    strip.addEventListener('touchend',function(){clearTimeout(holdTimer);holdTimer=setTimeout(function(){strip.classList.remove('pmStripHold')},2500)},{passive:true});
+    var release=function(){clearTimeout(holdTimer);holdTimer=setTimeout(function(){strip.classList.remove('pmStripHold')},600)};
+    strip.addEventListener('touchend',release,{passive:true});
+    strip.addEventListener('touchcancel',release,{passive:true});
     return true;
   }
 
@@ -93,13 +94,6 @@
           '><img src="'+esc(x.src)+'" alt="" loading="eager" decoding="async" draggable="false"></button>';
       }).join('');
     }
-    if(reduce()){
-      strip.classList.add('pmStripStill');
-      track.innerHTML=html(items,false);
-      track.style.removeProperty('--pm-strip-time');
-      return;
-    }
-    strip.classList.remove('pmStripStill');
     // la mitad de la cinta tiene que cubrir todo el ancho, así nunca se ve un hueco
     var tw=tileWidth(),setW=items.length*tw,reps=Math.max(1,Math.ceil((w+tw)/setW));
     var half=[];for(var r=0;r<reps;r++)half=half.concat(items);
@@ -107,7 +101,7 @@
     // las repeticiones dentro de la primera mitad tampoco se leen dos veces
     var btns=track.querySelectorAll('.pmStripItem');
     for(var k=items.length;k<half.length;k++){btns[k].setAttribute('tabindex','-1');btns[k].setAttribute('aria-hidden','true');btns[k].removeAttribute('aria-label')}
-    var secs=Math.max(20,(half.length*tw)/SPEED);
+    var secs=(half.length*tw)/(reduce()?SPEED_REDUCED:SPEED);
     track.style.setProperty('--pm-strip-time',secs.toFixed(1)+'s');
   }
 
