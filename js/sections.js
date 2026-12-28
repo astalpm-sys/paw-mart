@@ -229,7 +229,13 @@
     render();
     refreshOfferItems();
     if(typeof startOfferRotation==='function')startOfferRotation();
-    var target=opts.scroll==='switch'?sw:opts.scroll==='shop'?$('shop'):opts.scroll==='results'?($('filterSummary')||$('products')):null;
+    if(opts.scroll==='switch'){
+      // el interruptor está arriba: si ya se ve, no se mueve la página; si no, vuelve al inicio
+      var rc=sw&&sw.getBoundingClientRect();
+      if(rc&&(rc.top<0||rc.bottom>window.innerHeight))window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+    var target=opts.scroll==='shop'?$('shop'):opts.scroll==='results'?($('filterSummary')||$('products')):null;
     if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
   }
   window.pmSetSection=setSection;
