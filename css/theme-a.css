@@ -135,3 +135,14 @@ body.themeA .pm-footer .footerHelpButton{color:var(--a-teal-dark)!important}
  body.themeA .top>span:last-child{justify-content:center;gap:8px}
 }
 @media(max-width:380px){body.themeA .products{grid-template-columns:1fr!important}}
+
+/* Banner «Oferta destacada»: foto del producto más grande */
+body.themeA .offerBannerInner{grid-template-columns:184px minmax(0,1fr) auto!important}
+body.themeA .offerVisual{width:168px!important;height:156px!important;overflow:hidden}
+body.themeA .offerVisual img{padding:6px;box-sizing:border-box}
+@media(max-width:700px){
+ /* celular: foto arriba a todo el ancho y el texto debajo */
+ body.themeA .offerBannerInner{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:14px 16px 16px!important}
+ body.themeA .offerVisual{width:100%!important;height:210px!important;border-radius:14px!important;font-size:72px!important}
+ body.themeA .offerBanner .offerArrow{top:119px!important;background:#063d2b80!important}
+}
