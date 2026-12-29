@@ -125,6 +125,7 @@
   }
   window.pmFaqSearch=function(t){return search(t).map(function(f){return f.id})};
   /* usado por el Centro de ayuda de la web (js/help-center.js) */
+  window.pmFaqAll=function(){return {cats:CATS.map(function(c){return c.slice()}),faq:FAQ.map(function(f){return {id:f.id,cat:f.cat,q:f.q,a:f.a,act:f.act||''}})}};
   window.pmFaqGet=function(id){for(var i=0;i<FAQ.length;i++)if(FAQ[i].id===id)return {id:FAQ[i].id,q:FAQ[i].q,a:FAQ[i].a,act:FAQ[i].act||''};return null};
 
   /* ---------- acciones ---------- */

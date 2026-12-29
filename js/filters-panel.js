@@ -77,6 +77,7 @@
     if(!panel)return;
     var a=activeParts();
     countEl.textContent=a.n;countEl.hidden=!a.n;
+    var nc=document.querySelector('.pmNavFilterCount');if(nc){nc.textContent=a.n;nc.hidden=!a.n}
     countEl.setAttribute('aria-label',a.n===1?'1 filtro activo':a.n+' filtros activos');
     activeEl.innerHTML=a.parts.length?a.parts.map(function(p){return '<b>'+esc(p)+'</b>'}).join(' · '):'';
     clearBtn.hidden=!(a.n||a.parts.length);
