@@ -304,3 +304,5 @@ body.themeA .pmNavFilterCount[hidden]{display:none}
 html:not(.pmApp) #pmFaqFoot{display:none!important}
 /* Catálogo en la web (29-12-2026): sin título «Ofertas destacadas», sin «Estás viendo…» ni botón de insumos (la entrada es el menú de las dos imágenes); «Ordenar por» va dentro de Filtros */
 html:not(.pmApp) body.themeA #shop>h2,html:not(.pmApp) body.themeA #shop>.pmShopSide{display:none!important}
+/* Web (29-12-2026): sin el botón «Filtros y orden» bajo el Club Paw Mart; el panel se abre con «Filtros» de la barra de arriba y se cierra con «Ocultar filtros» o «Ver N productos» */
+html:not(.pmApp) body.themeA .categoryFilters.pmFiltersClosed{display:none!important}
