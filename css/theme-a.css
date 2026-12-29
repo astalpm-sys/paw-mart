@@ -255,3 +255,5 @@ button.pmChip[aria-pressed="true"]{background:#fdebdd;box-shadow:0 4px 0 #d9cde4
  .pmChip{min-width:0;width:100%;font-size:14px;padding:9px 8px 8px}
 }
 html.pmApp .pmMainMenu{display:none!important}
+/* Aviso de la sección Insumos quitado en la web (29-12-2026, «Quitarlo»); la app instalada lo mantiene */
+html:not(.pmApp) .pmClinicalIntro{display:none!important}
