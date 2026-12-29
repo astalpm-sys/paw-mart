@@ -205,7 +205,6 @@ html:not(.pmApp) body.themeA .pmSwitch{display:none!important}
  body.themeA .pmNavBar .accountNav{display:contents!important}
  body.themeA .pmNavBar .accountGreeting{grid-column:1/-1!important;order:-1!important;text-align:center!important;margin:0!important;white-space:normal!important;display:block!important;width:100%!important}
  body.themeA .pmNavBar .pmPill,body.themeA .pmNavBar .accountNav .navbtn{width:100%!important;margin:0!important;min-height:48px;display:flex!important;align-items:center;justify-content:center;text-align:center;white-space:normal!important;padding:10px 8px!important;font-size:15px!important}
- body.themeA .pmNavBar .pmPill[onclick="openHelp()"]{grid-column:1/-1}
 }
 /* Logo en la esquina superior izquierda de la franja (29-12) */
 html:not(.pmApp) body.themeA .top{justify-content:flex-start!important;align-items:center!important}
@@ -292,3 +291,12 @@ html:not(.pmApp) body.themeA .pawPointsNote span{color:#4b342e!important}
 html:not(.pmApp) body.themeA .pawPointsNote b{color:#8a5a3c!important}
 /* Franja de beneficios (Compra local / Entrega en Talca / Menos pérdidas / Consumo responsable) oculta en la web por ahora; Ángelo la rediseñará para el pie de página (29-12-2026). El HTML sigue en index.html. */
 html:not(.pmApp) body.themeA .benefits{display:none!important}
+/* Barra de arriba: «Preguntas frecuentes» unido a «Ayuda» y botón de filtros junto a la búsqueda (29-12-2026) */
+body.themeA .pmNavBar .pmNavFilter{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+body.themeA .pmNavFilterCount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#4b342e;color:#fff;font-size:12px;font-weight:800}
+body.themeA .pmNavFilterCount[hidden]{display:none}
+.pmHelpTopics{margin:12px 0 4px}
+.pmHelpTopics .pmChips button{background:#faf9f6;border:1px solid #d9cde4;color:#4b342e;font-weight:700}
+.pmHelpTopics .pmChips button[aria-pressed="true"]{background:#d9cde4;box-shadow:0 3px 0 #ebc8b4}
+#pmHelpTopicList{margin-top:8px}
+#pmHelpTopicList .pmFaqItem summary{color:#4b342e}
