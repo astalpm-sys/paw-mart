@@ -428,7 +428,7 @@ html:not(.pmApp) body.themeA .pmBrandWord{display:block;width:198px;height:62px}
 html:not(.pmApp) body.themeA .pmCoin{position:relative;display:block;width:104px;height:96px;transform-style:preserve-3d;perspective:600px;animation:pmCoinSpin 9s ease-in-out infinite}
 html:not(.pmApp) body.themeA .pmCoin img{position:absolute;inset:0;width:104px;height:96px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 html:not(.pmApp) body.themeA .pmCoin .pmCoinB{transform:rotateY(180deg)}
-html:not(.pmApp) body.themeA .pmCoinR{animation-delay:.35s}
+html:not(.pmApp) body.themeA .pmCoinR{animation-delay:0s}
 html:not(.pmApp) body.themeA .pmBrand:hover .pmCoin{animation:pmCoinHover 1.6s ease-in-out 1}
 @keyframes pmCoinSpin{0%,8%{transform:rotateY(0)}16%,48%{transform:rotateY(180deg)}56%,100%{transform:rotateY(360deg)}}
 @keyframes pmCoinHover{0%{transform:rotateY(0)}45%,55%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
@@ -440,3 +440,26 @@ html:not(.pmApp) body.themeA .top .topNotes .pmBrand{padding:0!important;min-hei
 html:not(.pmApp) body.themeA .top .topNotes .pmBrand .pmCoin{padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important}
 @media(min-width:1440px){html:not(.pmApp) body.themeA .pmCoin,html:not(.pmApp) body.themeA .pmCoin img{width:96px;height:88px}html:not(.pmApp) body.themeA .pmBrandWord{width:184px;height:58px}html:not(.pmApp) body.themeA .top .pmBrand{gap:16px}}
 @media(max-width:700px){html:not(.pmApp) body.themeA .top .topNotes .pmBrand{flex:none!important;height:76px!important}}
+/* Cinta de fotos con la paleta de la web (12-29): recuadro crema, tarjetas blancas con borde lila y sombra durazno, precios café */
+html:not(.pmApp) body.themeA .pmStrip{margin:18px 4% 0!important;padding:16px 0!important;background:#faf9f6!important;border:1px solid #ebe3dc!important;border-radius:22px!important}
+html:not(.pmApp) body.themeA .pmStripItem{background:#fff!important;border:1px solid #d9cde4!important;color:#4b342e!important;box-shadow:0 4px 0 #ebc8b4!important;border-radius:16px!important}
+html:not(.pmApp) body.themeA .pmStripItem:hover,html:not(.pmApp) body.themeA.pmClinical .pmStripItem:hover{transform:translateY(-3px);border-color:#c2afd4!important;box-shadow:0 7px 0 #ebc8b4,0 10px 18px rgba(75,52,46,.10)!important}
+html:not(.pmApp) body.themeA .pmStripItem:focus-visible{outline:3px solid #d9cde4!important}
+html:not(.pmApp) body.themeA .pmStripPrice b,html:not(.pmApp) body.themeA.pmClinical .pmStripPrice b{color:#4b342e!important}
+html:not(.pmApp) body.themeA .pmStripPrice del{color:#8a7671!important}
+html:not(.pmApp) body.themeA .pmStripPrice small{color:#6b5550!important}
+@media(max-width:600px){html:not(.pmApp) body.themeA .pmStrip{margin:12px 3% 0!important;padding:12px 0!important;border-radius:18px!important}}
+/* Cara visible por opacidad (más confiable que backface-visibility en todos los navegadores) */
+html:not(.pmApp) body.themeA .pmCoin img{backface-visibility:visible!important;-webkit-backface-visibility:visible!important;animation:pmCoinFront 9s linear infinite}
+html:not(.pmApp) body.themeA .pmCoin .pmCoinB{animation-name:pmCoinBack}
+html:not(.pmApp) body.themeA .pmBrand:hover .pmCoin img{animation:pmCoinFrontH 1.6s linear 1}
+html:not(.pmApp) body.themeA .pmBrand:hover .pmCoin .pmCoinB{animation-name:pmCoinBackH}
+@keyframes pmCoinFront{0%,11.9%{opacity:1}12%,51.9%{opacity:0}52%,100%{opacity:1}}
+@keyframes pmCoinBack{0%,11.9%{opacity:0}12%,51.9%{opacity:1}52%,100%{opacity:0}}
+@keyframes pmCoinFrontH{0%,22.4%{opacity:1}22.5%,77.4%{opacity:0}77.5%,100%{opacity:1}}
+@keyframes pmCoinBackH{0%,22.4%{opacity:0}22.5%,77.4%{opacity:1}77.5%,100%{opacity:0}}
+@media(max-width:700px){html:not(.pmApp) body.themeA .pmCoin img{animation-duration:12s}}
+@media(prefers-reduced-motion:reduce){html:not(.pmApp) body.themeA .pmCoin img{animation:none!important}html:not(.pmApp) body.themeA .pmCoin .pmCoinB{opacity:0}}
+/* Banner de marcas de derecha a izquierda (12-29, sus palabras) */
+@keyframes pmBrandsMoveRL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+html:not(.pmApp) body.themeA .pmBrandsTrack{animation-name:pmBrandsMoveRL!important}
