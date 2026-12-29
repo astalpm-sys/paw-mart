@@ -290,3 +290,5 @@ html:not(.pmApp) body.themeA button.green:active,html:not(.pmApp) body.themeA .p
 html:not(.pmApp) .modal .close{background:#d9cde4!important;color:#4b342e!important}
 html:not(.pmApp) body.themeA .pawPointsNote span{color:#4b342e!important}
 html:not(.pmApp) body.themeA .pawPointsNote b{color:#8a5a3c!important}
+/* Franja de beneficios (Compra local / Entrega en Talca / Menos pérdidas / Consumo responsable) oculta en la web por ahora; Ángelo la rediseñará para el pie de página (29-12-2026). El HTML sigue en index.html. */
+html:not(.pmApp) body.themeA .benefits{display:none!important}
