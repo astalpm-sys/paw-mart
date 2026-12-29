@@ -257,3 +257,25 @@ button.pmChip[aria-pressed="true"]{background:#fdebdd;box-shadow:0 4px 0 #d9cde4
 html.pmApp .pmMainMenu{display:none!important}
 /* Aviso de la sección Insumos quitado en la web (29-12-2026, «Quitarlo»); la app instalada lo mantiene */
 html:not(.pmApp) .pmClinicalIntro{display:none!important}
+/* 29-12-2026 (pedido de Ángelo), solo web: sin el recuadro «Outlet veterinario» con las especies,
+   sin el carrito verde flotante (queda el de arriba) y sin el botón «¿Dudas?» (va dentro de Ayuda) */
+html:not(.pmApp) body.themeA .heroA{display:none!important}
+html:not(.pmApp) body.themeA .cart{display:none!important}
+html:not(.pmApp) #pmAskBtn,html:not(.pmApp) #pmAssist,html:not(.pmApp) #pmHelpFaqNote{display:none!important}
+@media(max-width:600px){
+ html:not(.pmApp) body.themeA .pmNavBar .navbtn[onclick="showCart()"]{display:flex!important;gap:6px;width:100%!important;margin:0!important;min-height:48px;align-items:center;justify-content:center;text-align:center;padding:10px 8px!important;font-size:15px!important}
+ html:not(.pmApp) body.themeA .pmNavBar .pmPill[onclick="openHelp()"]{grid-column:auto!important}
+}
+/* Centro de ayuda único */
+#pmHelpQuick{margin:4px 0 6px}
+#pmHelpQuick h3{margin:14px 0 8px;font-size:17px;color:#4b342e}
+#pmHelpQuick .pmHelpWriteTitle{margin-top:20px}
+#pmHelpAnswers .pmFaqItem summary{color:#4b342e}
+.pmHelpNone{margin:6px 0;padding:10px 12px;border-radius:12px;background:#faf9f6;border:1px solid #ebe3dc;color:#4b342e;line-height:1.45}
+.pmHelpPopular{margin:10px 0 4px}
+.pmHelpPopular b{display:block;margin-bottom:4px;color:#4b342e;font-size:14px}
+.pmHelpPopular .pmChips button{background:#faf9f6;border:1px solid #d9cde4;color:#4b342e}
+.pmHelpLinks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.pmHelpLinks button{padding:9px 14px;border-radius:12px;border:0;background:#d9cde4;color:#4b342e;font-weight:700;font-size:14px;box-shadow:0 3px 0 #ebc8b4;cursor:pointer}
+.pmHelpLinks button:hover{background:#fdebdd}
+.pmHelpLinks button:active{transform:translateY(2px);box-shadow:0 1px 0 #ebc8b4}
