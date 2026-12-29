@@ -6,31 +6,41 @@
 (function(){
   var KEY='pmVersion';
   function current(){return document.documentElement.classList.contains('pmApp')?'verde':'lila';}
+  function saved(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
   function choose(v){
-    try{localStorage.setItem(KEY,v);}catch(e){}
+    try{localStorage.setItem(KEY,v);sessionStorage.setItem('pmVerFlash','1');}catch(e){}
+    if(v===current()){close();flash();return;}
     var u=new URL(location.href);u.searchParams.delete('pmapp');u.hash='';
     location.replace(u.toString());
   }
+  /* Destaca unos 4 segundos el botón «Versión» que se ve, para que se sepa dónde cambiarla */
+  function flash(){
+    try{sessionStorage.removeItem('pmVerFlash');}catch(e){}
+    var bs=[].slice.call(document.querySelectorAll('.pmNavVersion,.pmVerTop,.pmVerNav')).filter(function(b){return b.offsetParent!==null;});
+    bs.forEach(function(b){b.classList.remove('pmVerFlash');void b.offsetWidth;b.classList.add('pmVerFlash');setTimeout(function(){b.classList.remove('pmVerFlash');},4200);});
+    if(!bs.length)setTimeout(flash,300);
+  }
   function close(){var d=document.getElementById('pmVersionSheet');if(d)d.remove();document.removeEventListener('keydown',esc);}
   function esc(e){if(e.key==='Escape')close();}
-  window.pmOpenVersion=function(){
-    close();
+  window.pmOpenVersion=function(first){
+    close();first=first===true;
     var cur=current();
     var d=document.createElement('div');d.id='pmVersionSheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','pmVersionTitle');
     d.innerHTML='<div class="pmVerBox"><button type="button" class="pmVerX" aria-label="Cerrar">×</button>'+
-      '<h3 id="pmVersionTitle">Versión</h3><p>Elige cómo quieres ver Paw Mart en este equipo.</p>'+
+      '<h3 id="pmVersionTitle">'+(first?'¿Cómo quieres ver Paw Mart?':'Versión')+'</h3><p>'+(first?'Elige una versión. Puedes cambiarla cuando quieras con el botón «🎨 Versión».':'Elige cómo quieres ver Paw Mart en este equipo.')+'</p>'+
       '<div class="pmVerOpts">'+
-      '<button type="button" class="pmVerOpt pmVerGreen'+(cur==='verde'?' on':'')+'" data-v="verde"><span class="pmVerSw"></span><b>Versión verde</b><small>El diseño anterior</small>'+(cur==='verde'?'<em>En uso</em>':'')+'</button>'+
-      '<button type="button" class="pmVerOpt pmVerLila'+(cur==='lila'?' on':'')+'" data-v="lila"><span class="pmVerSw"></span><b>Versión lila</b><small>El diseño nuevo</small>'+(cur==='lila'?'<em>En uso</em>':'')+'</button>'+
+      '<button type="button" class="pmVerOpt pmVerGreen'+(cur==='verde'?' on':'')+'" data-v="verde"><span class="pmVerSw"></span><b>Versión verde</b><small>El diseño anterior</small>'+(cur==='verde'&&!first?'<em>En uso</em>':'')+'</button>'+
+      '<button type="button" class="pmVerOpt pmVerLila'+(cur==='lila'?' on':'')+'" data-v="lila"><span class="pmVerSw"></span><b>Versión lila</b><small>El diseño nuevo</small>'+(cur==='lila'&&!first?'<em>En uso</em>':'')+'</button>'+
       '</div></div>';
     d.addEventListener('click',function(e){
-      if(e.target===d||e.target.closest('.pmVerX')){close();return;}
+      if(e.target===d||e.target.closest('.pmVerX')){if(first){choose(cur);}else close();return;}
       var o=e.target.closest('.pmVerOpt');if(!o)return;
-      var v=o.getAttribute('data-v');if(v===cur){close();return;}
+      var v=o.getAttribute('data-v');if(v===cur&&!first){close();return;}
       choose(v);
     });
     document.body.appendChild(d);document.addEventListener('keydown',esc);
-    var f=d.querySelector('.pmVerOpt.on')||d.querySelector('.pmVerOpt');if(f)f.focus();
+    var bx=d.querySelector('.pmVerBox');bx.setAttribute('tabindex','-1');bx.style.outline='none';var f=first?bx:(d.querySelector('.pmVerOpt.on')||d.querySelector('.pmVerOpt'));if(f)f.focus();
+    if(first)[].forEach.call(d.querySelectorAll('.pmVerOpt.on'),function(o){o.classList.remove('on');});
   };
   var css=document.createElement('style');
   css.textContent=
@@ -50,5 +60,17 @@
    '#pmVersionSheet .pmVerGreen .pmVerSw{background:linear-gradient(135deg,#0f766e 0 50%,#f59e0b 50% 100%)}'+
    '#pmVersionSheet .pmVerLila .pmVerSw{background:linear-gradient(135deg,#d9cde4 0 50%,#fdebdd 50% 100%)}'+
    '@media(max-width:380px){#pmVersionSheet .pmVerOpts{grid-template-columns:1fr}}';
+  css.textContent+=
+   '@keyframes pmVerPulse{0%,100%{box-shadow:0 0 0 0 rgba(169,133,196,.75)}50%{box-shadow:0 0 0 10px rgba(169,133,196,0)}}'+
+   '.pmVerFlash{animation:pmVerPulse 1s ease-in-out 4!important;outline:3px solid #a985c4!important;outline-offset:2px;position:relative;z-index:5}'+
+   '@media(prefers-reduced-motion:reduce){.pmVerFlash{animation:none!important}}';
   document.head.appendChild(css);
+  /* Al abrir: si este equipo aún no eligió versión, se pregunta primero; después de elegir, se destaca el botón */
+  function start(){
+    var forced=/[?&]pmapp=(1|0)/.test(location.search);
+    var flag=null;try{flag=sessionStorage.getItem('pmVerFlash');}catch(e){}
+    if(flag)setTimeout(flash,400);
+    else if(!saved()&&!forced)window.pmOpenVersion(true);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
