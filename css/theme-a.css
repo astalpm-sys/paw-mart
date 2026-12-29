@@ -306,3 +306,9 @@ html:not(.pmApp) #pmFaqFoot{display:none!important}
 html:not(.pmApp) body.themeA #shop>h2,html:not(.pmApp) body.themeA #shop>.pmShopSide{display:none!important}
 /* Web (29-12-2026): sin el botón «Filtros y orden» bajo el Club Paw Mart; el panel se abre con «Filtros» de la barra de arriba y se cierra con «Ocultar filtros» o «Ver N productos» */
 html:not(.pmApp) body.themeA .categoryFilters.pmFiltersClosed{display:none!important}
+/* Inicio limpio (29-12-2026): sin nada elegido, la lista de productos no se muestra en la web (js/home-list.js) */
+html:not(.pmApp) body.themeA:not(.pmListOn) #shop,html:not(.pmApp) body.themeA:not(.pmListOn) .pmCatalog{display:none!important}
+/* Franja durazno más alta y logo más grande (29-12-2026, «agrándala un poco porque ahí va el logo») */
+html:not(.pmApp) body.themeA .top{min-height:120px!important;padding:12px 4%!important}
+html:not(.pmApp) body.themeA .top .pmTopLogo{width:96px!important;height:96px!important}
+@media(max-width:480px){html:not(.pmApp) body.themeA .top{min-height:100px!important;padding:10px 4%!important}html:not(.pmApp) body.themeA .top .pmTopLogo{width:80px!important;height:80px!important}}
