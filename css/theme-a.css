@@ -420,3 +420,5 @@ html:not(.pmApp) body.themeA .top .pmTopLogoRight{display:block;width:307px;heig
 @media(max-width:1180px){html:not(.pmApp) body.themeA .top .pmTopLogoRight{display:none!important}html:not(.pmApp) body.themeA .pmTopText{align-items:flex-start;text-align:left}}
 @media(max-width:700px){html:not(.pmApp) body.themeA .pmTopText{align-items:center;text-align:center}}
 @media(min-width:1181px) and (max-width:1439px){html:not(.pmApp) body.themeA .top .pmTopLogoFull{width:250px;height:79px}html:not(.pmApp) body.themeA .top .pmTopLogoRight{width:253px;height:79px}html:not(.pmApp) body.themeA .top .topNotes{gap:24px!important}html:not(.pmApp) body.themeA .pmTopText .pmTopTagline{font-size:20px}html:not(.pmApp) body.themeA .pmTopDesc{font-size:15px}}
+/* Más aire entre la bolsa y las palabras (12-29): ancho según la imagen */
+html:not(.pmApp) body.themeA .top .pmTopLogoFull,html:not(.pmApp) body.themeA .top .pmTopLogoRight{width:auto!important}
