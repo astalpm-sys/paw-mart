@@ -354,6 +354,8 @@
 
   // ---------- Barra inferior ----------
   function showBar() {
+    // Web en navegador (29-12-2026, «Quitar el aviso»): sin aviso flotante; se instala con «Instalar app» de la barra de arriba o del pie.
+    if (!document.documentElement.classList.contains('pmApp')) return;
     if (isInstalled() || recentlyDismissed() || document.getElementById('pmInstallBar')) return;
     if (!deferredPrompt && !IOS_KIND) return;
     // No aparece encima de una ventana abierta (ficha, carrito, cuenta): se espera a que se cierre.
