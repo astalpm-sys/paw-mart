@@ -168,7 +168,7 @@ body.themeA .offerBanner.pmOfferProduct .offerPrice .offerOriginal del{font-size
 html:not(.pmApp) body.themeA .top{background:#fdebdd!important;color:#2a2238!important;min-height:72px}
 @media(max-width:480px){html:not(.pmApp) body.themeA .top{display:flex!important}}
 /* Cabecera de botones con relieve (28-12): Ofertas, búsqueda, Cuenta, Seguir mi pedido, Preguntas frecuentes, Ayuda */
-body.themeA{--pm-btn:#d9cde4;--pm-btn-hover:#fdebdd;--pm-btn-text:#4b342e;--pm-btn-text-hover:#4b342e;--pm-btn-shadow:#ebc8b4}
+body.themeA{--pm-btn:#d1dbcd;--pm-btn-hover:#fdebdd;--pm-btn-text:#4b342e;--pm-btn-text-hover:#4b342e;--pm-btn-shadow:#ebc8b4}
 body.themeA .nav.pmNavBar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:16px 3%!important}
 body.themeA .pmNavBar .pmPill,
 body.themeA .pmNavBar .accountNav .navbtn,
@@ -218,14 +218,14 @@ body.themeA .top .pmTopLogo{display:block;width:56px;height:56px;border-radius:5
 .pmMainMenu .pmMenuCard:hover{transform:translateY(-6px);box-shadow:0 14px 0 #ebc8b4,0 20px 28px rgba(75,52,46,.16)}
 .pmMainMenu .pmMenuCard:active{transform:translateY(6px);box-shadow:0 2px 0 #ebc8b4,0 3px 6px rgba(75,52,46,.10);transition-duration:.06s}
 .pmMainMenu .pmMenuCard:focus-visible{outline:3px solid #4b342e;outline-offset:3px}
-.pmMainMenu .pmMenuCard[aria-pressed="true"]{border-color:#d9cde4;box-shadow:0 8px 0 #d9cde4,0 10px 18px rgba(75,52,46,.10)}
-.pmMainMenu .pmMenuCard[aria-pressed="true"]:hover{box-shadow:0 14px 0 #d9cde4,0 20px 28px rgba(75,52,46,.16)}
-.pmMainMenu .pmMenuCard[aria-pressed="true"]:active{box-shadow:0 2px 0 #d9cde4,0 3px 6px rgba(75,52,46,.10)}
+.pmMainMenu .pmMenuCard[aria-pressed="true"]{border-color:#d1dbcd;box-shadow:0 8px 0 #d1dbcd,0 10px 18px rgba(75,52,46,.10)}
+.pmMainMenu .pmMenuCard[aria-pressed="true"]:hover{box-shadow:0 14px 0 #d1dbcd,0 20px 28px rgba(75,52,46,.16)}
+.pmMainMenu .pmMenuCard[aria-pressed="true"]:active{box-shadow:0 2px 0 #d1dbcd,0 3px 6px rgba(75,52,46,.10)}
 /* Menús «Por especie» y «Por categoría» dentro de mascotas */
 .pmMainMenu .pmMenuCard[data-side="general"]{grid-column:1;grid-row:1}
 .pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2;grid-row:1}
-.pmPetMenus{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;gap:14px;position:relative;margin-top:4px;padding:16px;background:#fff;border:2px solid #d9cde4;border-radius:20px}
-.pmPetMenus::before{content:"";position:absolute;top:-11px;left:calc(25% - 10px);width:18px;height:18px;background:#fff;border-left:2px solid #d9cde4;border-top:2px solid #d9cde4;transform:rotate(45deg)}
+.pmPetMenus{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;gap:14px;position:relative;margin-top:4px;padding:16px;background:#fff;border:2px solid #d1dbcd;border-radius:20px}
+.pmPetMenus::before{content:"";position:absolute;top:-11px;left:calc(25% - 10px);width:18px;height:18px;background:#fff;border-left:2px solid #d1dbcd;border-top:2px solid #d1dbcd;transform:rotate(45deg)}
 .pmMainMenu.pmPetOpen .pmPanelPets,.pmMainMenu.pmVetOpen .pmPanelVets{display:flex;animation:pmPetIn .22s ease}
 body.pmClinical .pmPanelPets,body:not(.pmClinical) .pmPanelVets{display:none!important}
 .pmPanelVets::before{left:calc(75% - 10px)}
@@ -235,12 +235,12 @@ body.pmClinical .pmPanelPets,body:not(.pmClinical) .pmPanelVets{display:none!imp
 .pmPetMenu{background:#faf9f6;border:1px solid #ebe3dc;border-radius:16px;padding:12px 14px 14px}
 .pmPetMenu h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#4b342e}
 .pmPetChips{display:flex;flex-wrap:wrap;gap:10px 10px}
-.pmChip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:104px;padding:9px 14px 8px;border:0;border-radius:12px;background:#d9cde4;color:#4b342e;font:inherit;font-size:14.5px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;box-shadow:0 4px 0 #ebc8b4;margin-bottom:4px;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
+.pmChip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:104px;padding:9px 14px 8px;border:0;border-radius:12px;background:#d1dbcd;color:#4b342e;font:inherit;font-size:14.5px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;box-shadow:0 4px 0 #ebc8b4;margin-bottom:4px;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
 .pmChip small{font-size:11.5px;font-weight:600;opacity:.85}
 button.pmChip:hover{background:#fdebdd;transform:translateY(-2px);box-shadow:0 6px 0 #ebc8b4}
 button.pmChip:active{transform:translateY(3px);box-shadow:0 1px 0 #ebc8b4}
 button.pmChip:focus-visible{outline:3px solid #4b342e;outline-offset:2px}
-button.pmChip[aria-pressed="true"]{background:#fdebdd;box-shadow:0 4px 0 #d9cde4,inset 0 0 0 2px #d9cde4}
+button.pmChip[aria-pressed="true"]{background:#fdebdd;box-shadow:0 4px 0 #d1dbcd,inset 0 0 0 2px #d1dbcd}
 .pmChipSoon{background:#f1ece7;color:#8a7a74;box-shadow:none;cursor:default}
 @media(max-width:600px){
  .pmMainMenu{grid-template-columns:1fr;gap:12px;margin:12px 3% 0;padding:12px;border-radius:18px}
@@ -273,20 +273,20 @@ html:not(.pmApp) #pmAskBtn,html:not(.pmApp) #pmAssist,html:not(.pmApp) #pmHelpFa
 .pmHelpNone{margin:6px 0;padding:10px 12px;border-radius:12px;background:#faf9f6;border:1px solid #ebe3dc;color:#4b342e;line-height:1.45}
 .pmHelpPopular{margin:10px 0 4px}
 .pmHelpPopular b{display:block;margin-bottom:4px;color:#4b342e;font-size:14px}
-.pmHelpPopular .pmChips button{background:#faf9f6;border:1px solid #d9cde4;color:#4b342e}
+.pmHelpPopular .pmChips button{background:#faf9f6;border:1px solid #d1dbcd;color:#4b342e}
 .pmHelpLinks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.pmHelpLinks button{padding:9px 14px;border-radius:12px;border:0;background:#d9cde4;color:#4b342e;font-weight:700;font-size:14px;box-shadow:0 3px 0 #ebc8b4;cursor:pointer}
+.pmHelpLinks button{padding:9px 14px;border-radius:12px;border:0;background:#d1dbcd;color:#4b342e;font-weight:700;font-size:14px;box-shadow:0 3px 0 #ebc8b4;cursor:pointer}
 .pmHelpLinks button:hover{background:#fdebdd}
 .pmHelpLinks button:active{transform:translateY(2px);box-shadow:0 1px 0 #ebc8b4}
 
 /* 29-12-2026 (pedido de Ángelo: «ese color ya no debe ir en ningún lado»): en la web en navegador
    todos los verdes pasan a la paleta café/lila. La app instalada (html.pmApp) conserva los verdes. */
-html:not(.pmApp){--pmGr-001d1433:#130c0a33;--pmGr-001d1440:#130c0a40;--pmGr-001d14a8:#130c0aa8;--pmGr-001d14c2:#130c0ac2;--pmGr-003d29:#281815;--pmGr-063d2b:#2c1b17;--pmGr-063d2b0d:#2c1b170d;--pmGr-063d2b18:#2c1b1718;--pmGr-063d2b80:#2c1b1780;--pmGr-063d2bd9:#2c1b17d9;--pmGr-06452f:#311e1a;--pmGr-06452f10:#311e1a10;--pmGr-06452f12:#311e1a12;--pmGr-06452f18:#311e1a18;--pmGr-06452f1f:#311e1a1f;--pmGr-06452f20:#311e1a20;--pmGr-08734a:#50312b;--pmGr-08734a22:#50312b22;--pmGr-0b2a1e33:#22151333;--pmGr-0f766e:#56352f;--pmGr-0f766e14:#56352f14;--pmGr-0f766e1f:#56352f1f;--pmGr-0f766e40:#56352f40;--pmGr-10271e:#241613;--pmGr-115e59:#482c27;--pmGr-123b2a:#321f1b;--pmGr-14b8a6:#855247;--pmGr-166534:#50312b;--pmGr-17251e:#251917;--pmGr-173b30:#35211d;--pmGr-173c2810:#36211d10;--pmGr-193b2510:#37221d10;--pmGr-193b2515:#37221d15;--pmGr-1d5a3a:#4d302a;--pmGr-1e6b3e:#593730;--pmGr-245b3b:#53332c;--pmGr-263c32:#3c2a26;--pmGr-264c39:#4a2e28;--pmGr-99f6e4:#c8b4db;--pmGr-9fc7ad:#b49fc7;--pmGr-a7f3d0:#cebcde;--pmGr-b9d6c3:#c8b9d6;--pmGr-bbf7d0:#d9cce6;--pmGr-cfe0d4:#d8cfe0;--pmGr-cfe2d8:#d9cfe2;--pmGr-d1fae5:#e6ddee;--pmGr-d6e8db:#dfd6e8;--pmGr-d9e9d7:#e0d7e9;--pmGr-dbe8dc:#e2dbe8;--pmGr-dce9df:#e3dce9;--pmGr-dcfce7:#ece5f3;--pmGr-e0ebe4:#e6e0eb;--pmGr-e3ecdf:#e6dfec;--pmGr-e3f1e7:#eae3f1;--pmGr-e5eee8:#eae5ee;--pmGr-e5efe7:#eae5ef;--pmGr-e5f4ea:#ede6f3;--pmGr-e6f2e9:#ece6f2;--pmGr-e7f1e9:#ece7f1;--pmGr-e7f2e9:#ede7f2;--pmGr-eaf2ec:#eeeaf2;--pmGr-eaf4ee:#efeaf4;--pmGr-ecfdf5:#f5f1f8;--pmGr-edf2e6:#ece6f2;--pmGr-edf5e9:#efe9f5;--pmGr-edf5ef:#f1edf5;--pmGr-eef4ec:#f0ecf4;--pmGr-eef4ef:#f1eef4;--pmGr-eef6f0:#f2eef6;--pmGr-f0f6ef:#f3eff6;--pmGr-f0fdf4:#f7f4f9;--pmGr-f0fdfa:#f7f4f9;--pmGr-f1f5e9:#efe9f5;--pmGr-f1f5ec:#f1ecf5;--pmGr-f1f6f0:#f3f0f6;--pmGr-f1f6f1:#f4f1f6;--pmGr-f1f6f2:#f4f1f6;--pmGr-f3f7f3:#f5f3f7;--pmGr-f4f8f5:#f6f4f8;--pmGr-f4faf5:#f7f4fa;--pmGr-f4faf6:#f7f4fa;--pmGr-f7faf7:#f9f7fa;--pmGr-f7fbf7:#f9f7fb}
+html:not(.pmApp){--pmGr-001d1433:#130c0a33;--pmGr-001d1440:#130c0a40;--pmGr-001d14a8:#130c0aa8;--pmGr-001d14c2:#130c0ac2;--pmGr-003d29:#281815;--pmGr-063d2b:#2c1b17;--pmGr-063d2b0d:#2c1b170d;--pmGr-063d2b18:#2c1b1718;--pmGr-063d2b80:#2c1b1780;--pmGr-063d2bd9:#2c1b17d9;--pmGr-06452f:#311e1a;--pmGr-06452f10:#311e1a10;--pmGr-06452f12:#311e1a12;--pmGr-06452f18:#311e1a18;--pmGr-06452f1f:#311e1a1f;--pmGr-06452f20:#311e1a20;--pmGr-08734a:#50312b;--pmGr-08734a22:#50312b22;--pmGr-0b2a1e33:#22151333;--pmGr-0f766e:#56352f;--pmGr-0f766e14:#56352f14;--pmGr-0f766e1f:#56352f1f;--pmGr-0f766e40:#56352f40;--pmGr-10271e:#241613;--pmGr-115e59:#482c27;--pmGr-123b2a:#321f1b;--pmGr-14b8a6:#855247;--pmGr-166534:#50312b;--pmGr-17251e:#251917;--pmGr-173b30:#35211d;--pmGr-173c2810:#36211d10;--pmGr-193b2510:#37221d10;--pmGr-193b2515:#37221d15;--pmGr-1d5a3a:#4d302a;--pmGr-1e6b3e:#593730;--pmGr-245b3b:#53332c;--pmGr-263c32:#3c2a26;--pmGr-264c39:#4a2e28;--pmGr-99f6e4:#beceb8;--pmGr-9fc7ad:#aebea8;--pmGr-a7f3d0:#c4d3be;--pmGr-b9d6c3:#bfccba;--pmGr-bbf7d0:#d1dccd;--pmGr-cfe0d4:#d1d8ce;--pmGr-cfe2d8:#d2dace;--pmGr-d1fae5:#dfe6dc;--pmGr-d6e8db:#d8e0d5;--pmGr-d9e9d7:#d9e1d6;--pmGr-dbe8dc:#dbe1d9;--pmGr-dce9df:#dce2da;--pmGr-dcfce7:#e5ece3;--pmGr-e0ebe4:#dfe5dd;--pmGr-e3ecdf:#dfe5dd;--pmGr-e3f1e7:#e4eae1;--pmGr-e5eee8:#e4e8e2;--pmGr-e5efe7:#e4e9e2;--pmGr-e5f4ea:#e6ece4;--pmGr-e6f2e9:#e6ece3;--pmGr-e7f1e9:#e6ebe4;--pmGr-e7f2e9:#e6ece4;--pmGr-eaf2ec:#e8ece7;--pmGr-eaf4ee:#e9eee7;--pmGr-ecfdf5:#f4f6f3;--pmGr-edf2e6:#e6ece3;--pmGr-edf5e9:#e9efe6;--pmGr-edf5ef:#ebefea;--pmGr-eef4ec:#eaeee9;--pmGr-eef4ef:#ecefea;--pmGr-eef6f0:#ecf0eb;--pmGr-f0f6ef:#f2f4f1;--pmGr-f0fdf4:#f6f8f5;--pmGr-f0fdfa:#f6f8f5;--pmGr-f1f5e9:#e9efe6;--pmGr-f1f5ec:#ebefe9;--pmGr-f1f6f0:#f2f5f1;--pmGr-f1f6f1:#f3f5f2;--pmGr-f1f6f2:#f3f5f2;--pmGr-f3f7f3:#f5f6f4;--pmGr-f4f8f5:#f6f7f5;--pmGr-f4faf5:#f6f9f5;--pmGr-f4faf6:#f6f9f5;--pmGr-f7faf7:#f8f9f8;--pmGr-f7fbf7:#f9faf8}
 /* Botones de la web con el mismo estilo lila con relieve de la cabecera (29-12-2026) */
-html:not(.pmApp) body.themeA button.green,html:not(.pmApp) body.themeA .pmFilterToggle,html:not(.pmApp) body.themeA .pmFilterDone,html:not(.pmApp) body.themeA .pmAdd,html:not(.pmApp) body.themeA .product button.add,html:not(.pmApp) body.themeA #checkoutButton,html:not(.pmApp) body.themeA .pmFaqCats button.active{background:#d9cde4!important;color:#4b342e!important;border:0!important;box-shadow:0 4px 0 #ebc8b4!important;font-weight:800}
+html:not(.pmApp) body.themeA button.green,html:not(.pmApp) body.themeA .pmFilterToggle,html:not(.pmApp) body.themeA .pmFilterDone,html:not(.pmApp) body.themeA .pmAdd,html:not(.pmApp) body.themeA .product button.add,html:not(.pmApp) body.themeA #checkoutButton,html:not(.pmApp) body.themeA .pmFaqCats button.active{background:#d1dbcd!important;color:#4b342e!important;border:0!important;box-shadow:0 4px 0 #ebc8b4!important;font-weight:800}
 html:not(.pmApp) body.themeA button.green:hover,html:not(.pmApp) body.themeA .pmFilterToggle:hover,html:not(.pmApp) body.themeA .pmFilterDone:hover,html:not(.pmApp) body.themeA .pmAdd:hover,html:not(.pmApp) body.themeA #checkoutButton:hover{background:#fdebdd!important}
 html:not(.pmApp) body.themeA button.green:active,html:not(.pmApp) body.themeA .pmFilterToggle:active,html:not(.pmApp) body.themeA .pmFilterDone:active,html:not(.pmApp) body.themeA .pmAdd:active,html:not(.pmApp) body.themeA #checkoutButton:active{transform:translateY(3px);box-shadow:0 1px 0 #ebc8b4!important}
-html:not(.pmApp) .modal .close{background:#d9cde4!important;color:#4b342e!important}
+html:not(.pmApp) .modal .close{background:#d1dbcd!important;color:#4b342e!important}
 html:not(.pmApp) body.themeA .pawPointsNote span{color:#4b342e!important}
 html:not(.pmApp) body.themeA .pawPointsNote b{color:#8a5a3c!important}
 /* Franja de beneficios (Compra local / Entrega en Talca / Menos pérdidas / Consumo responsable) oculta en la web por ahora; Ángelo la rediseñará para el pie de página (29-12-2026). El HTML sigue en index.html. */
@@ -296,8 +296,8 @@ body.themeA .pmNavBar .pmNavFilter{display:inline-flex;align-items:center;gap:6p
 body.themeA .pmNavFilterCount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#4b342e;color:#fff;font-size:12px;font-weight:800}
 body.themeA .pmNavFilterCount[hidden]{display:none}
 .pmHelpTopics{margin:12px 0 4px}
-.pmHelpTopics .pmChips button{background:#faf9f6;border:1px solid #d9cde4;color:#4b342e;font-weight:700}
-.pmHelpTopics .pmChips button[aria-pressed="true"]{background:#d9cde4;box-shadow:0 3px 0 #ebc8b4}
+.pmHelpTopics .pmChips button{background:#faf9f6;border:1px solid #d1dbcd;color:#4b342e;font-weight:700}
+.pmHelpTopics .pmChips button[aria-pressed="true"]{background:#d1dbcd;box-shadow:0 3px 0 #ebc8b4}
 #pmHelpTopicList{margin-top:8px}
 #pmHelpTopicList .pmFaqItem summary{color:#4b342e}
 /* Botón «Preguntas frecuentes» del pie de página oculto en la web: las preguntas están dentro de Ayuda (29-12-2026) */
@@ -324,7 +324,7 @@ html:not(.pmApp) body.themeA #pawPoints{display:none!important}
 .pmClubHot:hover{transform:translateY(-3px);box-shadow:0 6px 0 #ebc8b4}
 .pmClubHot:active{transform:translateY(3px);box-shadow:none}
 .pmClubHot:focus-visible{outline:3px solid #4b342e;outline-offset:2px}
-.pmClubNarrow{display:none;background:#fef6f1;border:1px solid #e3d3ee;border-radius:16px;padding:10px 10px 14px}
+.pmClubNarrow{display:none;background:#fef6f1;border:1px solid #d8e4d4;border-radius:16px;padding:10px 10px 14px}
 .pmClubTitle{display:block;width:100%;height:auto}
 .pmClubGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
 .pmClubBtn{width:calc((100% - 20px)/3);border:0;padding:0;background:transparent;border-radius:18%;cursor:pointer;line-height:0;transition:transform .15s}
@@ -345,14 +345,14 @@ html:not(.pmApp) body.themeA #pawPoints{display:none!important}
 html:not(.pmApp) body.themeA #pmClub{margin:18px 4% 0!important;max-width:none!important;width:auto!important}
 /* Nota «Muy pronto» del Club (pedido de Ángelo 29-12-2026: «No olvides colocar esta información») */
 .pmClubSoon{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:14px auto 0;padding:12px 18px;max-width:880px;background:#fdebdd;border:1px solid #ebc8b4;border-radius:14px;color:#4b342e;font-size:15px;line-height:1.4;text-align:center}
-.pmClubSoon b{background:#d9cde4;color:#4b342e;border-radius:999px;padding:3px 12px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.pmClubSoon b{background:#d1dbcd;color:#4b342e;border-radius:999px;padding:3px 12px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
 .pmClubSoonDet{margin:6px 0 14px;justify-content:flex-start;text-align:left}
 html.pmApp .pmClubSoonDet{display:none}
 @media(max-width:700px){.pmClubSoon{font-size:14px;padding:10px 12px;margin-top:10px}}
 /* «Compra y vende en Paw Mart» y pie de página en la web (29-12-2026, pedido de Ángelo) */
 html.pmApp .pmWebOnly,html:not(.pmApp) .pmAppOnly,html.pmApp body.themeA #about .cat.pmWebOnly,html:not(.pmApp) body.themeA #about .cat.pmAppOnly{display:none!important}
 html.pmApp .pmFootLogo{display:none}
-html:not(.pmApp) body.themeA #about .cat .green{background:#d9cde4!important;color:#4b342e!important;border:0!important;border-radius:14px!important;padding:12px 22px!important;font-weight:700!important;box-shadow:0 5px 0 #ebc8b4,0 8px 16px rgba(75,52,46,.12)!important;transition:transform .12s,box-shadow .12s,background .12s!important}
+html:not(.pmApp) body.themeA #about .cat .green{background:#d1dbcd!important;color:#4b342e!important;border:0!important;border-radius:14px!important;padding:12px 22px!important;font-weight:700!important;box-shadow:0 5px 0 #ebc8b4,0 8px 16px rgba(75,52,46,.12)!important;transition:transform .12s,box-shadow .12s,background .12s!important}
 html:not(.pmApp) body.themeA #about .cat .green:hover{background:#fdebdd!important;transform:translateY(-2px);box-shadow:0 7px 0 #ebc8b4,0 10px 18px rgba(75,52,46,.14)!important}
 html:not(.pmApp) body.themeA #about .cat .green:active{transform:translateY(4px);box-shadow:0 1px 0 #ebc8b4!important}
 html:not(.pmApp) body.themeA .pm-footer{background:#fdebdd!important;color:#4b342e!important;padding:22px 4% 18px!important;margin-top:0!important;border-top:1px solid #ebc8b4}
@@ -372,7 +372,7 @@ html:not(.pmApp) body.themeA #about{display:none!important}
 .pmCVImg img{width:100%;height:auto;display:block}
 .pmCVImg:hover{transform:translateY(-3px)}
 .pmCVImg:active{transform:translateY(3px)}
-.pmCVBtn{background:#d9cde4;color:#4b342e;border:0;border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 5px 0 #ebc8b4,0 8px 16px rgba(75,52,46,.12);transition:transform .12s,box-shadow .12s,background .12s}
+.pmCVBtn{background:#d1dbcd;color:#4b342e;border:0;border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 5px 0 #ebc8b4,0 8px 16px rgba(75,52,46,.12);transition:transform .12s,box-shadow .12s,background .12s}
 .pmCVBtn:hover{background:#fdebdd;transform:translateY(-2px);box-shadow:0 7px 0 #ebc8b4,0 10px 18px rgba(75,52,46,.14)}
 .pmCVBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #ebc8b4}
 .pmBen{margin-bottom:24px}
@@ -387,7 +387,7 @@ html:not(.pmApp) body.themeA:not(.pmListOn) #cats{padding-top:0!important;paddin
 .pmBrandsView{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .pmBrandsTrack{display:flex;gap:14px;width:max-content;animation:pmBrandsMove 90s linear infinite}
 .pmBrandsView:hover .pmBrandsTrack{animation-play-state:paused}
-.pmBrand{flex:0 0 auto;padding:12px 26px;border-radius:16px;background:#d9cde4;color:#4b342e;font-weight:800;font-size:19px;letter-spacing:.01em;white-space:nowrap;box-shadow:0 5px 0 #ebc8b4}
+.pmBrand{flex:0 0 auto;padding:12px 26px;border-radius:16px;background:#d1dbcd;color:#4b342e;font-weight:800;font-size:19px;letter-spacing:.01em;white-space:nowrap;box-shadow:0 5px 0 #ebc8b4}
 @keyframes pmBrandsMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(max-width:700px){.pmBrand{font-size:16px;padding:10px 18px}.pmBrandsTitle{font-size:15px}}
 .pmBrand{display:flex;align-items:center;justify-content:center;height:84px;box-sizing:border-box}
@@ -442,9 +442,9 @@ html:not(.pmApp) body.themeA .top .topNotes .pmBrand .pmCoin{padding:0!important
 @media(max-width:700px){html:not(.pmApp) body.themeA .top .topNotes .pmBrand{flex:none!important;height:76px!important}}
 /* Cinta de fotos con la paleta de la web (12-29): recuadro crema, tarjetas blancas con borde lila y sombra durazno, precios café */
 html:not(.pmApp) body.themeA .pmStrip{margin:18px 4% 0!important;padding:16px 0!important;background:#faf9f6!important;border:1px solid #ebe3dc!important;border-radius:22px!important}
-html:not(.pmApp) body.themeA .pmStripItem{background:#fff!important;border:1px solid #d9cde4!important;color:#4b342e!important;box-shadow:0 4px 0 #ebc8b4!important;border-radius:16px!important}
-html:not(.pmApp) body.themeA .pmStripItem:hover,html:not(.pmApp) body.themeA.pmClinical .pmStripItem:hover{transform:translateY(-3px);border-color:#c2afd4!important;box-shadow:0 7px 0 #ebc8b4,0 10px 18px rgba(75,52,46,.10)!important}
-html:not(.pmApp) body.themeA .pmStripItem:focus-visible{outline:3px solid #d9cde4!important}
+html:not(.pmApp) body.themeA .pmStripItem{background:#fff!important;border:1px solid #d1dbcd!important;color:#4b342e!important;box-shadow:0 4px 0 #ebc8b4!important;border-radius:16px!important}
+html:not(.pmApp) body.themeA .pmStripItem:hover,html:not(.pmApp) body.themeA.pmClinical .pmStripItem:hover{transform:translateY(-3px);border-color:#b8c8b2!important;box-shadow:0 7px 0 #ebc8b4,0 10px 18px rgba(75,52,46,.10)!important}
+html:not(.pmApp) body.themeA .pmStripItem:focus-visible{outline:3px solid #d1dbcd!important}
 html:not(.pmApp) body.themeA .pmStripPrice b,html:not(.pmApp) body.themeA.pmClinical .pmStripPrice b{color:#4b342e!important}
 html:not(.pmApp) body.themeA .pmStripPrice del{color:#8a7671!important}
 html:not(.pmApp) body.themeA .pmStripPrice small{color:#6b5550!important}
