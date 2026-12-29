@@ -5,11 +5,11 @@
 (function(){
   if(document.documentElement.classList.contains('pmApp'))return;
   var BTNS=[
-    ['compra','Compra',42.82,10.73],
-    ['acumula','Acumula',53.96,10.73],
-    ['canjea','Canjea',65.06,10.73],
-    ['puntos','Mis Paw Puntos',76.20,11.37],
-    ['como','Cómo funciona',87.98,10.82]
+    ['compra','Compra',43.05,10.59],
+    ['acumula','Acumula',54.33,10.50],
+    ['canjea','Canjea',65.47,10.41],
+    ['puntos','Mis Paw Puntos',76.57,10.68],
+    ['como','Cómo funciona',87.94,10.82]
   ];
   function details(){if(typeof openPawPointsDetails==='function')openPawPointsDetails()}
   function act(id){
@@ -27,10 +27,10 @@
     var old=document.getElementById('pawPoints');if(!old)return false;
     var box=document.createElement('section');box.id='pmClub';box.className='pmClub';box.setAttribute('aria-label','Club Paw Mart');
     var hot=BTNS.map(function(b){return '<button type="button" class="pmClubHot" data-club="'+b[0]+'" style="left:'+b[2]+'%;width:'+b[3]+'%" aria-label="'+b[1]+'"></button>'}).join('');
-    var small=BTNS.map(function(b){return '<button type="button" class="pmClubBtn" data-club="'+b[0]+'"><img src="img/club-btn-'+b[0]+'.webp?v=2" alt="'+b[1]+'" loading="lazy"></button>'}).join('');
+    var small=BTNS.map(function(b){return '<button type="button" class="pmClubBtn" data-club="'+b[0]+'"><img src="img/club-btn-'+b[0]+'.webp?v=3" alt="'+b[1]+'" loading="lazy"></button>'}).join('');
     box.innerHTML=
-      '<div class="pmClubWide"><img src="img/club-paw-mart-franja.webp?v=2" srcset="img/club-paw-mart-franja-1200.webp?v=2 1200w, img/club-paw-mart-franja.webp?v=2 2172w" sizes="92vw" alt="Club Paw Mart: Compra, Acumula, Canjea, Mis Paw Puntos y Cómo funciona">'+hot+'</div>'+
-      '<div class="pmClubNarrow"><img class="pmClubTitle" src="img/club-paw-mart-titulo.webp" alt="Club Paw Mart"><div class="pmClubGrid">'+small+'</div></div>'+
+      '<div class="pmClubWide"><img src="img/club-paw-mart-franja.webp?v=3" srcset="img/club-paw-mart-franja-1200.webp?v=3 1200w, img/club-paw-mart-franja.webp?v=3 2172w" sizes="92vw" alt="Club Paw Mart: Compra, Acumula, Canjea, Mis Paw Puntos y Cómo funciona">'+hot+'</div>'+
+      '<div class="pmClubNarrow"><img class="pmClubTitle" src="img/club-paw-mart-titulo.webp?v=3" alt="Club Paw Mart"><div class="pmClubGrid">'+small+'</div></div>'+
       '<div class="pmClubSoon"><b>Muy pronto</b><span>El programa está en preparación. Próximamente anunciaremos cómo acumular y canjear Paw Points.</span></div>';
     // Mismo nivel que el menú de las dos imágenes, para tener exactamente su ancho
     var menu=document.querySelector('.pmMainMenu'),host=menu&&menu.parentNode,anchor=old;
