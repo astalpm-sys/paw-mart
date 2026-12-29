@@ -60,18 +60,18 @@
   css.textContent=
     '#pmChoiceModal{z-index:60}#pmChoiceModal .box{max-width:460px;width:min(460px,94vw);max-height:92vh;overflow:auto}'+
     '.pmChHead h2{margin:0 0 4px;color:var(--g);font-size:21px;padding-right:30px}.pmChHead p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.35}'+
-    '.pmChCount{display:flex;justify-content:space-between;align-items:center;background:#f3f7f3;border-radius:12px;padding:10px 12px;font-weight:800;color:var(--g);margin-bottom:10px}'+
+    '.pmChCount{display:flex;justify-content:space-between;align-items:center;background:var(--pmGr-f3f7f3,#f3f7f3);border-radius:12px;padding:10px 12px;font-weight:800;color:var(--g);margin-bottom:10px}'+
     '.pmChDots{display:flex;gap:5px}.pmChDots i{width:13px;height:13px;border-radius:50%;background:#dfe8e1;display:block}.pmChDots i.on{background:var(--o)}'+
     '.pmChList{display:grid;gap:8px}.pmChRow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}'+
-    '.pmChRow.on{border-color:var(--g2);background:#f4faf6}.pmChRow b{font-size:15px}.pmChRow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}'+
-    '.pmChStep{display:flex;align-items:center;gap:8px;background:#f3f7f3;border-radius:22px;padding:4px}'+
+    '.pmChRow.on{border-color:var(--g2);background:var(--pmGr-f4faf6,#f4faf6)}.pmChRow b{font-size:15px}.pmChRow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}'+
+    '.pmChStep{display:flex;align-items:center;gap:8px;background:var(--pmGr-f3f7f3,#f3f7f3);border-radius:22px;padding:4px}'+
     '.pmChStep button{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--g);font-weight:900;font-size:18px;border:1px solid #d7e2d9}'+
     '.pmChStep button:disabled{opacity:.35;cursor:default}.pmChStep span{min-width:16px;text-align:center;font-weight:900;color:var(--g)}'+
     '.pmChOne{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;align-items:center}'+
-    '.pmChOne.on{border-color:var(--g2);background:#f4faf6;color:var(--g)}.pmChOne .pmChTick{width:22px;height:22px;border-radius:50%;border:2px solid #c9d6cc;display:inline-grid;place-items:center;font-size:13px}'+
+    '.pmChOne.on{border-color:var(--g2);background:var(--pmGr-f4faf6,#f4faf6);color:var(--g)}.pmChOne .pmChTick{width:22px;height:22px;border-radius:50%;border:2px solid #c9d6cc;display:inline-grid;place-items:center;font-size:13px}'+
     '.pmChOne.on .pmChTick{background:var(--g2);border-color:var(--g2);color:#fff}'+
     '.pmChHint{font-size:13px;color:#714314;background:#fff4df;border:1px solid #f4d8ad;border-radius:10px;padding:9px 11px;margin:12px 0 0;min-height:18px}'+
-    '.pmChHint.ok{color:#1d5a3a;background:#e7f2e9;border-color:#cfe2d8}'+
+    '.pmChHint.ok{color:var(--pmGr-1d5a3a,#1d5a3a);background:var(--pmGr-e7f2e9,#e7f2e9);border-color:var(--pmGr-cfe2d8,#cfe2d8)}'+
     '.pmChActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.pmChActions .green{width:100%}.pmChActions .green:disabled{opacity:.45;cursor:default}'+
     '.pmChActions .pmChCancel{background:#f3f6f3;color:var(--g);border-radius:12px;padding:13px 16px;font-weight:800}'+
     '.pmCartChoice{font-size:13px;color:var(--g);margin-top:5px;line-height:1.35}.pmCartChoice b{font-weight:800}'+
@@ -180,7 +180,7 @@
   function toast(name){
     var t=document.getElementById('pmChToast');
     if(!t){t=document.createElement('div');t.id='pmChToast';t.setAttribute('role','status');
-      t.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:70;background:#063d2b;color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;box-shadow:0 6px 20px #0003;max-width:90vw;text-align:center';
+      t.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:70;background:var(--pmGr-063d2b,#063d2b);color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;box-shadow:0 6px 20px #0003;max-width:90vw;text-align:center';
       document.body.appendChild(t)}
     t.textContent='✓ Agregado al carrito: '+name;t.style.display='block';
     clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2600);

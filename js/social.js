@@ -24,11 +24,11 @@
     '.pmRate{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:4px 0 2px;font-size:13px}'+
     '.pmRate button{background:none;border:0;padding:0;color:#3d4b43;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}'+
     '.pmStars{color:#e0a100;letter-spacing:1px;font-size:14px}'+
-    '.pmRvBox{max-width:620px}.pmRvHead{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}.pmRvAvg{font-size:38px;font-weight:800;color:#06452f;line-height:1}'+
+    '.pmRvBox{max-width:620px}.pmRvHead{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}.pmRvAvg{font-size:38px;font-weight:800;color:var(--pmGr-06452f,#06452f);line-height:1}'+
     '.pmRvBars{flex:1 1 220px;font-size:12px}.pmRvBars div{display:flex;align-items:center;gap:6px;margin:2px 0}.pmRvBars i{flex:1;height:8px;border-radius:4px;background:#eef1ee;overflow:hidden;display:block}.pmRvBars i b{display:block;height:100%;background:#e0a100}'+
     '.pmRvItem{border-top:1px solid #e8ece8;padding:10px 0}.pmRvItem p{margin:4px 0}.pmRvMeta{font-size:12px;color:#5b6b62}'+
-    '.pmRvReply{background:#f4f8f5;border-left:3px solid #1d5a3a;padding:6px 10px;margin:6px 0 0;border-radius:6px;font-size:13px}'+
-    '.pmVerified{display:inline-block;background:#e7f2e9;color:#1d5a3a;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px}'+
+    '.pmRvReply{background:var(--pmGr-f4f8f5,#f4f8f5);border-left:3px solid var(--pmGr-1d5a3a,#1d5a3a);padding:6px 10px;margin:6px 0 0;border-radius:6px;font-size:13px}'+
+    '.pmVerified{display:inline-block;background:var(--pmGr-e7f2e9,#e7f2e9);color:var(--pmGr-1d5a3a,#1d5a3a);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px}'+
     '.pmRateBox{border:1px solid #e2e8e3;border-radius:12px;padding:10px 12px;margin:10px 0 4px;background:#fafcf9}.pmRateBox h4{margin:0 0 6px;font-size:15px}'+
     '.pmRateRow{border-top:1px dashed #dfe6e1;padding:8px 0}.pmRateRow:first-of-type{border-top:0}.pmRateRow textarea{width:100%;min-height:60px;margin:6px 0;padding:8px;border:1px solid #d8dfd9;border-radius:8px;font:inherit;box-sizing:border-box}'+
     '.pmStarPick{display:inline-flex;gap:2px}.pmStarPick button{background:none;border:0;padding:2px;font-size:24px;color:#c9ced0;cursor:pointer;line-height:1}.pmStarPick button.on{color:#e0a100}'+
@@ -36,8 +36,8 @@
     '.pmTag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:#eef2f7;color:#334155;margin-left:6px}.pmTag.warn{background:#fde8e8;color:#8a1f1f}'+
     '.pmFavItem{display:flex;gap:12px;align-items:flex-start;border:1px solid #e2e8e3;border-radius:12px;padding:10px;margin:8px 0;background:#fff}'+
     '.pmFavItem img,.pmFavItem .pmNoPic{width:70px;height:70px;object-fit:cover;border-radius:10px;background:#f1f4f2;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}'+
-    '.pmFavItem p{margin:3px 0}.pmDrop{color:#1d5a3a;font-weight:700}.pmFavActs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmFavActs button{padding:7px 12px;border-radius:8px}'+
-    '.pmNotice{border:1px solid #e2e8e3;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.pmNotice.unread{border-color:#9fc7ad;background:#f4faf5}.pmNotice p{margin:3px 0}'+
+    '.pmFavItem p{margin:3px 0}.pmDrop{color:var(--pmGr-1d5a3a,#1d5a3a);font-weight:700}.pmFavActs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pmFavActs button{padding:7px 12px;border-radius:8px}'+
+    '.pmNotice{border:1px solid #e2e8e3;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.pmNotice.unread{border-color:var(--pmGr-9fc7ad,#9fc7ad);background:var(--pmGr-f4faf5,#f4faf5)}.pmNotice p{margin:3px 0}'+
     '.pmNotice button{margin-top:4px}.pmBell{position:relative}.pmBell b{display:inline-block;min-width:18px;border-radius:9px;background:#b4233c;color:#fff;font-size:11px;padding:1px 5px;margin-left:4px}'+
     '.pmPrefs{border:1px solid #e2e8e3;border-radius:12px;padding:10px 12px;margin:14px 0;background:#fafcf9}.pmPrefs label{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:14px}.pmPrefs input{width:auto!important;margin:0!important}'+
     '.pmMsg{font-size:13px;margin:6px 0;min-height:1em}';

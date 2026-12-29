@@ -1,18 +1,18 @@
 /* Paw Mart · Rediseño A «Clínico fresco»
    Blanco + verde azulado. Se carga después del estilo base y lo sobrescribe. */
-:root{--g:#0F766E;--g2:#0F766E;--o:#B45309;--cream:#F6F8F8;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;
- --a-teal:#0F766E;--a-teal-dark:#115E59;--a-teal-soft:#ECFDF5;--a-bg:#F6F8F8;--a-card:#FFFFFF;--a-border:#E2E8F0;--a-border2:#CBD5E1;--a-muted:#475569}
+:root{--g:var(--pmGr-0f766e,#0F766E);--g2:var(--pmGr-0f766e,#0F766E);--o:#B45309;--cream:#F6F8F8;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;
+ --a-teal:var(--pmGr-0f766e,#0F766E);--a-teal-dark:var(--pmGr-115e59,#115E59);--a-teal-soft:var(--pmGr-ecfdf5,#ECFDF5);--a-bg:#F6F8F8;--a-card:#FFFFFF;--a-border:#E2E8F0;--a-border2:#CBD5E1;--a-muted:#475569}
 body.themeA{background:var(--a-bg)!important;color:var(--ink)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
 body.themeA button,body.themeA input,body.themeA select,body.themeA textarea{font-family:inherit}
 body.themeA h1,body.themeA h2,body.themeA .logo{font-family:"Space Grotesk",Inter,system-ui,sans-serif!important;letter-spacing:-.01em}
 body.themeA a{color:var(--a-teal)}
-body.themeA :focus-visible{outline:3px solid #14B8A6!important;outline-offset:2px}
+body.themeA :focus-visible{outline:3px solid var(--pmGr-14b8a6,#14B8A6)!important;outline-offset:2px}
 
 /* Franja superior y cabecera */
 body.themeA .top{background:var(--a-teal)!important;color:#fff!important;font-weight:500!important;font-size:13px!important;padding:8px 4%!important;align-items:center;gap:12px}
 body.themeA .topNotes{display:flex;gap:24px;flex-wrap:wrap}
 body.themeA .top>span:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
-body.themeA .top .helpLink{background:#F5C542!important;color:#173B30!important;border-radius:8px!important;font-weight:700!important;padding:6px 12px!important;border:0!important;margin:0!important;box-shadow:0 2px 7px #001d1433!important}
+body.themeA .top .helpLink{background:#F5C542!important;color:var(--pmGr-173b30,#173B30)!important;border-radius:8px!important;font-weight:700!important;padding:6px 12px!important;border:0!important;margin:0!important;box-shadow:0 2px 7px var(--pmGr-001d1433,#001d1433)!important}
 body.themeA .top .helpLink:hover{background:#ffda68!important}
 body.themeA .pm-footer .footerHelpButton{margin-right:10px!important}
 body.themeA .nav{background:#fff!important;border-bottom:1px solid var(--a-border)!important;box-shadow:none!important}
@@ -32,7 +32,7 @@ body.themeA .green,body.themeA button.green{background:var(--a-teal)!important;c
 body.themeA .green:hover,body.themeA button.green:hover{background:var(--a-teal-dark)!important}
 
 /* Banner de ofertas */
-body.themeA .offerBanner{background:linear-gradient(110deg,#115E59,#0F766E 60%,#99F6E4)!important;box-shadow:0 8px 24px #0F766E1f!important;border-radius:20px!important}
+body.themeA .offerBanner{background:linear-gradient(110deg,var(--pmGr-115e59,#115E59),var(--pmGr-0f766e,#0F766E) 60%,var(--pmGr-99f6e4,#99F6E4))!important;box-shadow:0 8px 24px var(--pmGr-0f766e1f,#0F766E1f)!important;border-radius:20px!important}
 body.themeA .offerDiscount{background:#fff!important;color:var(--a-teal-dark)!important}
 body.themeA #offerActionButton{color:var(--a-teal-dark)!important}
 
@@ -51,12 +51,12 @@ body.themeA .speciesTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1
 body.themeA .speciesTiles button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid transparent;border-radius:16px;padding:20px;cursor:pointer;color:var(--ink);font-size:15px}
 body.themeA .speciesTiles button span{font-size:13px;color:var(--a-muted)}
 body.themeA .speciesTiles button:hover{border-color:var(--a-teal)}
-body.themeA .tileDog{background:#ECFDF5}body.themeA .tileCat{background:#FFF7ED}body.themeA .tileBird{background:#EFF6FF}
+body.themeA .tileDog{background:var(--pmGr-ecfdf5,#ECFDF5)}body.themeA .tileCat{background:#FFF7ED}body.themeA .tileBird{background:#EFF6FF}
 body.themeA .tileRodent{background:#F5F3FF}body.themeA .tileRabbit{background:#FDF2F8}body.themeA .tileOther{background:#F0F9FF}
 /* #cats envuelve el catálogo: solo se ocultan su título y las tarjetas antiguas */
 body.themeA #cats>h2,body.themeA #cats>.categories{display:none!important}
 body.themeA #cats{padding-top:0!important}
-body.themeA .cart{background:var(--a-teal)!important;color:#fff!important;box-shadow:0 6px 18px #0F766E40!important}
+body.themeA .cart{background:var(--a-teal)!important;color:#fff!important;box-shadow:0 6px 18px var(--pmGr-0f766e40,#0F766E40)!important}
 
 /* Beneficios y Paw Points */
 body.themeA .benefits{margin:0 4% 24px!important;background:#fff!important;border:1px solid var(--a-border)!important;box-shadow:none!important;border-radius:16px!important}
@@ -66,7 +66,7 @@ body.themeA .pawPointsSection{background:#fff!important;border:1px solid var(--a
 body.themeA .pawPointsEyebrow{color:var(--a-teal)!important}
 body.themeA .pawPointsSection h2{color:var(--ink)!important}
 body.themeA .pawPointsSteps article{background:var(--a-bg)!important;border-color:var(--a-border)!important}
-body.themeA .pawPointsNote{background:var(--a-teal-soft)!important;border-color:#A7F3D0!important;color:var(--a-teal-dark)!important}
+body.themeA .pawPointsNote{background:var(--a-teal-soft)!important;border-color:var(--pmGr-a7f3d0,#A7F3D0)!important;color:var(--a-teal-dark)!important}
 body.themeA .pawPointsDetailsAction button{background:#fff!important;color:var(--a-teal)!important;border:1px solid var(--a-teal)!important}
 
 /* Catálogo: filtros al costado y tarjetas en 3 columnas */
@@ -144,7 +144,7 @@ body.themeA .offerVisual img{padding:6px;box-sizing:border-box}
  /* celular: foto arriba a todo el ancho y el texto debajo */
  body.themeA .offerBannerInner{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:14px 16px 16px!important}
  body.themeA .offerVisual{width:100%!important;height:210px!important;border-radius:14px!important;font-size:72px!important}
- body.themeA .offerBanner .offerArrow{top:119px!important;background:#063d2b80!important}
+ body.themeA .offerBanner .offerArrow{top:119px!important;background:var(--pmGr-063d2b80,#063d2b80)!important}
 }
 
 /* Banner con producto: solo foto, título y precio (marca, lote, etc. siguen en la ficha) */
@@ -279,3 +279,14 @@ html:not(.pmApp) #pmAskBtn,html:not(.pmApp) #pmAssist,html:not(.pmApp) #pmHelpFa
 .pmHelpLinks button{padding:9px 14px;border-radius:12px;border:0;background:#d9cde4;color:#4b342e;font-weight:700;font-size:14px;box-shadow:0 3px 0 #ebc8b4;cursor:pointer}
 .pmHelpLinks button:hover{background:#fdebdd}
 .pmHelpLinks button:active{transform:translateY(2px);box-shadow:0 1px 0 #ebc8b4}
+
+/* 29-12-2026 (pedido de Ángelo: «ese color ya no debe ir en ningún lado»): en la web en navegador
+   todos los verdes pasan a la paleta café/lila. La app instalada (html.pmApp) conserva los verdes. */
+html:not(.pmApp){--pmGr-001d1433:#130c0a33;--pmGr-001d1440:#130c0a40;--pmGr-001d14a8:#130c0aa8;--pmGr-001d14c2:#130c0ac2;--pmGr-003d29:#281815;--pmGr-063d2b:#2c1b17;--pmGr-063d2b0d:#2c1b170d;--pmGr-063d2b18:#2c1b1718;--pmGr-063d2b80:#2c1b1780;--pmGr-063d2bd9:#2c1b17d9;--pmGr-06452f:#311e1a;--pmGr-06452f10:#311e1a10;--pmGr-06452f12:#311e1a12;--pmGr-06452f18:#311e1a18;--pmGr-06452f1f:#311e1a1f;--pmGr-06452f20:#311e1a20;--pmGr-08734a:#50312b;--pmGr-08734a22:#50312b22;--pmGr-0b2a1e33:#22151333;--pmGr-0f766e:#56352f;--pmGr-0f766e14:#56352f14;--pmGr-0f766e1f:#56352f1f;--pmGr-0f766e40:#56352f40;--pmGr-10271e:#241613;--pmGr-115e59:#482c27;--pmGr-123b2a:#321f1b;--pmGr-14b8a6:#855247;--pmGr-166534:#50312b;--pmGr-17251e:#251917;--pmGr-173b30:#35211d;--pmGr-173c2810:#36211d10;--pmGr-193b2510:#37221d10;--pmGr-193b2515:#37221d15;--pmGr-1d5a3a:#4d302a;--pmGr-1e6b3e:#593730;--pmGr-245b3b:#53332c;--pmGr-263c32:#3c2a26;--pmGr-264c39:#4a2e28;--pmGr-99f6e4:#c8b4db;--pmGr-9fc7ad:#b49fc7;--pmGr-a7f3d0:#cebcde;--pmGr-b9d6c3:#c8b9d6;--pmGr-bbf7d0:#d9cce6;--pmGr-cfe0d4:#d8cfe0;--pmGr-cfe2d8:#d9cfe2;--pmGr-d1fae5:#e6ddee;--pmGr-d6e8db:#dfd6e8;--pmGr-d9e9d7:#e0d7e9;--pmGr-dbe8dc:#e2dbe8;--pmGr-dce9df:#e3dce9;--pmGr-dcfce7:#ece5f3;--pmGr-e0ebe4:#e6e0eb;--pmGr-e3ecdf:#e6dfec;--pmGr-e3f1e7:#eae3f1;--pmGr-e5eee8:#eae5ee;--pmGr-e5efe7:#eae5ef;--pmGr-e5f4ea:#ede6f3;--pmGr-e6f2e9:#ece6f2;--pmGr-e7f1e9:#ece7f1;--pmGr-e7f2e9:#ede7f2;--pmGr-eaf2ec:#eeeaf2;--pmGr-eaf4ee:#efeaf4;--pmGr-ecfdf5:#f5f1f8;--pmGr-edf2e6:#ece6f2;--pmGr-edf5e9:#efe9f5;--pmGr-edf5ef:#f1edf5;--pmGr-eef4ec:#f0ecf4;--pmGr-eef4ef:#f1eef4;--pmGr-eef6f0:#f2eef6;--pmGr-f0f6ef:#f3eff6;--pmGr-f0fdf4:#f7f4f9;--pmGr-f0fdfa:#f7f4f9;--pmGr-f1f5e9:#efe9f5;--pmGr-f1f5ec:#f1ecf5;--pmGr-f1f6f0:#f3f0f6;--pmGr-f1f6f1:#f4f1f6;--pmGr-f1f6f2:#f4f1f6;--pmGr-f3f7f3:#f5f3f7;--pmGr-f4f8f5:#f6f4f8;--pmGr-f4faf5:#f7f4fa;--pmGr-f4faf6:#f7f4fa;--pmGr-f7faf7:#f9f7fa;--pmGr-f7fbf7:#f9f7fb}
+/* Botones de la web con el mismo estilo lila con relieve de la cabecera (29-12-2026) */
+html:not(.pmApp) body.themeA button.green,html:not(.pmApp) body.themeA .pmFilterToggle,html:not(.pmApp) body.themeA .pmFilterDone,html:not(.pmApp) body.themeA .pmAdd,html:not(.pmApp) body.themeA .product button.add,html:not(.pmApp) body.themeA #checkoutButton,html:not(.pmApp) body.themeA .pmFaqCats button.active{background:#d9cde4!important;color:#4b342e!important;border:0!important;box-shadow:0 4px 0 #ebc8b4!important;font-weight:800}
+html:not(.pmApp) body.themeA button.green:hover,html:not(.pmApp) body.themeA .pmFilterToggle:hover,html:not(.pmApp) body.themeA .pmFilterDone:hover,html:not(.pmApp) body.themeA .pmAdd:hover,html:not(.pmApp) body.themeA #checkoutButton:hover{background:#fdebdd!important}
+html:not(.pmApp) body.themeA button.green:active,html:not(.pmApp) body.themeA .pmFilterToggle:active,html:not(.pmApp) body.themeA .pmFilterDone:active,html:not(.pmApp) body.themeA .pmAdd:active,html:not(.pmApp) body.themeA #checkoutButton:active{transform:translateY(3px);box-shadow:0 1px 0 #ebc8b4!important}
+html:not(.pmApp) .modal .close{background:#d9cde4!important;color:#4b342e!important}
+html:not(.pmApp) body.themeA .pawPointsNote span{color:#4b342e!important}
+html:not(.pmApp) body.themeA .pawPointsNote b{color:#8a5a3c!important}

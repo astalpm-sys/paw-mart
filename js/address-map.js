@@ -27,10 +27,10 @@
       '.pmGeo b{display:block}.pmGeo small{display:block;color:#475569;margin:2px 0 8px}'+
       '.pmGeoMap{height:240px;border-radius:10px;overflow:hidden;background:#e9eef0;touch-action:pan-y}'+
       '.pmGeoBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pmGeoBtns button{min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid #CBD5E1;background:#fff;font-weight:700;cursor:pointer}'+
-      '.pmGeoSug{border:1px solid #CBD5E1;border-radius:10px;background:#fff;margin-top:4px;overflow:hidden}.pmGeoSug button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #F1F5F9;background:#fff;font-size:15px;cursor:pointer}.pmGeoSug button:last-child{border-bottom:0}.pmGeoSug button:hover,.pmGeoSug button:focus{background:#ECFDF5}'+
+      '.pmGeoSug{border:1px solid #CBD5E1;border-radius:10px;background:#fff;margin-top:4px;overflow:hidden}.pmGeoSug button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #F1F5F9;background:#fff;font-size:15px;cursor:pointer}.pmGeoSug button:last-child{border-bottom:0}.pmGeoSug button:hover,.pmGeoSug button:focus{background:var(--pmGr-ecfdf5,#ECFDF5)}'+
       '.pmGeoSug small{display:block;color:#64748b;margin:0}'+
-      '.pmGeoWarn{color:#B45309;font-weight:700}.pmGeoOk{color:#0F766E;font-weight:700}'+
-      '.pmGeoPin{background:none;border:0}.pmGeoPin span{display:block;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0F766E;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}';
+      '.pmGeoWarn{color:#B45309;font-weight:700}.pmGeoOk{color:var(--pmGr-0f766e,#0F766E);font-weight:700}'+
+      '.pmGeoPin{background:none;border:0}.pmGeoPin span{display:block;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pmGr-0f766e,#0F766E);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}';
     document.head.appendChild(st);
   }
   function loadLeaflet(){

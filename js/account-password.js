@@ -120,10 +120,10 @@
 
   // ---- Estilos -------------------------------------------------------------
   var css=document.createElement('style');css.textContent=
-    '.pmForgotLink{background:none!important;border:0;padding:4px 0!important;margin:6px 0 2px;color:#0F766E!important;font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer;width:auto!important;box-shadow:none!important;min-height:0!important}'+
+    '.pmForgotLink{background:none!important;border:0;padding:4px 0!important;margin:6px 0 2px;color:var(--pmGr-0f766e,#0F766E)!important;font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer;width:auto!important;box-shadow:none!important;min-height:0!important}'+
     '.pmForgotBox{display:flex;flex-direction:column;gap:6px}.pmForgotBox[hidden]{display:none}.pmForgotBox p{margin:4px 0;line-height:1.5}.pmForgotBox .green{width:100%;margin-top:6px}.pmForgotBox .pmForgotLink{align-self:center}'+
     '.pmForgotMsg,.pmPassMsg{font-size:14px;line-height:1.5;margin:6px 0 0}.pmForgotMsg:empty,.pmPassMsg:empty{display:none}'+
-    '.pmForgotMsg.ok,.pmPassMsg.ok{background:#e5f4ea;color:#06452f;padding:10px;border-radius:10px}.pmForgotMsg.err,.pmPassMsg.err{background:#fdecea;color:#8f2219;padding:10px;border-radius:10px}'+
+    '.pmForgotMsg.ok,.pmPassMsg.ok{background:var(--pmGr-e5f4ea,#e5f4ea);color:var(--pmGr-06452f,#06452f);padding:10px;border-radius:10px}.pmForgotMsg.err,.pmPassMsg.err{background:#fdecea;color:#8f2219;padding:10px;border-radius:10px}'+
     '.pmPassBox{border:1px solid #CBD5E1;border-radius:12px;padding:14px;margin-top:18px;display:flex;flex-direction:column;gap:8px}.pmPassBox h3{margin:0}'+
     '.pmPassBox form{display:flex;flex-direction:column;gap:6px}.pmPassBox form[hidden]{display:none}.pmPassBox label{font-size:13px;font-weight:600}'+
     '.pmPassBox input{min-height:42px;border:1px solid #CBD5E1;border-radius:10px;padding:6px 10px;max-width:360px;width:100%}.pmPassBox .pmPwWrap{max-width:360px}'+

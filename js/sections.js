@@ -79,8 +79,8 @@
     '.pmSwitch .pmSwText{display:flex;flex-direction:column;gap:2px;min-width:0}'+
     '.pmSwitch b{font-size:16px;font-weight:800;line-height:1.2}'+
     '.pmSwitch small{font-size:12.5px;color:#475569;line-height:1.3}'+
-    '.pmSwitch button[aria-pressed="true"]{background:#0F766E;color:#fff}'+
-    '.pmSwitch button[aria-pressed="true"] small{color:#D1FAE5}'+
+    '.pmSwitch button[aria-pressed="true"]{background:var(--pmGr-0f766e,#0F766E);color:#fff}'+
+    '.pmSwitch button[aria-pressed="true"] small{color:var(--pmGr-d1fae5,#D1FAE5)}'+
     '.pmSwitch button.pmSwClinical[aria-pressed="true"]{background:#1E3A8A}'+
     '.pmSwitch button.pmSwClinical[aria-pressed="true"] small{color:#DBEAFE}'+
     '.pmClinicalIntro{display:none;margin:12px 4% 0;padding:12px 16px;border-radius:14px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:14px;line-height:1.45}'+
@@ -97,8 +97,8 @@
     'body.themeA .offerBanner.pmClinicalBanner .offerArrow{background:#1E3A8A99!important}'+
     // aviso dentro del catálogo
     '.pmShopSide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 0;font-size:14px;color:#475569}'+
-    '.pmShopSide button{padding:7px 12px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#0F766E;font-weight:700;font-size:13.5px;cursor:pointer}'+
-    'body.pmClinical .pmShopSide button{color:#0F766E}'+
+    '.pmShopSide button{padding:7px 12px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:var(--pmGr-0f766e,#0F766E);font-weight:700;font-size:13.5px;cursor:pointer}'+
+    'body.pmClinical .pmShopSide button{color:var(--pmGr-0f766e,#0F766E)}'+
     '.pmOtherHits{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#FFF7ED;border:1px solid #FED7AA;color:#7C2D12;font-size:14px;line-height:1.4;display:flex;flex-wrap:wrap;gap:8px;align-items:center}'+
     '.pmOtherHits[hidden]{display:none}'+
     '.pmOtherHits button{padding:7px 12px;border-radius:10px;border:0;background:#7C2D12;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}'+

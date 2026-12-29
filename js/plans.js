@@ -207,8 +207,8 @@
   var css=document.createElement('style');
   css.textContent='.pmPlanGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}'+
     '.pmPlanCardItem{border:1px solid #e2e8e3;border-radius:14px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px}'+
-    '.pmPlanCardItem p{margin:0;color:#53645a;font-size:13px}.pmPlanCardItem p.pmPlanBanner{color:#06452f;font-weight:700}.pmPlanCardItem button{margin-top:auto}.pmPlanCardItem button:disabled{opacity:.55;cursor:not-allowed}'+
-    '.pmPlanPrice{font-size:22px;font-weight:800;color:#06452f}.pmPlanPrice small{font-size:13px;font-weight:600;color:#5b6b62}'+
+    '.pmPlanCardItem p{margin:0;color:#53645a;font-size:13px}.pmPlanCardItem p.pmPlanBanner{color:var(--pmGr-06452f,#06452f);font-weight:700}.pmPlanCardItem button{margin-top:auto}.pmPlanCardItem button:disabled{opacity:.55;cursor:not-allowed}'+
+    '.pmPlanPrice{font-size:22px;font-weight:800;color:var(--pmGr-06452f,#06452f)}.pmPlanPrice small{font-size:13px;font-weight:600;color:#5b6b62}'+
     '.pmPlanBox{border:1px solid #e2e8e3;border-radius:12px;padding:12px 14px;margin:8px 0;background:#fafcf9}.pmPlanPending{background:#fffaf0;border-color:#ead9b6}'+
     '.pmPlanPay{margin:8px 0}.pmPlanPay p{margin:4px 0}.pmPlanFacts{margin:6px 0 4px;padding-left:18px;line-height:1.6}'+
     '.pmPlanTable{overflow:auto}.pmPlanTable table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}.pmPlanTable th,.pmPlanTable td{text-align:left;padding:8px;border-bottom:1px solid #e8ece8}.pmPlanTable th{color:#597064;font-size:12px}';
