@@ -88,7 +88,7 @@
         '<div class="pmPetMenu" data-side="general" data-filter="productType"><h3>Por categoría</h3><div class="pmPetChips" role="group" aria-label="Por categoría"></div></div>'+
       '</div>'+
       '<button type="button" class="pmMenuCard" data-side="clinical" aria-pressed="false" aria-expanded="false" aria-controls="pmVetMenus">'+
-        '<img src="img/menu-veterinarios-1200.webp" srcset="img/menu-veterinarios-700.webp 700w, img/menu-veterinarios-1200.webp 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Para veterinarios">'+
+        '<img src="img/menu-veterinarios-1200.webp?v=2" srcset="img/menu-veterinarios-700.webp?v=2 700w, img/menu-veterinarios-1200.webp?v=2 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Para veterinarios">'+
         '<span class="pmMenuText">Acceso a insumos clínicos, instrumental, equipamiento, medicamentos veterinarios y otros productos profesionales<span class="pmMenuChevron" aria-hidden="true"></span></span></button>'+
       '<div class="pmPetMenus pmPanelVets" id="pmVetMenus">'+
         '<div class="pmPetMenu" data-side="clinical" data-filter="productType"><h3>Por categoría</h3><div class="pmPetChips" role="group" aria-label="Categorías para veterinarios"></div></div>'+

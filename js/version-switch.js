@@ -52,19 +52,19 @@
    '#pmVersionSheet .pmVerOpts{display:grid;grid-template-columns:1fr 1fr;gap:12px}'+
    '#pmVersionSheet .pmVerOpt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border:2px solid #ebe3dc;border-radius:16px;background:#fff;cursor:pointer;font:inherit;color:#4b342e;box-shadow:0 4px 0 #ebc8b4;transition:transform .15s}'+
    '#pmVersionSheet .pmVerOpt:hover{transform:translateY(-2px)}'+
-   '#pmVersionSheet .pmVerOpt.on{border-color:#a985c4}'+
+   '#pmVersionSheet .pmVerOpt.on{border-color:#9db693}'+
    '#pmVersionSheet .pmVerOpt b{font-size:16px}'+
    '#pmVersionSheet .pmVerOpt small{font-size:13px;color:#6b5550}'+
-   '#pmVersionSheet .pmVerOpt em{font-style:normal;font-size:12px;font-weight:700;background:#d9cde4;border-radius:999px;padding:2px 10px;margin-top:4px}'+
+   '#pmVersionSheet .pmVerOpt em{font-style:normal;font-size:12px;font-weight:700;background:#d1dbcd;border-radius:999px;padding:2px 10px;margin-top:4px}'+
    '#pmVersionSheet .pmVerSw{display:block;width:64px;height:40px;border-radius:10px;margin-bottom:6px}'+
    '#pmVersionSheet .pmVerGreen .pmVerSw{background:linear-gradient(135deg,#0f766e 0 50%,#f59e0b 50% 100%)}'+
-   '#pmVersionSheet .pmVerLila .pmVerSw{background:linear-gradient(135deg,#d9cde4 0 50%,#fdebdd 50% 100%)}'+
+   '#pmVersionSheet .pmVerLila .pmVerSw{background:linear-gradient(135deg,#d1dbcd 0 50%,#fdebdd 50% 100%)}'+
    '@media(max-width:380px){#pmVersionSheet .pmVerOpts{grid-template-columns:1fr}}';
   css.textContent+=
-   '@keyframes pmVerPulse{0%,100%{box-shadow:0 0 0 0 rgba(169,133,196,.75)}50%{box-shadow:0 0 0 10px rgba(169,133,196,0)}}'+
+   '@keyframes pmVerPulse{0%,100%{box-shadow:0 0 0 0 rgba(141,163,129,.75)}50%{box-shadow:0 0 0 10px rgba(141,163,129,0)}}'+
    '@keyframes pmVerBlink{0%{opacity:1}50%{opacity:0}}'+
    '.pmVerFlash{position:relative!important;z-index:5;overflow:visible!important}'+
-   '.pmVerFlash::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid #7b4fa3;background:rgba(169,133,196,.55);pointer-events:none;animation:pmVerBlink .5s steps(1,end) 10 forwards}'+
+   '.pmVerFlash::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid #6f9062;background:rgba(141,163,129,.55);pointer-events:none;animation:pmVerBlink .5s steps(1,end) 10 forwards}'+
    '@media(prefers-reduced-motion:reduce){.pmVerFlash::after{animation:none!important}}';
   document.head.appendChild(css);
   /* Al abrir: si este equipo aún no eligió versión, se pregunta primero; después de elegir, se destaca el botón */
