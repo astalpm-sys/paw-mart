@@ -124,6 +124,8 @@
       .filter(function(r){return r.s>=3}).sort(function(a,b){return b.s-a.s}).map(function(r){return r.f});
   }
   window.pmFaqSearch=function(t){return search(t).map(function(f){return f.id})};
+  /* usado por el Centro de ayuda de la web (js/help-center.js) */
+  window.pmFaqGet=function(id){for(var i=0;i<FAQ.length;i++)if(FAQ[i].id===id)return {id:FAQ[i].id,q:FAQ[i].q,a:FAQ[i].a,act:FAQ[i].act||''};return null};
 
   /* ---------- acciones ---------- */
   function openHelpWith(subject){
@@ -142,6 +144,7 @@
   }
   var ACT_LABEL={track:'Seguir mi pedido',case:'Seguimiento de caso',account:'Crear cuenta',points:'Ver condiciones'};
   function actLabel(act){return act.indexOf('help:')===0?'Escribir al equipo':ACT_LABEL[act]||''}
+  window.pmRunAct=runAct;window.pmActLabel=actLabel;
   function actButton(f){return f.act?'<button type="button" class="pmHelpAct" data-act="'+esc(f.act)+'">'+esc(actLabel(f.act))+'</button>':''}
 
   /* ---------- estilos ---------- */
@@ -217,7 +220,7 @@
   window.openFaq=openFaq;
 
   /* ---------- asistente automático (sin IA) ---------- */
-  var POPULAR=['d2','d1','p1','v1','r1','s1'];
+  var POPULAR=['d2','d1','p1','v1','r1','s1'];window.pmFaqPopular=POPULAR.slice();
   function byId(id){for(var i=0;i<FAQ.length;i++)if(FAQ[i].id===id)return FAQ[i]}
   function say(html,who){var log=$('pmAsLog'),d=document.createElement('div');d.className='pmMsg '+(who||'bot');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
   function chips(ids,lead){return (lead?'<div>'+esc(lead)+'</div>':'')+'<div class="pmChips">'+ids.map(function(id){var f=byId(id);return f?'<button type="button" data-faq="'+f.id+'">'+esc(f.q)+'</button>':''}).join('')+'</div>'}
