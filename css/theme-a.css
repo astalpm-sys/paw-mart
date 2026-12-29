@@ -211,3 +211,17 @@ html:not(.pmApp) body.themeA .pmSwitch{display:none!important}
 html:not(.pmApp) body.themeA .top{justify-content:flex-start!important;align-items:center!important}
 body.themeA .top .pmTopLogo{display:block;width:56px;height:56px;border-radius:50%;flex:0 0 auto}
 @media(max-width:480px){html:not(.pmApp) body.themeA .top{justify-content:flex-start!important;padding:8px 4%!important}body.themeA .top .pmTopLogo{width:52px;height:52px}}
+/* Menú principal (web en navegador): recuadro #faf9f6 con dos recuadros de imagen (29-12-2026) */
+.pmMainMenu{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 4% 0;padding:18px;background:#faf9f6;border:1px solid #ebe3dc;border-radius:22px;scroll-margin-top:118px}
+.pmMainMenu .pmMenuCard{display:flex;flex-direction:column;gap:0;padding:0;margin:0;border:2px solid #ebe3dc;border-radius:18px;background:#fff;overflow:hidden;cursor:pointer;text-align:center;font:inherit;color:#4b342e;box-shadow:0 4px 0 #ebc8b4;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.pmMainMenu .pmMenuCard img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.pmMainMenu .pmMenuText{display:block;padding:12px 16px 14px;font-size:15.5px;font-weight:600;line-height:1.4;color:#4b342e}
+.pmMainMenu .pmMenuCard:hover{transform:translateY(-2px);box-shadow:0 6px 0 #ebc8b4}
+.pmMainMenu .pmMenuCard:active{transform:translateY(3px);box-shadow:0 1px 0 #ebc8b4}
+.pmMainMenu .pmMenuCard:focus-visible{outline:3px solid #4b342e;outline-offset:3px}
+.pmMainMenu .pmMenuCard[aria-pressed="true"]{border-color:#d9cde4;box-shadow:0 4px 0 #d9cde4}
+@media(max-width:600px){
+ .pmMainMenu{grid-template-columns:1fr;gap:12px;margin:12px 3% 0;padding:12px;border-radius:18px}
+ .pmMainMenu .pmMenuText{font-size:14.5px;padding:10px 12px 12px}
+}
+html.pmApp .pmMainMenu{display:none!important}
