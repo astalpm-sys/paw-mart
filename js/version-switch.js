@@ -13,11 +13,11 @@
     var u=new URL(location.href);u.searchParams.delete('pmapp');u.hash='';
     location.replace(u.toString());
   }
-  /* Destaca unos 4 segundos el botón «Versión» que se ve, para que se sepa dónde cambiarla */
+  /* Hace parpadear 5 segundos el botón «Versión» que se ve, para que se sepa dónde cambiarla */
   function flash(){
     try{sessionStorage.removeItem('pmVerFlash');}catch(e){}
     var bs=[].slice.call(document.querySelectorAll('.pmNavVersion,.pmVerTop,.pmVerNav')).filter(function(b){return b.offsetParent!==null;});
-    bs.forEach(function(b){b.classList.remove('pmVerFlash');void b.offsetWidth;b.classList.add('pmVerFlash');setTimeout(function(){b.classList.remove('pmVerFlash');},4200);});
+    bs.forEach(function(b){b.classList.remove('pmVerFlash');void b.offsetWidth;b.classList.add('pmVerFlash');setTimeout(function(){b.classList.remove('pmVerFlash');},5100);});
     if(!bs.length)setTimeout(flash,300);
   }
   function close(){var d=document.getElementById('pmVersionSheet');if(d)d.remove();document.removeEventListener('keydown',esc);}
@@ -62,8 +62,10 @@
    '@media(max-width:380px){#pmVersionSheet .pmVerOpts{grid-template-columns:1fr}}';
   css.textContent+=
    '@keyframes pmVerPulse{0%,100%{box-shadow:0 0 0 0 rgba(169,133,196,.75)}50%{box-shadow:0 0 0 10px rgba(169,133,196,0)}}'+
-   '.pmVerFlash{animation:pmVerPulse 1s ease-in-out 4!important;outline:3px solid #a985c4!important;outline-offset:2px;position:relative;z-index:5}'+
-   '@media(prefers-reduced-motion:reduce){.pmVerFlash{animation:none!important}}';
+   '@keyframes pmVerBlink{0%{opacity:1}50%{opacity:0}}'+
+   '.pmVerFlash{position:relative!important;z-index:5;overflow:visible!important}'+
+   '.pmVerFlash::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid #7b4fa3;background:rgba(169,133,196,.55);pointer-events:none;animation:pmVerBlink .5s steps(1,end) 10 forwards}'+
+   '@media(prefers-reduced-motion:reduce){.pmVerFlash::after{animation:none!important}}';
   document.head.appendChild(css);
   /* Al abrir: si este equipo aún no eligió versión, se pregunta primero; después de elegir, se destaca el botón */
   function start(){
