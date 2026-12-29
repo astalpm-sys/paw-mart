@@ -1,52 +1,69 @@
 /* Menú principal de la web (29-12-2026): dos recuadros con imagen, «Todo para tus mascotas» y
    «Para veterinarios», dentro de un recuadro color #faf9f6. Reemplaza al selector de sección en
-   la web en navegador; la app instalada (html.pmApp) sigue con el selector verde de antes. */
+   la web en navegador; la app instalada (html.pmApp) sigue con el selector verde de antes.
+   Al tocar mascotas se despliegan «Por especie» y «Por categoría»; al tocar veterinarios se
+   despliega «Por categoría» con las categorías de insumos (window.pmVetOrder, sections.js). */
 (function(){
   if(document.documentElement.classList.contains('pmApp'))return;
-  var menu=null;
+  var menu=null,open='',petCats=[];
+  function isClin(){return document.body.classList.contains('pmClinical')}
   function paint(){
     if(!menu)return;
-    var clin=document.body.classList.contains('pmClinical');
-    if(clin)setOpen(false);
-    menu.querySelectorAll('button[data-side]').forEach(function(b){
+    var clin=isClin();
+    if(open==='general'&&clin)setOpen('');
+    if(open==='clinical'&&!clin)setOpen('');
+    menu.querySelectorAll('button.pmMenuCard[data-side]').forEach(function(b){
       b.setAttribute('aria-pressed',String((b.getAttribute('data-side')==='clinical')===clin));
     });
   }
-  /* ---------- menús «Por especie» y «Por categoría» (sección mascotas) ---------- */
-  function listOf(id){
-    var el=document.getElementById(id);if(!el)return [];
-    return [].slice.call(el.options).map(function(o){return o.value}).filter(function(v){return v&&v!=='Insumos clínicos'});
+  /* ---------- listas ---------- */
+  function petCategories(){
+    var el=document.getElementById('productType');
+    if(el&&el.options[0]&&el.options[0].getAttribute('data-pm')!=='ins'){
+      petCats=[].slice.call(el.options).map(function(o){return o.value}).filter(function(v){return v&&v!=='Insumos clínicos'});
+    }
+    return petCats;
   }
-  function pool(){
-    var all=(typeof products!=='undefined'&&Array.isArray(products))?products:[];
-    return all.filter(function(p){return window.pmInSection?window.pmInSection(p):true});
+  function species(){
+    var el=document.getElementById('animalType');if(!el)return [];
+    return [].slice.call(el.options).map(function(o){return o.value}).filter(Boolean);
   }
-  function count(filter,v){
-    return pool().filter(function(p){
+  function all(){return (typeof products!=='undefined'&&Array.isArray(products))?products:[]}
+  function clinicalOf(p){return window.pmIsClinical?window.pmIsClinical(p):false}
+  function count(side,filter,v){
+    return all().filter(function(p){
+      if(p.isClub)return false;
+      if(side==='clinical'){return clinicalOf(p)&&window.pmVetGroup&&window.pmVetGroup(p)===v}
+      var extra=window.pmPetExtraType?window.pmPetExtraType(p):'';
+      if(clinicalOf(p)&&!extra)return false;
       if(filter==='animalType')return (p.speciesList||[]).indexOf(v)>=0;
-      return window.pmTypeMatch?window.pmTypeMatch(p,v):p.type===v;
+      return p.type===v||extra===v;
     }).length;
   }
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function chips(){
     if(!menu)return;
     menu.querySelectorAll('.pmPetMenu').forEach(function(box){
-      var f=box.getAttribute('data-filter'),sel=document.getElementById(f),cur=sel?sel.value:'';
-      var html=listOf(f).map(function(v){
-        var n=count(f,v),on=cur===v;
+      var side=box.getAttribute('data-side'),f=box.getAttribute('data-filter');
+      var sel=document.getElementById(f),cur=sel&&(side==='clinical')===isClin()?sel.value:'';
+      var list=side==='clinical'?(window.pmVetOrder||[]):(f==='animalType'?species():petCategories());
+      var html=list.map(function(v){
+        var n=count(side,f,v),on=cur===v;
         if(!n&&!on)return '<span class="pmChip pmChipSoon" aria-disabled="true">'+esc(v)+'<small>Próximamente</small></span>';
-        return '<button type="button" class="pmChip" data-filter="'+f+'" data-value="'+esc(v)+'" aria-pressed="'+on+'">'+esc(v)+'<small>'+n+(n===1?' producto':' productos')+'</small></button>';
+        return '<button type="button" class="pmChip" data-side="'+side+'" data-filter="'+f+'" data-value="'+esc(v)+'" aria-pressed="'+on+'">'+esc(v)+'<small>'+n+(n===1?' producto':' productos')+'</small></button>';
       }).join('');
       var wrap=box.querySelector('.pmPetChips');if(wrap.innerHTML!==html)wrap.innerHTML=html;
     });
   }
-  function setOpen(on){
+  function setOpen(side){
     if(!menu)return;
-    menu.classList.toggle('pmPetOpen',!!on);
-    var g=menu.querySelector('button[data-side="general"]');if(g)g.setAttribute('aria-expanded',String(!!on));
+    open=side||'';
+    menu.classList.toggle('pmPetOpen',open==='general');
+    menu.classList.toggle('pmVetOpen',open==='clinical');
+    menu.querySelectorAll('button.pmMenuCard[data-side]').forEach(function(b){b.setAttribute('aria-expanded',String(b.getAttribute('data-side')===open))});
   }
-  function pick(filter,v){
-    if(window.pmSection&&window.pmSection()!=='general'&&window.pmSetSection)window.pmSetSection('general',{});
+  function pick(side,filter,v){
+    if(window.pmSection&&window.pmSection()!==side&&window.pmSetSection)window.pmSetSection(side,{});
     var sel=document.getElementById(filter);if(!sel)return;
     var next=sel.value===v?'':v;
     if(next&&![].some.call(sel.options,function(o){return o.value===next})){var o=document.createElement('option');o.textContent=next;sel.appendChild(o)}
@@ -66,24 +83,26 @@
       '<button type="button" class="pmMenuCard" data-side="general" aria-pressed="true" aria-expanded="false" aria-controls="pmPetMenus">'+
         '<img src="img/menu-mascotas-1200.webp" srcset="img/menu-mascotas-700.webp 700w, img/menu-mascotas-1200.webp 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Todo para tus mascotas">'+
         '<span class="pmMenuText">Productos para animales de compañía y sus tutores<span class="pmMenuChevron" aria-hidden="true"></span></span></button>'+
-      '<div class="pmPetMenus" id="pmPetMenus">'+
-        '<div class="pmPetMenu" data-filter="animalType"><h3>Por especie</h3><div class="pmPetChips" role="group" aria-label="Por especie"></div></div>'+
-        '<div class="pmPetMenu" data-filter="productType"><h3>Por categoría</h3><div class="pmPetChips" role="group" aria-label="Por categoría"></div></div>'+
+      '<div class="pmPetMenus pmPanelPets" id="pmPetMenus">'+
+        '<div class="pmPetMenu" data-side="general" data-filter="animalType"><h3>Por especie</h3><div class="pmPetChips" role="group" aria-label="Por especie"></div></div>'+
+        '<div class="pmPetMenu" data-side="general" data-filter="productType"><h3>Por categoría</h3><div class="pmPetChips" role="group" aria-label="Por categoría"></div></div>'+
       '</div>'+
-      '<button type="button" class="pmMenuCard" data-side="clinical" aria-pressed="false">'+
+      '<button type="button" class="pmMenuCard" data-side="clinical" aria-pressed="false" aria-expanded="false" aria-controls="pmVetMenus">'+
         '<img src="img/menu-veterinarios-1200.webp" srcset="img/menu-veterinarios-700.webp 700w, img/menu-veterinarios-1200.webp 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Para veterinarios">'+
-        '<span class="pmMenuText">Acceso a insumos clínicos, instrumental, equipamiento, medicamentos veterinarios y otros productos profesionales</span></button>';
+        '<span class="pmMenuText">Acceso a insumos clínicos, instrumental, equipamiento, medicamentos veterinarios y otros productos profesionales<span class="pmMenuChevron" aria-hidden="true"></span></span></button>'+
+      '<div class="pmPetMenus pmPanelVets" id="pmVetMenus">'+
+        '<div class="pmPetMenu" data-side="clinical" data-filter="productType"><h3>Por categoría</h3><div class="pmPetChips" role="group" aria-label="Categorías para veterinarios"></div></div>'+
+      '</div>';
     menu.addEventListener('click',function(e){
       var c=e.target.closest&&e.target.closest('button.pmChip');
-      if(c){pick(c.getAttribute('data-filter'),c.getAttribute('data-value'));return}
+      if(c){pick(c.getAttribute('data-side'),c.getAttribute('data-filter'),c.getAttribute('data-value'));return}
       var b=e.target.closest&&e.target.closest('button[data-side]');
       if(!b||typeof window.pmSetSection!=='function')return;
       var side=b.getAttribute('data-side');
-      if(side==='general'){
-        var wasGeneral=!document.body.classList.contains('pmClinical');
-        setOpen(!(wasGeneral&&menu.classList.contains('pmPetOpen')));
-        if(!wasGeneral)window.pmSetSection('general',{});
-      }else{setOpen(false);window.pmSetSection('clinical',{})}
+      var already=(side==='clinical')===isClin();
+      setOpen(already&&open===side?'':side);
+      if(!already)window.pmSetSection(side,{});
+      chips();
     });
     sw.parentNode.insertBefore(menu,sw);
     new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});

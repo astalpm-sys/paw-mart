@@ -227,11 +227,12 @@ body.themeA .top .pmTopLogo{display:block;width:56px;height:56px;border-radius:5
 .pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2;grid-row:1}
 .pmPetMenus{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;gap:14px;position:relative;margin-top:4px;padding:16px;background:#fff;border:2px solid #d9cde4;border-radius:20px}
 .pmPetMenus::before{content:"";position:absolute;top:-11px;left:calc(25% - 10px);width:18px;height:18px;background:#fff;border-left:2px solid #d9cde4;border-top:2px solid #d9cde4;transform:rotate(45deg)}
-.pmMainMenu.pmPetOpen .pmPetMenus{display:flex;animation:pmPetIn .22s ease}
-body.pmClinical .pmPetMenus{display:none!important}
+.pmMainMenu.pmPetOpen .pmPanelPets,.pmMainMenu.pmVetOpen .pmPanelVets{display:flex;animation:pmPetIn .22s ease}
+body.pmClinical .pmPanelPets,body:not(.pmClinical) .pmPanelVets{display:none!important}
+.pmPanelVets::before{left:calc(75% - 10px)}
 @keyframes pmPetIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .pmMenuChevron{display:inline-block;width:9px;height:9px;margin-left:10px;border-right:2.5px solid #4b342e;border-bottom:2.5px solid #4b342e;transform:translateY(-3px) rotate(45deg);transition:transform .2s ease;vertical-align:middle}
-.pmMainMenu.pmPetOpen .pmMenuChevron{transform:translateY(1px) rotate(225deg)}
+.pmMainMenu .pmMenuCard[aria-expanded="true"] .pmMenuChevron{transform:translateY(1px) rotate(225deg)}
 .pmPetMenu{background:#faf9f6;border:1px solid #ebe3dc;border-radius:16px;padding:12px 14px 14px}
 .pmPetMenu h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#4b342e}
 .pmPetChips{display:flex;flex-wrap:wrap;gap:10px 10px}
@@ -247,10 +248,12 @@ button.pmChip[aria-pressed="true"]{background:#fdebdd;box-shadow:0 4px 0 #d9cde4
  .pmMainMenu .pmMenuText{font-size:14.5px;padding:10px 12px 12px}
  .pmMainMenu .pmMenuCard[data-side]{grid-column:1;grid-row:auto}
  .pmPetMenus{grid-row:auto;padding:12px;gap:12px;margin-top:0}
- .pmPetMenus::before{left:calc(50% - 9px)}
+ .pmPetMenus::before,.pmPanelVets::before{left:calc(50% - 9px)}
  .pmPetMenu{padding:12px}
  .pmPetMenu h3{font-size:16px;margin-bottom:10px}
  .pmPetChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .pmChip{min-width:0;width:100%;font-size:14px;padding:9px 8px 8px}
 }
 html.pmApp .pmMainMenu{display:none!important}
+/* Aviso de la sección Insumos quitado en la web (29-12-2026, «Quitarlo»); la app instalada lo mantiene */
+html:not(.pmApp) .pmClinicalIntro{display:none!important}

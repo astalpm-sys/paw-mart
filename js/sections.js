@@ -26,18 +26,44 @@
     ['Cuidado postoperatorio',/collar isabelino|isabelino|body postoperatorio/]
   ];
   var OTHER='Otros insumos';
+  /* Web en navegador (29-12-2026, categorías de Ángelo): Medicamentos, Instrumental quirúrgico,
+     Curación y manejo de heridas, Insumos clínicos, Laboratorio. Se deducen del nombre; lo que no
+     calza queda en «Insumos clínicos». La app instalada (html.pmApp) sigue con los tipos de antes. */
+  var VET_ORDER=['Medicamentos','Instrumental quirúrgico','Curación y manejo de heridas','Insumos clínicos','Laboratorio'];
+  var VET_MATCH=[
+    ['Laboratorio',/frasco|muestra|glucometro|glucosa|caresens|tira reactiva|tubo de ensayo|tubo tapa|hematocrito|portaobjeto|reactivo|lanceta|laboratorio/],
+    ['Instrumental quirúrgico',/sutura|catgut|nylon|poliglecaprona|poliglactina|vicryl|seda quirurgica|pano de campo|campo quirurgico|bisturi|pinza|tijera|porta ?agujas|separador|instrumental|delantal quirurgico/],
+    ['Curación y manejo de heridas',/prontosan|gasa|aposito|venda|curacion|herida|antisept|clorhexidina|povidona|isabelino|body postoperatorio|cicatriz/],
+    ['Insumos clínicos',/branula|cateter|alargador|llave de tres|sonda|jeringa|aguja|fleboclisis|venoclisis|endotraqueal|traqueostom|laringoscop|mascarilla|circuito|guante/],
+    ['Medicamentos',/medicament|antibiot|antiinflamator|analges|inyectable|comprimido|tableta|capsula|jarabe|suspension oral|vacuna|antiparasit|desparasit/]
+  ];
+  var WEB=!document.documentElement.classList.contains('pmApp');
+  function vetGroup(p){
+    var n=norm((p.name||'')+' '+(p.activeIngredient||''));
+    for(var i=0;i<VET_MATCH.length;i++)if(VET_MATCH[i][1].test(n))return VET_MATCH[i][0];
+    if(p.activeIngredient)return 'Medicamentos';
+    return 'Insumos clínicos';
+  }
   function supplyGroup(p){
+    if(WEB)return vetGroup(p);
     var n=norm((p.name||'')+' '+(p.activeIngredient||''));
     for(var i=0;i<SUPPLY_GROUPS.length;i++)if(SUPPLY_GROUPS[i][1].test(n))return SUPPLY_GROUPS[i][0];
     return OTHER;
   }
+  /* Productos de insumos que también se muestran en mascotas (web): el collar isabelino va
+     además en «Juguetes y accesorios» (29-12-2026, pedido de Ángelo). Mismo producto, stock y ficha. */
+  function petExtraType(p){return WEB&&isClinical(p)&&/isabelino/.test(norm(p.name))?'Juguetes y accesorios':''}
+  window.pmPetExtraType=petExtraType;
+  window.pmIsClinical=isClinical;
+  window.pmVetGroup=vetGroup;
+  window.pmVetOrder=VET_ORDER.slice();
 
   /* ---------- lo que usa market.js al filtrar ---------- */
-  window.pmInSection=function(p){return isClinical(p)===(section==='clinical')};
+  window.pmInSection=function(p){return section==='clinical'?isClinical(p):(!isClinical(p)||!!petExtraType(p))};
   window.pmTypeMatch=function(p,t){
     if(!t)return true;
     if(section==='clinical')return supplyGroup(p)===t;
-    return p.type===t;
+    return p.type===t||petExtraType(p)===t;
   };
   window.pmSection=function(){return section};
 
@@ -150,7 +176,7 @@
   function clinicalTypes(){
     var seen={},list=[];
     (products||[]).forEach(function(p){if(isClinical(p)){var g=supplyGroup(p);if(!seen[g]){seen[g]=1;list.push(g)}}});
-    var order=SUPPLY_GROUPS.map(function(g){return g[0]}).concat([OTHER]);
+    var order=WEB?VET_ORDER:SUPPLY_GROUPS.map(function(g){return g[0]}).concat([OTHER]);
     return list.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
   }
   function syncTypeOptions(){
