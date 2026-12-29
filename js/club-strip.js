@@ -30,11 +30,15 @@
     var small=BTNS.map(function(b){return '<button type="button" class="pmClubBtn" data-club="'+b[0]+'"><img src="img/club-btn-'+b[0]+'.webp" alt="'+b[1]+'" loading="lazy"></button>'}).join('');
     box.innerHTML=
       '<div class="pmClubWide"><img src="img/club-paw-mart-franja.webp" srcset="img/club-paw-mart-franja-1200.webp 1200w, img/club-paw-mart-franja.webp 2172w" sizes="92vw" alt="Club Paw Mart: Compra, Acumula, Canjea, Mis Paw Puntos y Cómo funciona">'+hot+'</div>'+
-      '<div class="pmClubNarrow"><img class="pmClubTitle" src="img/club-paw-mart-titulo.webp" alt="Club Paw Mart"><div class="pmClubGrid">'+small+'</div></div>';
+      '<div class="pmClubNarrow"><img class="pmClubTitle" src="img/club-paw-mart-titulo.webp" alt="Club Paw Mart"><div class="pmClubGrid">'+small+'</div></div>'+
+      '<div class="pmClubSoon"><b>Muy pronto</b><span>El programa está en preparación. Próximamente anunciaremos cómo acumular y canjear Paw Points.</span></div>';
     // Mismo nivel que el menú de las dos imágenes, para tener exactamente su ancho
     var menu=document.querySelector('.pmMainMenu'),host=menu&&menu.parentNode,anchor=old;
     while(host&&anchor&&anchor.parentNode&&anchor.parentNode!==host)anchor=anchor.parentNode;
     if(host&&anchor&&anchor.parentNode===host)host.insertBefore(box,anchor);else old.parentNode.insertBefore(box,old);
+    // Misma nota arriba de la información que abren Acumula, Canjea y Cómo funciona
+    var det=document.querySelector('#pawPointsDetailsModal .pawPointsDetailsBox h2');
+    if(det&&!document.getElementById('pmClubSoonDet')){var n=document.createElement('div');n.id='pmClubSoonDet';n.className='pmClubSoon pmClubSoonDet';n.innerHTML='<b>Muy pronto</b><span>El programa está en preparación. Próximamente anunciaremos cómo acumular y canjear Paw Points.</span>';det.parentNode.insertBefore(n,det.nextSibling)}
     box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-club]');if(b)act(b.getAttribute('data-club'))});
     return true;
   }

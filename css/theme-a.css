@@ -343,3 +343,9 @@ html:not(.pmApp) body.themeA #pawPoints{display:none!important}
 }
 /* Club: mismo ancho que el menú de las dos imágenes */
 html:not(.pmApp) body.themeA #pmClub{margin:18px 4% 0!important;max-width:none!important;width:auto!important}
+/* Nota «Muy pronto» del Club (pedido de Ángelo 29-12-2026: «No olvides colocar esta información») */
+.pmClubSoon{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:14px auto 0;padding:12px 18px;max-width:880px;background:#fdebdd;border:1px solid #ebc8b4;border-radius:14px;color:#4b342e;font-size:15px;line-height:1.4;text-align:center}
+.pmClubSoon b{background:#d9cde4;color:#4b342e;border-radius:999px;padding:3px 12px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.pmClubSoonDet{margin:6px 0 14px;justify-content:flex-start;text-align:left}
+html.pmApp .pmClubSoonDet{display:none}
+@media(max-width:700px){.pmClubSoon{font-size:14px;padding:10px 12px;margin-top:10px}}
