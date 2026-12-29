@@ -34,9 +34,10 @@
     return all().filter(function(p){
       if(p.isClub)return false;
       if(side==='clinical'){return clinicalOf(p)&&window.pmVetGroup&&window.pmVetGroup(p)===v}
-      if(clinicalOf(p))return false;
+      var extra=window.pmPetExtraType?window.pmPetExtraType(p):'';
+      if(clinicalOf(p)&&!extra)return false;
       if(filter==='animalType')return (p.speciesList||[]).indexOf(v)>=0;
-      return p.type===v;
+      return p.type===v||extra===v;
     }).length;
   }
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

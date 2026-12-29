@@ -50,16 +50,20 @@
     for(var i=0;i<SUPPLY_GROUPS.length;i++)if(SUPPLY_GROUPS[i][1].test(n))return SUPPLY_GROUPS[i][0];
     return OTHER;
   }
+  /* Productos de insumos que también se muestran en mascotas (web): el collar isabelino va
+     además en «Juguetes y accesorios» (29-12-2026, pedido de Ángelo). Mismo producto, stock y ficha. */
+  function petExtraType(p){return WEB&&isClinical(p)&&/isabelino/.test(norm(p.name))?'Juguetes y accesorios':''}
+  window.pmPetExtraType=petExtraType;
   window.pmIsClinical=isClinical;
   window.pmVetGroup=vetGroup;
   window.pmVetOrder=VET_ORDER.slice();
 
   /* ---------- lo que usa market.js al filtrar ---------- */
-  window.pmInSection=function(p){return isClinical(p)===(section==='clinical')};
+  window.pmInSection=function(p){return section==='clinical'?isClinical(p):(!isClinical(p)||!!petExtraType(p))};
   window.pmTypeMatch=function(p,t){
     if(!t)return true;
     if(section==='clinical')return supplyGroup(p)===t;
-    return p.type===t;
+    return p.type===t||petExtraType(p)===t;
   };
   window.pmSection=function(){return section};
 
