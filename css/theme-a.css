@@ -312,3 +312,6 @@ html:not(.pmApp) body.themeA:not(.pmListOn) #shop,html:not(.pmApp) body.themeA:n
 html:not(.pmApp) body.themeA .top{min-height:120px!important;padding:12px 4%!important}
 html:not(.pmApp) body.themeA .top .pmTopLogo{width:96px!important;height:96px!important}
 @media(max-width:480px){html:not(.pmApp) body.themeA .top{min-height:100px!important;padding:10px 4%!important}html:not(.pmApp) body.themeA .top .pmTopLogo{width:80px!important;height:80px!important}}
+/* «Instalar app» en la barra de arriba (29-12-2026); en celular ocupa la fila completa al final */
+body.themeA .pmNavBar .pmNavInstall{white-space:nowrap}
+@media(max-width:600px){body.themeA .pmNavBar .pmNavInstall{grid-column:1/-1;order:1!important}}
