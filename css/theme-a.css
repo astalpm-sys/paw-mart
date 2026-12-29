@@ -9,7 +9,7 @@ body.themeA a{color:var(--a-teal)}
 body.themeA :focus-visible{outline:3px solid #14B8A6!important;outline-offset:2px}
 
 /* Franja superior y cabecera */
-body.themeA .top{background:#fdebdd!important;color:#2a2238!important;min-height:72px;font-weight:500!important;font-size:13px!important;padding:8px 4%!important;align-items:center;gap:12px}
+body.themeA .top{background:var(--a-teal)!important;color:#fff!important;font-weight:500!important;font-size:13px!important;padding:8px 4%!important;align-items:center;gap:12px}
 body.themeA .topNotes{display:flex;gap:24px;flex-wrap:wrap}
 body.themeA .top>span:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 body.themeA .top .helpLink{background:#F5C542!important;color:#173B30!important;border-radius:8px!important;font-weight:700!important;padding:6px 12px!important;border:0!important;margin:0!important;box-shadow:0 2px 7px #001d1433!important}
@@ -165,7 +165,8 @@ body.themeA .offerBanner.pmOfferProduct .offerPrice .offerOriginal del{font-size
  body.themeA .offerBanner.pmOfferProduct .offerPrice .offerFinal strong{font-size:30px!important}
 }
 /* Franja superior visible también en celular (presentación de la app) */
-@media(max-width:480px){body.themeA .top{display:flex!important}}
+html:not(.pmApp) body.themeA .top{background:#fdebdd!important;color:#2a2238!important;min-height:72px}
+@media(max-width:480px){html:not(.pmApp) body.themeA .top{display:flex!important}}
 /* Cabecera de botones con relieve (28-12): Ofertas, búsqueda, Cuenta, Seguir mi pedido, Preguntas frecuentes, Ayuda */
 body.themeA{--pm-btn:#d9cde4;--pm-btn-hover:#fdebdd;--pm-btn-text:#4b342e;--pm-btn-text-hover:#4b342e;--pm-btn-shadow:#ebc8b4}
 body.themeA .nav.pmNavBar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:16px 3%!important}
@@ -193,9 +194,9 @@ body.themeA .pmNavBar .accountNav{margin:0!important;gap:10px!important;flex-wra
 @media(max-width:480px){body.themeA .nav.pmNavBar{gap:8px!important;padding:12px 3%!important}
  body.themeA .pmNavBar .pmPill,body.themeA .pmNavBar .accountNav .navbtn{padding:12px 18px!important;font-size:15px!important}}
 /* 🔥 y 🛒 sin contorno: emoji de Noto (sin el borde oscuro que les pone Windows) */
-body.themeA .pmNavBar .pmPill:first-child,body.themeA .pmNavBar .navbtn[onclick="showCart()"],body.themeA .cart{font-family:Inter,"Noto Color Emoji",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+body.themeA .pmNavBar .pmPill:first-child,body.themeA .pmNavBar .navbtn[onclick="showCart()"],html:not(.pmApp) body.themeA .cart{font-family:Inter,"Noto Color Emoji",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
 /* Selector de sección (Productos para mascotas / Insumos veterinarios) oculto por ahora (29-12) */
-body.themeA .pmSwitch{display:none!important}
+html:not(.pmApp) body.themeA .pmSwitch{display:none!important}
 /* Celular: cabecera ordenada (29-12) — búsqueda a lo ancho y botones en grilla pareja de 2 columnas */
 @media(max-width:600px){
  body.themeA .nav.pmNavBar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;padding:12px 4%!important;align-items:stretch!important}
@@ -207,6 +208,6 @@ body.themeA .pmSwitch{display:none!important}
  body.themeA .pmNavBar .pmPill[onclick="openHelp()"]{grid-column:1/-1}
 }
 /* Logo en la esquina superior izquierda de la franja (29-12) */
-body.themeA .top{justify-content:flex-start!important;align-items:center!important}
+html:not(.pmApp) body.themeA .top{justify-content:flex-start!important;align-items:center!important}
 body.themeA .top .pmTopLogo{display:block;width:56px;height:56px;border-radius:50%;flex:0 0 auto}
-@media(max-width:480px){body.themeA .top{justify-content:flex-start!important;padding:8px 4%!important}body.themeA .top .pmTopLogo{width:52px;height:52px}}
+@media(max-width:480px){html:not(.pmApp) body.themeA .top{justify-content:flex-start!important;padding:8px 4%!important}body.themeA .top .pmTopLogo{width:52px;height:52px}}
