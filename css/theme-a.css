@@ -194,3 +194,5 @@ body.themeA .pmNavBar .accountNav{margin:0!important;gap:10px!important;flex-wra
  body.themeA .pmNavBar .pmPill,body.themeA .pmNavBar .accountNav .navbtn{padding:12px 18px!important;font-size:15px!important}}
 /* 🔥 y 🛒 sin contorno: emoji de Noto (sin el borde oscuro que les pone Windows) */
 body.themeA .pmNavBar .pmPill:first-child,body.themeA .pmNavBar .navbtn[onclick="showCart()"],body.themeA .cart{font-family:Inter,"Noto Color Emoji",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+/* Selector de sección (Productos para mascotas / Insumos veterinarios) oculto por ahora (29-12) */
+body.themeA .pmSwitch{display:none!important}
