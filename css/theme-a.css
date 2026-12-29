@@ -167,7 +167,7 @@ body.themeA .offerBanner.pmOfferProduct .offerPrice .offerOriginal del{font-size
 /* Franja superior visible también en celular (presentación de la app) */
 @media(max-width:480px){body.themeA .top{display:flex!important}}
 /* Cabecera de botones con relieve (28-12): Ofertas, búsqueda, Cuenta, Seguir mi pedido, Preguntas frecuentes, Ayuda */
-body.themeA{--pm-btn:#d9cde4;--pm-btn-hover:#fdebdd;--pm-btn-text:#ffffff;--pm-btn-text-hover:#ffffff;--pm-btn-shadow:#ebc8b4}
+body.themeA{--pm-btn:#d9cde4;--pm-btn-hover:#fdebdd;--pm-btn-text:#4b342e;--pm-btn-text-hover:#4b342e;--pm-btn-shadow:#ebc8b4}
 body.themeA .nav.pmNavBar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:16px 3%!important}
 body.themeA .pmNavBar .pmPill,
 body.themeA .pmNavBar .accountNav .navbtn,
@@ -196,3 +196,13 @@ body.themeA .pmNavBar .accountNav{margin:0!important;gap:10px!important;flex-wra
 body.themeA .pmNavBar .pmPill:first-child,body.themeA .pmNavBar .navbtn[onclick="showCart()"],body.themeA .cart{font-family:Inter,"Noto Color Emoji",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
 /* Selector de sección (Productos para mascotas / Insumos veterinarios) oculto por ahora (29-12) */
 body.themeA .pmSwitch{display:none!important}
+/* Celular: cabecera ordenada (29-12) — búsqueda a lo ancho y botones en grilla pareja de 2 columnas */
+@media(max-width:600px){
+ body.themeA .nav.pmNavBar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;padding:12px 4%!important;align-items:stretch!important}
+ body.themeA .pmNavBar>*{order:0!important}
+ body.themeA .pmNavBar .search{grid-column:1/-1!important;order:-2!important;width:100%!important;max-width:none!important;min-height:48px!important}
+ body.themeA .pmNavBar .accountNav{display:contents!important}
+ body.themeA .pmNavBar .accountGreeting{grid-column:1/-1!important;order:-1!important;text-align:center!important;margin:0!important;white-space:normal!important;display:block!important;width:100%!important}
+ body.themeA .pmNavBar .pmPill,body.themeA .pmNavBar .accountNav .navbtn{width:100%!important;margin:0!important;min-height:48px;display:flex!important;align-items:center;justify-content:center;text-align:center;white-space:normal!important;padding:10px 8px!important;font-size:15px!important}
+ body.themeA .pmNavBar .pmPill[onclick="openHelp()"]{grid-column:1/-1}
+}
