@@ -192,3 +192,5 @@ body.themeA .pmNavBar .accountNav{margin:0!important;gap:10px!important;flex-wra
  body.themeA .pmNavBar .search{flex:1 1 200px!important;max-width:none!important;width:auto!important}}
 @media(max-width:480px){body.themeA .nav.pmNavBar{gap:8px!important;padding:12px 3%!important}
  body.themeA .pmNavBar .pmPill,body.themeA .pmNavBar .accountNav .navbtn{padding:12px 18px!important;font-size:15px!important}}
+/* 🔥 y 🛒 sin contorno: emoji de Noto (sin el borde oscuro que les pone Windows) */
+body.themeA .pmNavBar .pmPill:first-child,body.themeA .pmNavBar .navbtn[onclick="showCart()"],body.themeA .cart{font-family:Inter,"Noto Color Emoji",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
