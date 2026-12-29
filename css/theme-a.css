@@ -390,3 +390,10 @@ html:not(.pmApp) body.themeA:not(.pmListOn) #cats{padding-top:0!important;paddin
 .pmBrand{flex:0 0 auto;padding:12px 26px;border-radius:16px;background:#d9cde4;color:#4b342e;font-weight:800;font-size:19px;letter-spacing:.01em;white-space:nowrap;box-shadow:0 5px 0 #ebc8b4}
 @keyframes pmBrandsMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(max-width:700px){.pmBrand{font-size:16px;padding:10px 18px}.pmBrandsTitle{font-size:15px}}
+.pmBrand{display:flex;align-items:center;justify-content:center;height:84px;box-sizing:border-box}
+.pmBrandLogo{background:#fff;padding:9px 22px;border:1px solid #ebe3dc}
+.pmBrandLogo img{display:block;max-width:none}
+@media(max-width:700px){.pmBrand{height:70px}.pmBrandLogo{padding:7px 14px}.pmBrandLogo img{transform:scale(.82);margin:0 -6%}}
+.pmBrand{width:210px;flex:0 0 210px!important;background:#fff!important;border:1px solid #ebe3dc;padding:9px 16px!important}
+.pmBrand:not(.pmBrandLogo){font-size:24px!important;color:#4b342e!important}
+@media(max-width:700px){.pmBrand{width:170px;flex:0 0 170px!important}.pmBrand:not(.pmBrandLogo){font-size:20px!important}}
