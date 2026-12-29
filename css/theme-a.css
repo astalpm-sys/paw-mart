@@ -399,3 +399,9 @@ html:not(.pmApp) body.themeA:not(.pmListOn) #cats{padding-top:0!important;paddin
 @media(max-width:700px){.pmBrand{width:170px;flex:0 0 170px!important}.pmBrand:not(.pmBrandLogo){font-size:20px!important}}
 /* Logos directo sobre el recuadro crema, sin tarjetas (su elección 12-29 08:24) */
 .pmBrand.pmBrandLogo,.pmBrand{background:transparent!important;border:0!important;box-shadow:none!important}
+/* Franja durazno: logo completo y frase (29-12-2026, imagen y frase de Ángelo) */
+html:not(.pmApp) body.themeA .top .topNotes{display:flex!important;align-items:center;gap:28px;flex-wrap:wrap}
+html:not(.pmApp) body.themeA .top .pmTopLogoFull{display:block;width:303px;height:96px;flex:0 0 auto}
+html:not(.pmApp) body.themeA .pmTopTagline{color:#4b342e;font-weight:700;font-size:22px;line-height:1.3;max-width:520px}
+html:not(.pmApp) body.themeA .top .pmTopLogo.pmAppOnly{display:none!important}
+@media(max-width:700px){html:not(.pmApp) body.themeA .top .topNotes{flex-direction:column;align-items:center;gap:6px;width:100%;text-align:center}html:not(.pmApp) body.themeA .top{justify-content:center!important}html:not(.pmApp) body.themeA .top .pmTopLogoFull{width:240px;height:76px}html:not(.pmApp) body.themeA .pmTopTagline{font-size:16px}}
