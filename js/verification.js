@@ -240,7 +240,7 @@
   var css=document.createElement('style');css.textContent=
     '.pmVerifyCard{border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;margin:12px 0;background:#fff}.pmVerifyCard p{margin:6px 0}'+
     '.pmVerifyTop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}'+
-    '.pmVBadge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}.pmVBadge.ok{background:#e7f2e9;color:#1d5a3a}.pmVBadge.warn{background:#fff2d8;color:#80551b}.pmVBadge.bad{background:#fde8e8;color:#8a1f1f}'+
+    '.pmVBadge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}.pmVBadge.ok{background:var(--pmGr-e7f2e9,#e7f2e9);color:var(--pmGr-1d5a3a,#1d5a3a)}.pmVBadge.warn{background:#fff2d8;color:#80551b}.pmVBadge.bad{background:#fde8e8;color:#8a1f1f}'+
     '.pmVNote{background:#fde8e8;color:#8a1f1f;border-radius:8px;padding:8px 10px;font-size:14px}'+
     '.pmVType{border:1px solid #E2E8F0;border-radius:10px;display:flex;gap:16px;padding:8px 12px}.pmVType label,.pmBox .pmCheck{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:500!important}'+
     '.pmBox input[type=radio],.pmBox input[type=checkbox]{min-height:0}.pmBox input[type=file]{min-height:0;padding:8px}'+
@@ -248,7 +248,7 @@
     '.pmNextTitle{font-weight:800;color:#7a4a06;margin-bottom:8px}'+
     '.pmSteps{list-style:none;counter-reset:pmstep;margin:0;padding:0}'+
     '.pmSteps li{counter-increment:pmstep;position:relative;padding:0 0 10px 40px;min-height:30px;line-height:1.4}.pmSteps li:last-child{padding-bottom:0}'+
-    '.pmSteps li::before{content:counter(pmstep);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#0F766E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}'+
+    '.pmSteps li::before{content:counter(pmstep);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--pmGr-0f766e,#0F766E);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}'+
     '.pmSteps li b{display:block;color:#1f2a24}.pmSteps li span{display:block;font-size:14px;color:#3d4a43}'+
     '.authFeedback .pmHint{font-size:13px;color:#5d6b63;margin:0 0 12px}';
   document.head.appendChild(css);

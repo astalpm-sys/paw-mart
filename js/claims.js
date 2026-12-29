@@ -298,7 +298,7 @@
     '.pmClaimLine{border-top:1px dashed #CBD5E1;margin-top:8px;padding-top:6px;display:flex;flex-direction:column;gap:6px}.pmClaimLine p{margin:2px 0}'+
     '.pmClaimItem{border:1px solid #fde68a;background:#fffbeb;border-radius:10px;padding:10px}.pmClaimText{white-space:pre-wrap}'+
     '.pmClaimReply textarea,.pmBox textarea{width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px;font:inherit;box-sizing:border-box}'+
-    '.pmClaimOpen{align-self:flex-start;margin-top:4px}.pmInvBox summary{cursor:pointer;color:#0F766E;font-size:14px}.pmInvBox select{min-height:40px;border:1px solid #CBD5E1;border-radius:10px;padding:6px 10px}'+
+    '.pmClaimOpen{align-self:flex-start;margin-top:4px}.pmInvBox summary{cursor:pointer;color:var(--pmGr-0f766e,#0F766E);font-size:14px}.pmInvBox select{min-height:40px;border:1px solid #CBD5E1;border-radius:10px;padding:6px 10px}'+
     '.pmWarnBox{border:1px solid #fecaca;background:#fef2f2;border-radius:12px;padding:12px;margin:12px 0}.pmWarnBox p{margin:4px 0}'+
     '.pmDeleteBox{border:1px solid #fecaca;border-radius:12px;padding:14px;margin-top:18px;display:flex;flex-direction:column;gap:8px}.pmDeleteBox h3{margin:0}'+
     '.pmDeleteBox label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.pmDeleteBox input{min-height:42px;border:1px solid #CBD5E1;border-radius:10px;padding:6px 10px;max-width:260px}'+

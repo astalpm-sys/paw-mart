@@ -17,8 +17,8 @@
     'display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:0!important;' +
     'background:transparent!important;color:#4b6358;cursor:pointer;border-radius:10px;box-shadow:none!important;' +
     'min-height:0!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
-    '.pmPwBtn:hover{color:#063d2b;background:#0f766e14!important}' +
-    '.pmPwBtn:focus-visible{outline:2px solid #0F766E;outline-offset:1px}' +
+    '.pmPwBtn:hover{color:var(--pmGr-063d2b,#063d2b);background:var(--pmGr-0f766e14,#0f766e14)!important}' +
+    '.pmPwBtn:focus-visible{outline:2px solid var(--pmGr-0f766e,#0F766E);outline-offset:1px}' +
     '.pmPwBtn svg{display:block;pointer-events:none}';
 
   function addStyle() {

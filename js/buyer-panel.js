@@ -195,8 +195,8 @@
     '#dashboard.pmBuyerMode .side>button[onclick="logout()"]{display:block!important}'+
     '#dashboard.pmBuyerMode .pmFoldBody>.profileCart{margin:8px 0 0;padding:0;border:0;background:none;box-shadow:none}#dashboard.pmBuyerMode .pmFoldBody>.profileCart>h2,#dashboard.pmBuyerMode .pmFoldBody>.profileCart>p:first-of-type{display:none}'+
     '#dashboard.pmBuyerMode .pmFoldBody>#pmStockAlerts>h3{display:none}#dashboard.pmBuyerMode .pmFoldBody>#pmStockAlerts:empty::before{content:"No tienes avisos de stock. En un producto agotado, toca «Avísame cuando vuelva».";display:block;color:#5b6b62;padding:8px 0}'+
-    '#pmBuyerNav button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;padding:11px 6px;color:var(--g);font-weight:700;border-radius:9px}#pmBuyerNav button:hover{background:#f1f6f2}'+
-    '@media(max-width:820px){#dashboard.pmBuyerMode .side{padding:12px}#dashboard.pmBuyerMode .side>b{display:none}#dashboard.pmBuyerMode #pmBuyerNav{display:flex;flex-wrap:wrap;gap:6px}#pmBuyerNav button{width:auto;padding:8px 12px;background:#eef4ef;border-radius:20px;font-size:13px;gap:6px}#dashboard.pmBuyerMode .side>button[onclick="logout()"]{padding:8px 6px}}';
+    '#pmBuyerNav button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;padding:11px 6px;color:var(--g);font-weight:700;border-radius:9px}#pmBuyerNav button:hover{background:var(--pmGr-f1f6f2,#f1f6f2)}'+
+    '@media(max-width:820px){#dashboard.pmBuyerMode .side{padding:12px}#dashboard.pmBuyerMode .side>b{display:none}#dashboard.pmBuyerMode #pmBuyerNav{display:flex;flex-wrap:wrap;gap:6px}#pmBuyerNav button{width:auto;padding:8px 12px;background:var(--pmGr-eef4ef,#eef4ef);border-radius:20px;font-size:13px;gap:6px}#dashboard.pmBuyerMode .side>button[onclick="logout()"]{padding:8px 6px}}';
   document.head.appendChild(css);
 
   apply();
