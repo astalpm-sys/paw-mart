@@ -483,3 +483,9 @@ body.themeA .pmCVBtn{padding:9px 16px;font-size:14px;border-radius:12px}
 /* Franja de beneficios final en salvia (29-12): más baja que la cinta de fotos */
 body.themeA .pmBenWide{max-width:960px;margin:0 auto;border-radius:0}
 body.themeA .pmBenGrid img{background:transparent}
+/* Bolsa del pie en salvia y quieta (29-12, «Pie también en salvia», «Dejemos la de abajo sin girar») */
+html:not(.pmApp) body.themeA .pmFootLogo{object-fit:contain}
+/* Franja de beneficios aún más chica (29-12, «dejaría aún más pequeña la ultima franja») */
+body.themeA .pmBenWide{max-width:720px}
+body.themeA .pmBenGrid{max-width:250px;margin:0 auto;gap:6px 10px}
+body.themeA .pmBen{padding-top:12px!important;padding-bottom:12px!important}
