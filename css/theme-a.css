@@ -397,3 +397,5 @@ html:not(.pmApp) body.themeA:not(.pmListOn) #cats{padding-top:0!important;paddin
 .pmBrand{width:210px;flex:0 0 210px!important;background:#fff!important;border:1px solid #ebe3dc;padding:9px 16px!important}
 .pmBrand:not(.pmBrandLogo){font-size:24px!important;color:#4b342e!important}
 @media(max-width:700px){.pmBrand{width:170px;flex:0 0 170px!important}.pmBrand:not(.pmBrandLogo){font-size:20px!important}}
+/* Logos directo sobre el recuadro crema, sin tarjetas (su elección 12-29 08:24) */
+.pmBrand.pmBrandLogo,.pmBrand{background:transparent!important;border:0!important;box-shadow:none!important}
