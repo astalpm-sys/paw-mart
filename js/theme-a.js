@@ -17,7 +17,14 @@
   function moveSort(){
     var sort=$('sortBy'),head=document.querySelector('.pmResultsHead');
     if(!sort||!head)return false;
-    var label=sort.closest('label');if(label&&label.parentNode!==head)head.appendChild(label);
+    var label=sort.closest('label');
+    // Web en navegador (29-12-2026): «Ordenar por» va dentro del panel de Filtros, antes de «Limpiar filtros».
+    if(!document.documentElement.classList.contains('pmApp')){
+      var clear=document.querySelector('.categoryFilters .clearFilters');
+      if(label&&clear&&label.nextSibling!==clear)clear.parentNode.insertBefore(label,clear);
+      return true;
+    }
+    if(label&&label.parentNode!==head)head.appendChild(label);
     return true;
   }
   if(!moveSort())document.addEventListener('DOMContentLoaded',moveSort);
