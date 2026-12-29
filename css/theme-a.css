@@ -223,9 +223,16 @@ body.themeA .top .pmTopLogo{display:block;width:56px;height:56px;border-radius:5
 .pmMainMenu .pmMenuCard[aria-pressed="true"]:hover{box-shadow:0 14px 0 #d9cde4,0 20px 28px rgba(75,52,46,.16)}
 .pmMainMenu .pmMenuCard[aria-pressed="true"]:active{box-shadow:0 2px 0 #d9cde4,0 3px 6px rgba(75,52,46,.10)}
 /* Menús «Por especie» y «Por categoría» dentro de mascotas */
-.pmPetMenus{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:18px}
-body.pmClinical .pmPetMenus{display:none}
-.pmPetMenu{background:#fff;border:1px solid #ebe3dc;border-radius:18px;padding:14px 16px 16px}
+.pmMainMenu .pmMenuCard[data-side="general"]{grid-column:1;grid-row:1}
+.pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2;grid-row:1}
+.pmPetMenus{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;gap:14px;position:relative;margin-top:4px;padding:16px;background:#fff;border:2px solid #d9cde4;border-radius:20px}
+.pmPetMenus::before{content:"";position:absolute;top:-11px;left:calc(25% - 10px);width:18px;height:18px;background:#fff;border-left:2px solid #d9cde4;border-top:2px solid #d9cde4;transform:rotate(45deg)}
+.pmMainMenu.pmPetOpen .pmPetMenus{display:flex;animation:pmPetIn .22s ease}
+body.pmClinical .pmPetMenus{display:none!important}
+@keyframes pmPetIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pmMenuChevron{display:inline-block;width:9px;height:9px;margin-left:10px;border-right:2.5px solid #4b342e;border-bottom:2.5px solid #4b342e;transform:translateY(-3px) rotate(45deg);transition:transform .2s ease;vertical-align:middle}
+.pmMainMenu.pmPetOpen .pmMenuChevron{transform:translateY(1px) rotate(225deg)}
+.pmPetMenu{background:#faf9f6;border:1px solid #ebe3dc;border-radius:16px;padding:12px 14px 14px}
 .pmPetMenu h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#4b342e}
 .pmPetChips{display:flex;flex-wrap:wrap;gap:10px 10px}
 .pmChip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:104px;padding:9px 14px 8px;border:0;border-radius:12px;background:#d9cde4;color:#4b342e;font:inherit;font-size:14.5px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;box-shadow:0 4px 0 #ebc8b4;margin-bottom:4px;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
@@ -238,7 +245,9 @@ button.pmChip[aria-pressed="true"]{background:#fdebdd;box-shadow:0 4px 0 #d9cde4
 @media(max-width:600px){
  .pmMainMenu{grid-template-columns:1fr;gap:12px;margin:12px 3% 0;padding:12px;border-radius:18px}
  .pmMainMenu .pmMenuText{font-size:14.5px;padding:10px 12px 12px}
- .pmPetMenus{grid-template-columns:1fr;gap:12px}
+ .pmMainMenu .pmMenuCard[data-side]{grid-column:1;grid-row:auto}
+ .pmPetMenus{grid-row:auto;padding:12px;gap:12px;margin-top:0}
+ .pmPetMenus::before{left:calc(50% - 9px)}
  .pmPetMenu{padding:12px}
  .pmPetMenu h3{font-size:16px;margin-bottom:10px}
  .pmPetChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}

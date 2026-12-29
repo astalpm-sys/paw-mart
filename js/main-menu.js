@@ -7,6 +7,7 @@
   function paint(){
     if(!menu)return;
     var clin=document.body.classList.contains('pmClinical');
+    if(clin)setOpen(false);
     menu.querySelectorAll('button[data-side]').forEach(function(b){
       b.setAttribute('aria-pressed',String((b.getAttribute('data-side')==='clinical')===clin));
     });
@@ -39,6 +40,11 @@
       var wrap=box.querySelector('.pmPetChips');if(wrap.innerHTML!==html)wrap.innerHTML=html;
     });
   }
+  function setOpen(on){
+    if(!menu)return;
+    menu.classList.toggle('pmPetOpen',!!on);
+    var g=menu.querySelector('button[data-side="general"]');if(g)g.setAttribute('aria-expanded',String(!!on));
+  }
   function pick(filter,v){
     if(window.pmSection&&window.pmSection()!=='general'&&window.pmSetSection)window.pmSetSection('general',{});
     var sel=document.getElementById(filter);if(!sel)return;
@@ -57,21 +63,27 @@
     if(!store||!sw||menu)return !!menu;
     menu=document.createElement('nav');menu.className='pmMainMenu';menu.setAttribute('aria-label','Menú principal');menu.setAttribute('ontouchstart','');
     menu.innerHTML=
-      '<button type="button" class="pmMenuCard" data-side="general" aria-pressed="true">'+
+      '<button type="button" class="pmMenuCard" data-side="general" aria-pressed="true" aria-expanded="false" aria-controls="pmPetMenus">'+
         '<img src="img/menu-mascotas-1200.webp" srcset="img/menu-mascotas-700.webp 700w, img/menu-mascotas-1200.webp 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Todo para tus mascotas">'+
-        '<span class="pmMenuText">Productos para animales de compañía y sus tutores</span></button>'+
-      '<button type="button" class="pmMenuCard" data-side="clinical" aria-pressed="false">'+
-        '<img src="img/menu-veterinarios-1200.webp" srcset="img/menu-veterinarios-700.webp 700w, img/menu-veterinarios-1200.webp 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Para veterinarios">'+
-        '<span class="pmMenuText">Acceso a insumos clínicos, instrumental, equipamiento, medicamentos veterinarios y otros productos profesionales</span></button>'+
-      '<div class="pmPetMenus">'+
+        '<span class="pmMenuText">Productos para animales de compañía y sus tutores<span class="pmMenuChevron" aria-hidden="true"></span></span></button>'+
+      '<div class="pmPetMenus" id="pmPetMenus">'+
         '<div class="pmPetMenu" data-filter="animalType"><h3>Por especie</h3><div class="pmPetChips" role="group" aria-label="Por especie"></div></div>'+
         '<div class="pmPetMenu" data-filter="productType"><h3>Por categoría</h3><div class="pmPetChips" role="group" aria-label="Por categoría"></div></div>'+
-      '</div>';
+      '</div>'+
+      '<button type="button" class="pmMenuCard" data-side="clinical" aria-pressed="false">'+
+        '<img src="img/menu-veterinarios-1200.webp" srcset="img/menu-veterinarios-700.webp 700w, img/menu-veterinarios-1200.webp 1200w" sizes="(max-width:600px) 100vw, 46vw" width="1200" height="600" alt="Para veterinarios">'+
+        '<span class="pmMenuText">Acceso a insumos clínicos, instrumental, equipamiento, medicamentos veterinarios y otros productos profesionales</span></button>';
     menu.addEventListener('click',function(e){
       var c=e.target.closest&&e.target.closest('button.pmChip');
       if(c){pick(c.getAttribute('data-filter'),c.getAttribute('data-value'));return}
       var b=e.target.closest&&e.target.closest('button[data-side]');
-      if(b&&typeof window.pmSetSection==='function')window.pmSetSection(b.getAttribute('data-side'),{});
+      if(!b||typeof window.pmSetSection!=='function')return;
+      var side=b.getAttribute('data-side');
+      if(side==='general'){
+        var wasGeneral=!document.body.classList.contains('pmClinical');
+        setOpen(!(wasGeneral&&menu.classList.contains('pmPetOpen')));
+        if(!wasGeneral)window.pmSetSection('general',{});
+      }else{setOpen(false);window.pmSetSection('clinical',{})}
     });
     sw.parentNode.insertBefore(menu,sw);
     new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});
