@@ -480,3 +480,6 @@ body.themeA .pmCVSide p{flex:0 0 auto;font-size:13.5px;line-height:1.45}
 body.themeA .pmCVBtn{padding:9px 16px;font-size:14px;border-radius:12px}
 @media(max-width:900px){body.themeA .pmCVGrid{grid-template-columns:1fr!important;gap:16px}
  body.themeA .pmCVImg{width:40%;flex-basis:40%;max-width:170px}}
+/* Franja de beneficios final en salvia (29-12): más baja que la cinta de fotos */
+body.themeA .pmBenWide{max-width:960px;margin:0 auto;border-radius:0}
+body.themeA .pmBenGrid img{background:transparent}

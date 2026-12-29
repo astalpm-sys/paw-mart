@@ -10,7 +10,10 @@
     var one=BRANDS.map(function(b){return b[2]?'<span class="pmBrand pmBrandLogo"><img src="img/marcas/'+b[0]+'.webp?v=2" alt="'+esc(b[1])+'" width="'+b[2]+'" height="'+b[3]+'"></span>':'<span class="pmBrand">'+esc(b[1])+'</span>'}).join('');
     var s=document.createElement('section');s.id='pmBrands';s.className='pmBase pmBrands';s.setAttribute('aria-label','Marcas en Paw Mart: '+BRANDS.map(function(b){return b[1]}).join(', '));
     s.innerHTML='<div class="pmBrandsTitle">Marcas que encuentras en Paw Mart</div><div class="pmBrandsView" aria-hidden="true"><div class="pmBrandsTrack">'+one+one+one+one+'</div></div>';
-    club.parentNode.insertBefore(s,club.nextSibling);
+    // Debajo de la barra de botones, antes del menú de las dos imágenes (29-12, pedido de Ángelo)
+    var host=club.parentNode,menu=document.querySelector('.pmMainMenu'),a=menu;
+    while(a&&a.parentNode&&a.parentNode!==host)a=a.parentNode;
+    if(a&&a.parentNode===host)host.insertBefore(s,a);else host.insertBefore(s,club.nextSibling);
     return true;
   }
   var n=0;(function go(){if(!build()&&n++<40)setTimeout(go,250)})();
