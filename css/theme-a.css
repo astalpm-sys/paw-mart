@@ -463,3 +463,10 @@ html:not(.pmApp) body.themeA .pmBrand:hover .pmCoin .pmCoinB{animation-name:pmCo
 /* Banner de marcas de derecha a izquierda (12-29, sus palabras) */
 @keyframes pmBrandsMoveRL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 html:not(.pmApp) body.themeA .pmBrandsTrack{animation-name:pmBrandsMoveRL!important}
+/* Botón «Versión» (12-29): en la app instalada no se ofrece instalarla */
+html.pmInstalled body.themeA .pmNavBar .pmNavInstall{display:none!important}
+body.themeA .pmNavBar .pmNavVersion{white-space:nowrap}
+@media(max-width:600px){body.themeA .pmNavBar .pmNavInstall{grid-column:auto!important;justify-self:stretch!important;width:auto!important;order:1!important}body.themeA .pmNavBar .pmNavVersion{order:2!important}html.pmInstalled body.themeA .pmNavBar .pmNavVersion{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)!important}}
+/* Versión verde: «Versión» en la franja verde de arriba en computador, y en el menú en celular */
+@media(min-width:901px){html.pmApp .pmVerNav{display:none!important}}
+@media(max-width:900px){html.pmApp .pmVerTop{display:none!important}}
