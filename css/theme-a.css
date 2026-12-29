@@ -167,7 +167,7 @@ body.themeA .offerBanner.pmOfferProduct .offerPrice .offerOriginal del{font-size
 /* Franja superior visible también en celular (presentación de la app) */
 @media(max-width:480px){body.themeA .top{display:flex!important}}
 /* Cabecera de botones con relieve (28-12): Ofertas, búsqueda, Cuenta, Seguir mi pedido, Preguntas frecuentes, Ayuda */
-body.themeA{--pm-btn:#d9cde4;--pm-btn-hover:#fdebdd;--pm-btn-text:#fdebdd;--pm-btn-text-hover:#2a2238;--pm-btn-shadow:#ebc8b4}
+body.themeA{--pm-btn:#d9cde4;--pm-btn-hover:#fdebdd;--pm-btn-text:#5b2a4a;--pm-btn-text-hover:#5b2a4a;--pm-btn-shadow:#ebc8b4}
 body.themeA .nav.pmNavBar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:16px 3%!important}
 body.themeA .pmNavBar .pmPill,
 body.themeA .pmNavBar .accountNav .navbtn,
