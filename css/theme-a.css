@@ -361,3 +361,23 @@ html:not(.pmApp) body.themeA .pm-footer-bottom{display:flex!important;align-item
 html:not(.pmApp) body.themeA .pmFootLogo{width:64px;height:64px;flex:0 0 auto}
 @media(max-width:600px){html:not(.pmApp) body.themeA .pmFootLogo{width:52px;height:52px}html:not(.pmApp) body.themeA .pm-footer-bottom{font-size:13px!important}}
 @media(max-width:900px){html:not(.pmApp) body.themeA{padding-bottom:0!important}}
+/* «Compra y vende» ilustrado y franja de beneficios en la web (29-12-2026) */
+html:not(.pmApp) body.themeA #about{display:none!important}
+.pmBase{margin:18px 4% 0;padding:18px;background:#faf9f6;border:1px solid #ebe3dc;border-radius:22px}
+.pmBaseTitle{margin:4px 0 16px!important;text-align:center;color:#4b342e!important}
+.pmCVGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pmCVCard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.pmCVCard p{margin:0;color:#4b342e;font-size:14.5px;line-height:1.5;flex:1}
+.pmCVImg{display:block;width:100%;padding:0;margin:0;border:0;background:transparent;cursor:pointer;line-height:0;border-radius:22px;transition:transform .15s}
+.pmCVImg img{width:100%;height:auto;display:block}
+.pmCVImg:hover{transform:translateY(-3px)}
+.pmCVImg:active{transform:translateY(3px)}
+.pmCVBtn{background:#d9cde4;color:#4b342e;border:0;border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 5px 0 #ebc8b4,0 8px 16px rgba(75,52,46,.12);transition:transform .12s,box-shadow .12s,background .12s}
+.pmCVBtn:hover{background:#fdebdd;transform:translateY(-2px);box-shadow:0 7px 0 #ebc8b4,0 10px 18px rgba(75,52,46,.14)}
+.pmCVBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #ebc8b4}
+.pmBen{margin-bottom:24px}
+.pmBenWide{display:block;width:100%;height:auto;border-radius:16px}
+.pmBenGrid{display:none}
+@media(max-width:700px){.pmBase{padding:12px}.pmCVGrid{grid-template-columns:1fr;gap:22px}.pmBenWide{display:none}.pmBenGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pmBenGrid img{width:100%;height:auto;display:block;background:#fef6f1;border-radius:14px}}
+/* Sin lista de productos, la sección del catálogo no deja hueco entre el Club y «Compra y vende» */
+html:not(.pmApp) body.themeA:not(.pmListOn) #cats{padding-top:0!important;padding-bottom:0!important;margin:0!important;min-height:0!important}
