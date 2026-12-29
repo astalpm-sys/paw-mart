@@ -413,3 +413,10 @@ html:not(.pmApp) body.themeA .pmTopDesc{font-size:16px;line-height:1.5;font-weig
 html:not(.pmApp) body.themeA .top{padding-top:14px!important;padding-bottom:14px!important}
 @media(max-width:700px){html:not(.pmApp) body.themeA .top .topNotes{flex-wrap:wrap!important;gap:8px!important}html:not(.pmApp) body.themeA .pmTopText{align-items:center;text-align:center;gap:4px}html:not(.pmApp) body.themeA .pmTopText .pmTopTagline{font-size:16px}html:not(.pmApp) body.themeA .pmTopDesc{font-size:13.5px;line-height:1.45}}
 html:not(.pmApp) body.themeA .topNotes .pmTopText span+span{display:block!important}
+/* Logo a ambos lados con los textos al centro (12-29, sus palabras «paw mart texto paw mart logo») */
+html:not(.pmApp) body.themeA .top .topNotes{width:100%;justify-content:space-between}
+html:not(.pmApp) body.themeA .pmTopText{flex:1 1 auto;align-items:center;text-align:center;margin:0 auto}
+html:not(.pmApp) body.themeA .top .pmTopLogoRight{display:block;width:307px;height:96px;flex:0 0 auto}
+@media(max-width:1180px){html:not(.pmApp) body.themeA .top .pmTopLogoRight{display:none!important}html:not(.pmApp) body.themeA .pmTopText{align-items:flex-start;text-align:left}}
+@media(max-width:700px){html:not(.pmApp) body.themeA .pmTopText{align-items:center;text-align:center}}
+@media(min-width:1181px) and (max-width:1439px){html:not(.pmApp) body.themeA .top .pmTopLogoFull{width:250px;height:79px}html:not(.pmApp) body.themeA .top .pmTopLogoRight{width:253px;height:79px}html:not(.pmApp) body.themeA .top .topNotes{gap:24px!important}html:not(.pmApp) body.themeA .pmTopText .pmTopTagline{font-size:20px}html:not(.pmApp) body.themeA .pmTopDesc{font-size:15px}}
