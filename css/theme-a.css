@@ -621,3 +621,10 @@ html:not(.pmApp) body.themeA .nav.pmNavBar .pmNiGear{background-size:17px 17px}
 html:not(.pmApp) body.themeA .nav.pmNavBar .accountNav .pmIco{width:17px!important;height:17px!important}
 html:not(.pmApp) body.themeA .nav.pmNavBar>button.pmNavCart::before{font-size:18px}
 }
+/* Celular: franja de marcas sin título (30-12, «quita eso que dice marcas que encuentras en paw mart») */
+@media(max-width:600px){
+html:not(.pmApp) body.themeA .pmBrandsTitle{display:none!important}
+html:not(.pmApp) body.themeA .pmBrands{padding:7px 0!important;margin-top:8px!important}
+}
+/* Todos los formatos de la versión salvia: franja de marcas sin título (30-12, «Publícalo en todos») */
+html:not(.pmApp) body.themeA .pmBrandsTitle{display:none!important}
