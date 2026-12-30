@@ -596,3 +596,10 @@ html:not(.pmApp) body.themeA .pm-footer{padding:16px 4% 16px!important}
 html:not(.pmApp) body.themeA .pm-footer .pmFootLogo{width:44px!important;height:44px!important}
 html:not(.pmApp) body.themeA .pm-footer-bottom{font-size:13px!important;gap:10px!important}
 }
+/* Formato celular: el carrito de la barra muestra solo el ícono, con la cantidad en la esquina cuando hay productos (30-12) */
+@media(max-width:600px){
+html:not(.pmApp) body.themeA .nav.pmNavBar>button.pmNavCart{position:relative!important;font-size:0!important;line-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:4px 2px 6px!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar>button.pmNavCart::before{content:"🛒";font-size:22px;line-height:1}
+html:not(.pmApp) body.themeA .nav.pmNavBar>button.pmNavCart #count{position:absolute;top:3px;right:calc(50% - 26px);min-width:17px!important;height:17px!important;padding:0 4px!important;box-sizing:border-box;border-radius:999px;background:#4b342e!important;color:#fff!important;font:700 10.5px/17px Inter,system-ui,sans-serif!important;font-size:10.5px!important;line-height:17px!important;text-align:center;margin:0!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar>button.pmNavCart[data-n="0"] #count{display:none}
+}
