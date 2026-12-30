@@ -557,3 +557,15 @@ html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button i{font-size:13px!i
 html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{margin-top:6px!important;font-size:10px!important}
 html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b{padding:1px 7px!important}
 }
+/* App instalada en celular, salvia (30-12, «Compra y vende… que queden las opciones hacia abajo no me gusta, además de usar mucho espacio»): las tres opciones en una fila */
+@media(max-width:600px){
+html.pmInstalled:not(.pmApp) body.themeA .pmCV{padding:10px 8px 12px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmBaseTitle{font-size:16px!important;margin:0 0 8px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVCard{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;padding:0!important;margin:0!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg{width:100%!important;max-width:none!important;flex:none!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg img{width:100%!important;height:auto!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVSide{width:100%!important;display:flex!important;justify-content:center!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVSide p{display:none!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVBtn{width:100%!important;margin:0!important;padding:6px 2px 7px!important;font-size:10.5px!important;line-height:1.15!important;border-radius:9px!important;box-shadow:0 2px 0 #ebc8b4!important;white-space:normal!important}
+}
