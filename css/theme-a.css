@@ -489,99 +489,99 @@ html:not(.pmApp) body.themeA .pmFootLogo{object-fit:contain}
 body.themeA .pmBenWide{max-width:720px}
 body.themeA .pmBenGrid{max-width:250px;margin:0 auto;gap:6px 10px}
 body.themeA .pmBen{padding-top:12px!important;padding-bottom:12px!important}
-/* App instalada en celular, versión salvia (30-12, «el problema es en el celular, se ve muy mal»): cabecera corta y botones compactos. Solo html.pmInstalled, la web y la tablet no cambian */
+/* Formato celular (≤600 px) de la versión salvia, en web y app (30-12, «este formato sea para la pagina web y app sólo para los celulares. El otro formato es para PC y tablet»). Desde 601 px rige el formato de computador y tablet */
 @media(max-width:600px){
-html.pmInstalled:not(.pmApp) body.themeA .top{min-height:0!important;padding:8px 4% 6px!important;gap:6px!important}
-html.pmInstalled:not(.pmApp) body.themeA .top .topNotes{gap:4px!important;flex-direction:column!important;align-items:center!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmTopTagline{font-size:13px!important;line-height:1.25!important;margin:0!important}
-html.pmInstalled:not(.pmApp) body.themeA .topNotes .pmTopText .pmTopDesc{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .topNotes .pmTopText .pmTopTagline{font-size:13px!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:8px 3% 10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .search{grid-column:1/-1!important;order:-1!important;height:36px!important;min-height:36px!important;font-size:14px!important;padding:0 12px!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar>button,html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .accountNav>button{min-height:44px!important;height:auto!important;padding:4px 2px 6px!important;font-size:12px!important;line-height:1.15!important;white-space:normal!important;border-radius:12px!important;box-shadow:0 3px 0 #ebc8b4!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .accountNav{display:flex!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .accountNav>button{width:100%!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .pmNavVersion,html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .pmNavTrack,html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .pmNavHelp,html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .pmNavInstall{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar>button{order:0!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmBrands{padding:8px 0 6px!important;margin-top:10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmBrandsTitle{font-size:13px!important;margin:0 0 4px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmBrandsView{zoom:.72}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu{gap:12px!important;padding:12px!important;margin-top:10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard img{aspect-ratio:2.3/1!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuText{font-size:13.5px!important;padding:8px 12px 10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmBaseTitle{font-size:19px!important;margin-bottom:8px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubNarrow .pmClubBtn{width:calc((100% - 42px)/5)!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubSoon{font-size:13px!important;padding:8px 12px!important;margin-top:10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .pmIco{width:1.15em!important;height:1.15em!important}
+html:not(.pmApp) body.themeA .top{min-height:0!important;padding:8px 4% 6px!important;gap:6px!important}
+html:not(.pmApp) body.themeA .top .topNotes{gap:4px!important;flex-direction:column!important;align-items:center!important}
+html:not(.pmApp) body.themeA .pmTopTagline{font-size:13px!important;line-height:1.25!important;margin:0!important}
+html:not(.pmApp) body.themeA .topNotes .pmTopText .pmTopDesc{display:none!important}
+html:not(.pmApp) body.themeA .topNotes .pmTopText .pmTopTagline{font-size:13px!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:8px 3% 10px!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar .search{grid-column:1/-1!important;order:-1!important;height:36px!important;min-height:36px!important;font-size:14px!important;padding:0 12px!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar>button,html:not(.pmApp) body.themeA .nav.pmNavBar .accountNav>button{min-height:44px!important;height:auto!important;padding:4px 2px 6px!important;font-size:12px!important;line-height:1.15!important;white-space:normal!important;border-radius:12px!important;box-shadow:0 3px 0 #ebc8b4!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar .accountNav{display:flex!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar .accountNav>button{width:100%!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar .pmNavVersion,html:not(.pmApp) body.themeA .nav.pmNavBar .pmNavTrack,html:not(.pmApp) body.themeA .nav.pmNavBar .pmNavHelp,html:not(.pmApp) body.themeA .nav.pmNavBar .pmNavInstall{display:none!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar>button{order:0!important}
+html:not(.pmApp) body.themeA .pmBrands{padding:8px 0 6px!important;margin-top:10px!important}
+html:not(.pmApp) body.themeA .pmBrandsTitle{font-size:13px!important;margin:0 0 4px!important}
+html:not(.pmApp) body.themeA .pmBrandsView{zoom:.72}
+html:not(.pmApp) body.themeA .pmMainMenu{gap:12px!important;padding:12px!important;margin-top:10px!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard img{aspect-ratio:2.3/1!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuText{font-size:13.5px!important;padding:8px 12px 10px!important}
+html:not(.pmApp) body.themeA .pmCV .pmBaseTitle{font-size:19px!important;margin-bottom:8px!important}
+html:not(.pmApp) body.themeA .pmClubNarrow .pmClubBtn{width:calc((100% - 42px)/5)!important}
+html:not(.pmApp) body.themeA .pmClubSoon{font-size:13px!important;padding:8px 12px!important;margin-top:10px!important}
+html:not(.pmApp) body.themeA .nav.pmNavBar .pmIco{width:1.15em!important;height:1.15em!important}
 }
 /* App instalada en celular, salvia (30-12): «Para tus mascotas» y «Para veterinarios» lado a lado, con sus imágenes y franja salvia delgada */
 .pmMainMenu .pmMenuCard .pmMenuAppImg,.pmMainMenu .pmMenuCard .pmMenuAppLabel{display:none!important}
 @media(max-width:600px){
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:12px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard{margin:0 0 6px!important;border-radius:16px!important;box-shadow:0 6px 0 #ebc8b4,0 8px 14px rgba(75,52,46,.10)!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[aria-pressed="true"]{box-shadow:0 6px 0 #9db693,0 8px 14px rgba(75,52,46,.10)!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard:active{transform:translateY(5px)!important;box-shadow:0 1px 0 #ebc8b4,0 2px 4px rgba(75,52,46,.10)!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard>img:not(.pmMenuAppImg),html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuText{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="general"]{grid-column:1!important;grid-row:1!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2!important;grid-row:1!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard .pmMenuAppImg{display:block!important;width:100%!important;height:auto!important;aspect-ratio:640/447!important;object-fit:cover}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard .pmMenuAppLabel{display:flex!important;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:4px;background:#d1dbcd;color:#4b342e;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1.2;padding:7px 6px 8px}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuAppLabel .pmMenuChevron{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmPetMenus{grid-column:1/-1!important;grid-row:2!important}
+html:not(.pmApp) body.themeA .pmMainMenu{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:12px!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard{margin:0 0 6px!important;border-radius:16px!important;box-shadow:0 6px 0 #ebc8b4,0 8px 14px rgba(75,52,46,.10)!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[aria-pressed="true"]{box-shadow:0 6px 0 #9db693,0 8px 14px rgba(75,52,46,.10)!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard:active{transform:translateY(5px)!important;box-shadow:0 1px 0 #ebc8b4,0 2px 4px rgba(75,52,46,.10)!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard>img:not(.pmMenuAppImg),html:not(.pmApp) body.themeA .pmMainMenu .pmMenuText{display:none!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="general"]{grid-column:1!important;grid-row:1!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2!important;grid-row:1!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard .pmMenuAppImg{display:block!important;width:100%!important;height:auto!important;aspect-ratio:640/447!important;object-fit:cover}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard .pmMenuAppLabel{display:flex!important;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:4px;background:#d1dbcd;color:#4b342e;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1.2;padding:7px 6px 8px}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuAppLabel .pmMenuChevron{display:none!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmPetMenus{grid-column:1/-1!important;grid-row:2!important}
 }
 /* App instalada en celular, salvia (30-12, su elección: maqueta 1): imagen del Club arriba, cinco botones salvia en una fila y nota en una sola línea */
 .pmClub .pmClubApp{display:none}
 @media(max-width:600px){
-html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubNarrow,html.pmInstalled:not(.pmApp) body.themeA .pmClub>.pmClubSoon{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubApp{display:block!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg{display:block;width:100%;border:0;padding:0;background:transparent;line-height:0;cursor:pointer}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg img{width:100%;height:auto;display:block;border-radius:14px}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:8px 2px;border:0;border-radius:12px;background:#d1dbcd;color:#4b342e;font:600 11px/1.15 Inter,system-ui,sans-serif;box-shadow:0 3px 0 #ebc8b4;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button i{font-style:normal;font-size:18px;line-height:1}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button:active{transform:translateY(3px);box-shadow:0 0 0 #ebc8b4}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubApp .pmClubAppSoon{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;margin:10px 0 0;font:500 11px/1.2 Inter,system-ui,sans-serif;color:#4b342e;letter-spacing:-.01em}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b{background:#d1dbcd;border-radius:999px;padding:2px 8px;font-weight:600;flex:0 0 auto}
+html:not(.pmApp) body.themeA .pmClub .pmClubNarrow,html:not(.pmApp) body.themeA .pmClub>.pmClubSoon{display:none!important}
+html:not(.pmApp) body.themeA .pmClub .pmClubApp{display:block!important}
+html:not(.pmApp) body.themeA .pmClubAppImg{display:block;width:100%;border:0;padding:0;background:transparent;line-height:0;cursor:pointer}
+html:not(.pmApp) body.themeA .pmClubAppImg img{width:100%;height:auto;display:block;border-radius:14px}
+html:not(.pmApp) body.themeA .pmClubAppRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+html:not(.pmApp) body.themeA .pmClubAppRow button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:8px 2px;border:0;border-radius:12px;background:#d1dbcd;color:#4b342e;font:600 11px/1.15 Inter,system-ui,sans-serif;box-shadow:0 3px 0 #ebc8b4;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:not(.pmApp) body.themeA .pmClubAppRow button i{font-style:normal;font-size:18px;line-height:1}
+html:not(.pmApp) body.themeA .pmClubAppRow button:active{transform:translateY(3px);box-shadow:0 0 0 #ebc8b4}
+html:not(.pmApp) body.themeA .pmClubApp .pmClubAppSoon{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;margin:10px 0 0;font:500 11px/1.2 Inter,system-ui,sans-serif;color:#4b342e;letter-spacing:-.01em}
+html:not(.pmApp) body.themeA .pmClubAppSoon b{background:#d1dbcd;border-radius:999px;padding:2px 8px;font-weight:600;flex:0 0 auto}
 }
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b em{font-style:normal}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b::first-letter{text-transform:uppercase}
-@media(max-width:380px){html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b em{display:none}html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{font-size:10.5px;gap:5px}}
+html:not(.pmApp) body.themeA .pmClubAppSoon b em{font-style:normal}
+html:not(.pmApp) body.themeA .pmClubAppSoon b::first-letter{text-transform:uppercase}
+@media(max-width:380px){html:not(.pmApp) body.themeA .pmClubAppSoon b em{display:none}html:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{font-size:10.5px;gap:5px}}
 /* Club más discreto que los botones de compra (30-12, «los paw puntos no deben ser más llamativos que los botones de acceso a las compras») */
 @media(max-width:600px){
-html.pmInstalled:not(.pmApp) body.themeA .pmClub{padding:8px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg{width:64%!important;margin:0 auto!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg img{border-radius:10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow{gap:5px!important;margin-top:6px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button{padding:4px 1px 5px!important;font-size:9.5px!important;border-radius:9px!important;gap:1px!important;box-shadow:0 2px 0 #ebc8b4!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button i{font-size:13px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{margin-top:6px!important;font-size:10px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b{padding:1px 7px!important}
+html:not(.pmApp) body.themeA .pmClub{padding:8px!important}
+html:not(.pmApp) body.themeA .pmClubAppImg{width:64%!important;margin:0 auto!important}
+html:not(.pmApp) body.themeA .pmClubAppImg img{border-radius:10px!important}
+html:not(.pmApp) body.themeA .pmClubAppRow{gap:5px!important;margin-top:6px!important}
+html:not(.pmApp) body.themeA .pmClubAppRow button{padding:4px 1px 5px!important;font-size:9.5px!important;border-radius:9px!important;gap:1px!important;box-shadow:0 2px 0 #ebc8b4!important}
+html:not(.pmApp) body.themeA .pmClubAppRow button i{font-size:13px!important}
+html:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{margin-top:6px!important;font-size:10px!important}
+html:not(.pmApp) body.themeA .pmClubAppSoon b{padding:1px 7px!important}
 }
 /* App instalada en celular, salvia (30-12, «Compra y vende… que queden las opciones hacia abajo no me gusta, además de usar mucho espacio»): las tres opciones en una fila */
 @media(max-width:600px){
-html.pmInstalled:not(.pmApp) body.themeA .pmCV{padding:10px 8px 12px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmBaseTitle{font-size:16px!important;margin:0 0 8px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVCard{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;padding:0!important;margin:0!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg{width:100%!important;max-width:none!important;flex:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg img{width:100%!important;height:auto!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVSide{width:100%!important;display:flex!important;justify-content:center!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVSide p{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVBtn{width:100%!important;margin:0!important;padding:6px 2px 7px!important;font-size:10.5px!important;line-height:1.15!important;border-radius:9px!important;box-shadow:0 2px 0 #ebc8b4!important;white-space:normal!important}
+html:not(.pmApp) body.themeA .pmCV{padding:10px 8px 12px!important}
+html:not(.pmApp) body.themeA .pmCV .pmBaseTitle{font-size:16px!important;margin:0 0 8px!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVCard{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;padding:0!important;margin:0!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVImg{width:100%!important;max-width:none!important;flex:none!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVImg img{width:100%!important;height:auto!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVSide{width:100%!important;display:flex!important;justify-content:center!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVSide p{display:none!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVBtn{width:100%!important;margin:0!important;padding:6px 2px 7px!important;font-size:10.5px!important;line-height:1.15!important;border-radius:9px!important;box-shadow:0 2px 0 #ebc8b4!important;white-space:normal!important}
 }
 /* «Compra y vende» aún más sencillo en la app del celular (30-12): sin botones, imagen con fondo cuadrado; beneficios en una sola línea */
 .pmCV .pmCVImg .pmCVAppImg{display:none!important}
 @media(max-width:600px){
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVSide{display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg img:not(.pmCVAppImg){display:none!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg .pmCVAppImg{display:block!important;width:100%!important;height:auto!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg{border-radius:14px!important;overflow:hidden!important;border:2px solid #ebe3dc!important;padding:0!important;box-shadow:0 5px 0 #ebc8b4,0 7px 12px rgba(75,52,46,.10)!important;transition:transform .12s ease,box-shadow .12s ease;line-height:0}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVImg:active{transform:translateY(4px);box-shadow:0 1px 0 #ebc8b4!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmCV .pmCVGrid{padding-bottom:4px}
-html.pmInstalled:not(.pmApp) body.themeA .pmBenGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;gap:4px!important}
-html.pmInstalled:not(.pmApp) body.themeA .pmBen{padding:6px 2px!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVSide{display:none!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVImg img:not(.pmCVAppImg){display:none!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVImg .pmCVAppImg{display:block!important;width:100%!important;height:auto!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVImg{border-radius:14px!important;overflow:hidden!important;border:2px solid #ebe3dc!important;padding:0!important;box-shadow:0 5px 0 #ebc8b4,0 7px 12px rgba(75,52,46,.10)!important;transition:transform .12s ease,box-shadow .12s ease;line-height:0}
+html:not(.pmApp) body.themeA .pmCV .pmCVImg:active{transform:translateY(4px);box-shadow:0 1px 0 #ebc8b4!important}
+html:not(.pmApp) body.themeA .pmCV .pmCVGrid{padding-bottom:4px}
+html:not(.pmApp) body.themeA .pmBenGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;gap:4px!important}
+html:not(.pmApp) body.themeA .pmBen{padding:6px 2px!important}
 }
 /* Club sin perro ni gato en la app del celular (30-12, «quita al perro y al gato negro deja sólo lo que dice club pawmart») */
-@media(max-width:600px){html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg{width:42%!important}html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg img{border-radius:0!important}}
+@media(max-width:600px){html:not(.pmApp) body.themeA .pmClubAppImg{width:42%!important}html:not(.pmApp) body.themeA .pmClubAppImg img{border-radius:0!important}}
 /* Botones del Club: el texto de una línea queda centrado a la altura de las dos líneas de «Cómo funciona» (30-12) */
-@media(max-width:600px){html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button{display:grid!important;grid-template-rows:auto 1fr!important;grid-template-columns:1fr!important;justify-content:stretch!important;justify-items:center!important;align-items:center!important;text-align:center}html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button i{align-self:start!important;justify-self:center!important}html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button span{justify-self:center!important;align-self:center!important}}
+@media(max-width:600px){html:not(.pmApp) body.themeA .pmClubAppRow button{display:grid!important;grid-template-rows:auto 1fr!important;grid-template-columns:1fr!important;justify-content:stretch!important;justify-items:center!important;align-items:center!important;text-align:center}html:not(.pmApp) body.themeA .pmClubAppRow button i{align-self:start!important;justify-self:center!important}html:not(.pmApp) body.themeA .pmClubAppRow button span{justify-self:center!important;align-self:center!important}}
