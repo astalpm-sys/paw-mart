@@ -546,3 +546,14 @@ html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b{background:#d1dbcd;bor
 html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b em{font-style:normal}
 html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b::first-letter{text-transform:uppercase}
 @media(max-width:380px){html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b em{display:none}html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{font-size:10.5px;gap:5px}}
+/* Club más discreto que los botones de compra (30-12, «los paw puntos no deben ser más llamativos que los botones de acceso a las compras») */
+@media(max-width:600px){
+html.pmInstalled:not(.pmApp) body.themeA .pmClub{padding:8px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg{width:64%!important;margin:0 auto!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg img{border-radius:10px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow{gap:5px!important;margin-top:6px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button{padding:4px 1px 5px!important;font-size:9.5px!important;border-radius:9px!important;gap:1px!important;box-shadow:0 2px 0 #ebc8b4!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button i{font-size:13px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClub .pmClubApp .pmClubAppSoon{margin-top:6px!important;font-size:10px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmClubAppSoon b{padding:1px 7px!important}
+}
