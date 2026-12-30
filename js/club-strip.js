@@ -31,6 +31,7 @@
     box.innerHTML=
       '<div class="pmClubWide"><img src="img/club-paw-mart-franja.webp?v=3" srcset="img/club-paw-mart-franja-1200.webp?v=3 1200w, img/club-paw-mart-franja.webp?v=3 2172w" sizes="92vw" alt="Club Paw Mart: Compra, Acumula, Canjea, Mis Paw Puntos y Cómo funciona">'+hot+'</div>'+
       '<div class="pmClubNarrow"><img class="pmClubTitle" src="img/club-paw-mart-titulo.webp?v=3" alt="Club Paw Mart"><div class="pmClubGrid">'+small+'</div></div>'+
+      '<div class="pmClubApp"><button type="button" class="pmClubAppImg" data-club="como"><img src="img/club-paw-mart-titulo.webp?v=3" alt="Club Paw Mart" loading="lazy"></button><div class="pmClubAppSide"><p>Suma Paw Points con cada compra y canjéalos por beneficios.</p><button type="button" class="pmClubAppBtn" data-club="como">Cómo funciona</button></div><p class="pmClubAppSoon"><b>Pronto</b><span>Estamos preparando el programa.</span></p></div>'+
       '<div class="pmClubSoon"><b>Muy pronto</b><span>El programa está en preparación. Próximamente anunciaremos cómo acumular y canjear Paw Points.</span></div>';
     // Mismo nivel que el menú de las dos imágenes, para tener exactamente su ancho
     var menu=document.querySelector('.pmMainMenu'),host=menu&&menu.parentNode,anchor=old;
