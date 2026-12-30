@@ -514,3 +514,18 @@ html.pmInstalled:not(.pmApp) body.themeA .pmClubNarrow .pmClubBtn{width:calc((10
 html.pmInstalled:not(.pmApp) body.themeA .pmClubSoon{font-size:13px!important;padding:8px 12px!important;margin-top:10px!important}
 html.pmInstalled:not(.pmApp) body.themeA .nav.pmNavBar .pmIco{width:1.15em!important;height:1.15em!important}
 }
+/* App instalada en celular, salvia (30-12): «Para tus mascotas» y «Para veterinarios» lado a lado, con sus imágenes y franja salvia delgada */
+.pmMainMenu .pmMenuCard .pmMenuAppImg,.pmMainMenu .pmMenuCard .pmMenuAppLabel{display:none!important}
+@media(max-width:600px){
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:12px!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard{margin:0 0 6px!important;border-radius:16px!important;box-shadow:0 6px 0 #ebc8b4,0 8px 14px rgba(75,52,46,.10)!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[aria-pressed="true"]{box-shadow:0 6px 0 #9db693,0 8px 14px rgba(75,52,46,.10)!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard:active{transform:translateY(5px)!important;box-shadow:0 1px 0 #ebc8b4,0 2px 4px rgba(75,52,46,.10)!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard>img:not(.pmMenuAppImg),html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuText{display:none!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="general"]{grid-column:1!important;grid-row:1!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2!important;grid-row:1!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard .pmMenuAppImg{display:block!important;width:100%!important;height:auto!important;aspect-ratio:640/447!important;object-fit:cover}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard .pmMenuAppLabel{display:flex!important;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:4px;background:#d1dbcd;color:#4b342e;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1.2;padding:7px 6px 8px}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmMenuAppLabel .pmMenuChevron{display:none!important}
+html.pmInstalled:not(.pmApp) body.themeA .pmMainMenu .pmPetMenus{grid-column:1/-1!important;grid-row:2!important}
+}
