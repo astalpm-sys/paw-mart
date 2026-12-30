@@ -583,3 +583,5 @@ html.pmInstalled:not(.pmApp) body.themeA .pmBen{padding:6px 2px!important}
 }
 /* Club sin perro ni gato en la app del celular (30-12, «quita al perro y al gato negro deja sólo lo que dice club pawmart») */
 @media(max-width:600px){html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg{width:42%!important}html.pmInstalled:not(.pmApp) body.themeA .pmClubAppImg img{border-radius:0!important}}
+/* Botones del Club: el texto de una línea queda centrado a la altura de las dos líneas de «Cómo funciona» (30-12) */
+@media(max-width:600px){html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button{display:grid!important;grid-template-rows:auto 1fr!important;grid-template-columns:1fr!important;justify-content:stretch!important;justify-items:center!important;align-items:center!important;text-align:center}html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button i{align-self:start!important;justify-self:center!important}html.pmInstalled:not(.pmApp) body.themeA .pmClubAppRow button span{justify-self:center!important;align-self:center!important}}
