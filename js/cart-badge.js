@@ -17,3 +17,24 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* Íconos de Ofertas y Filtros envueltos para ordenarlos en el formato celular (30-12, «que todos vayan al mismo lado»). En tablet y computador se ven igual que antes. */
+(function () {
+  function wrap(btn, ch, cls) {
+    if (!btn || btn.querySelector('.' + cls)) return;
+    for (var i = 0; i < btn.childNodes.length; i++) {
+      var n = btn.childNodes[i]; if (n.nodeType !== 3) continue;
+      var k = n.nodeValue.indexOf(ch); if (k < 0) continue;
+      var after = n.splitText(k); after.splitText(ch.length);
+      var sp = document.createElement('span'); sp.className = 'pmNi ' + cls; sp.setAttribute('aria-hidden', 'true');
+      after.parentNode.replaceChild(sp, after); sp.appendChild(after); return;
+    }
+  }
+  function go() {
+    var bar = document.querySelector('header.pmNavBar'); if (!bar) return;
+    wrap(bar.querySelector('button[onclick*="offerBanner"]'), '\uD83D\uDD25', 'pmNiFire');
+    wrap(bar.querySelector('.pmNavFilter'), '\u2699\uFE0E', 'pmNiGear');
+    wrap(bar.querySelector('.pmNavFilter'), '\u2699', 'pmNiGear');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
