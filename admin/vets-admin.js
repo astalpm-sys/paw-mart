@@ -5,7 +5,7 @@
 (function(){
   'use strict';
   var V=window.PMVet;if(!V||!V.on||typeof render!=='function')return;
-  titles.vets='Veterinarios y clínicas';
+  titles.vets='Clínicas y Veterinarios';
   descriptions.vets='Comprueba el título y los datos antes de mostrar una ficha en la tienda.';
   var LIST=null,FILTER='submitted',MSG='',BUSY=false,OPEN=null;
   function e(v){return esc(v)}

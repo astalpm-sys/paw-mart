@@ -9,7 +9,7 @@
   'use strict';
   var LIVE=false;
   var DEMO=!LIVE&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
-  var KEY='pmVetDemo1',mem=null;
+  var KEY='pmVetDemo2',mem=null;
   var SPECS=['Medicina general','Medicina felina','Dermatología','Cardiología','Traumatología','Oftalmología','Odontología','Animales exóticos'];
   var ZONES=['Todo Talca','Talca centro','Talca norte','Talca sur','Talca oriente','Talca poniente'];
   var STATUS={submitted:'Por revisar',needs_info:'Falta un dato',approved:'Aprobado',rejected:'Rechazado',suspended:'Suspendido'};
@@ -21,7 +21,7 @@
   }
   function ago(h){return new Date(Date.now()-h*3600e3).toISOString()}
   function seed(){
-    return {seq:3,mine:null,items:[
+    return {seq:3,owners:{},items:[
       {id:'ej1',demo:true,status:'submitted',submitted_at:ago(5),kind:'domicilio',display_name:'Veterinaria a domicilio · Ejemplo 4',legal_name:'Nombre de Ejemplo Uno',rut:'11111111-1',
        phone:'+56 9 0000 0001',email:'ejemplo1@ejemplo.invalid',zones:['Talca norte','Talca oriente'],specs:['Medicina general','Medicina felina'],services:'Consulta general, vacunación, control sano',bio:'Ficha de ejemplo para probar la revisión.',
        vet_name:'Nombre de Ejemplo Uno',vet_rut:'11111111-1',university:'Universidad de ejemplo',degree_year:2015,proof_kind:'certificado_profesionales',proof_file:'certificado-ejemplo.pdf',specs_file:'diploma-felina-ejemplo.pdf',college_number:''},
@@ -37,6 +37,8 @@
     return mem;
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+  // Cuenta que entró (en la prueba, la cuenta simulada de js/vet-account.js)
+  function uid(){var s=typeof getSession==='function'?getSession():null;return s&&s.id||'visita'}
   function find(id){return load().items.filter(function(x){return x.id===id})[0]||null}
   function copy(o){return o?JSON.parse(JSON.stringify(o)):null}
   async function rpc(name,args){
@@ -56,18 +58,28 @@
   function fmtRut(n){if(!n||n.indexOf('-')<0)return n||'';var p=n.split('-');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+p[1]}
 
   window.PMVet={
+    NAME:'Clínicas y Veterinarios',
     on:DEMO||LIVE,demo:DEMO,live:LIVE,SPECS:SPECS,ZONES:ZONES,STATUS:STATUS,PROOF:PROOF,normRut:normRut,fmtRut:fmtRut,
     /* Mi inscripción (la del que entró con su cuenta) */
     mine:async function(){
       if(LIVE)return rpc('get_my_vet_application');
-      return copy(find(load().mine));
+      return copy(find(load().owners[uid()]));
+    },
+    /* La cuenta tiene el perfil «Clínicas y Veterinarios» (aunque no haya terminado la inscripción) */
+    hasProfile:async function(){
+      if(LIVE){var s=typeof getSession==='function'?getSession():null;return !!(s&&s.profile&&s.profile.vet)}
+      return Object.prototype.hasOwnProperty.call(load().owners,uid());
+    },
+    start:async function(){
+      if(LIVE){await rpc('start_my_vet_profile');var s=typeof getSession==='function'?getSession():null;if(s&&s.profile&&!s.profile.vet)s.profile.vet={status:'incomplete'};return}
+      var d=load();if(!Object.prototype.hasOwnProperty.call(d.owners,uid())){d.owners[uid()]=null;save()}
     },
     submit:async function(data){
       if(LIVE)return rpc('save_my_vet_application',{p_data:data});
-      var d=load(),cur=find(d.mine);
+      var d=load(),cur=find(d.owners[uid()]);
       var dup=d.items.some(function(x){return x.rut===data.rut&&(!cur||x.id!==cur.id)&&x.status!=='rejected'});
       if(dup)throw new Error('Ese RUT ya está inscrito. Si es tuyo, escríbenos desde el Centro de ayuda.');
-      if(!cur){cur={id:'p'+(++d.seq),demo:true,email:'tucuenta@ejemplo.invalid'};d.items.push(cur);d.mine=cur.id}
+      if(!cur){cur={id:'p'+(++d.seq),demo:true,email:(typeof getSession==='function'&&getSession()||{}).email||'tucuenta@ejemplo.invalid'};d.items.push(cur);d.owners[uid()]=cur.id}
       Object.keys(data).forEach(function(k){cur[k]=data[k]});
       cur.status='submitted';cur.submitted_at=new Date().toISOString();cur.notes='';
       save();return copy(cur);
