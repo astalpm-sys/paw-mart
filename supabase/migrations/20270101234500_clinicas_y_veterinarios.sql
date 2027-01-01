@@ -1,7 +1,8 @@
 -- Paw Mart · Cuenta «Clínicas y Veterinarios» (pedido de Ángelo, 01-01-2027).
 -- Veterinarios y clínicas se inscriben solos y Paw Mart los aprueba. Solo agrega:
 -- dos tablas nuevas, sus funciones y un dato más en funciones que ya existen.
--- No crea la agenda (horarios y reservas). Cómo deshacerlo: ver el final.
+-- No crea la agenda (horarios y reservas). En la base se aplicó en dos partes:
+-- clinicas_y_veterinarios y clinicas_y_veterinarios_avisos_y_cuenta (mismo resultado que este archivo).
 
 -- 1. Perfil que se suma a la cuenta (una sola cuenta por persona) ------------
 create table private.vet_accounts (
