@@ -29,7 +29,7 @@
       else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}
     });
   }
-  function close(){if(!dlg||dlg.hidden)return;keep();dlg.hidden=true;document.documentElement.classList.remove('vsLock');if(lastFocus&&lastFocus.focus)lastFocus.focus();if(window.pmVetRefresh)window.pmVetRefresh()}
+  function close(){if(!dlg||dlg.hidden)return;keep();dlg.hidden=q('.vsBox').hidden=true;document.documentElement.classList.remove('vsLock');if(lastFocus&&lastFocus.focus)lastFocus.focus();if(window.pmVetRefresh)window.pmVetRefresh()}
   function back(){keep();var i=STEPS.indexOf(step);if(i>0)show(STEPS[i-1]);else close()}
 
   /* ---------- piezas del formulario ---------- */
@@ -199,7 +199,7 @@
   async function open(kind,fix){
     if(!sess()){if(window.pmVetEnter)window.pmVetEnter('register');return}
     if(!V.KINDS[kind])return;
-    ensure();lastFocus=document.activeElement;dlg.hidden=false;document.documentElement.classList.add('vsLock');
+    ensure();lastFocus=document.activeElement;dlg.hidden=q('.vsBox').hidden=false;document.documentElement.classList.add('vsLock');
     q('.vsBody').innerHTML='<p>Cargando…</p>';
     if(D.kind!==kind){D={kind:kind};step='datos';files={}}
     try{await V.start(kind);MINE=await V.mine(kind)}

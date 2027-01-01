@@ -191,11 +191,11 @@
   }
   function openDlg(st){
     ensureDlg();lastFocus=document.activeElement;stack=[];
-    dlg.hidden=false;document.documentElement.classList.add('pmServLock');
+    dlg.hidden=dlg.firstChild.hidden=false;document.documentElement.classList.add('pmServLock');
     push(st);refreshProviders();dlg.querySelector('.pmServTitle').focus();
   }
   function closeDlg(){
-    dlg.hidden=true;document.documentElement.classList.remove('pmServLock');
+    dlg.hidden=dlg.firstChild.hidden=true;document.documentElement.classList.remove('pmServLock');
     if(lastFocus&&lastFocus.focus)lastFocus.focus();
   }
   window.pmServicesOpen=function(k){openDlg(k==='agenda'?{s:'agenda'}:k==='especialidades'?{s:'specs'}:{s:'list',type:k==='clinicas'?'clinica':'domicilio'})};
