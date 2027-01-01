@@ -44,7 +44,7 @@
     if(menu.querySelector('.pmServCard'))return true;
     card=document.createElement('button');card.type='button';card.className='pmMenuCard pmServCard';
     card.setAttribute('aria-pressed','false');card.setAttribute('aria-expanded','false');card.setAttribute('aria-controls','pmServMenus');
-    card.innerHTML='<img src="img/menu-servicios-1200.webp?v=2" srcset="img/menu-servicios-700.webp?v=2 700w, img/menu-servicios-1200.webp?v=2 1200w" sizes="31vw" width="1200" height="600" alt="Servicios veterinarios">'+
+    card.innerHTML='<img src="img/menu-servicios-1200.webp?v=3" srcset="img/menu-servicios-700.webp?v=3 700w, img/menu-servicios-1200.webp?v=3 1200w" sizes="31vw" width="1200" height="600" alt="Servicios veterinarios">'+
       '<span class="pmMenuText">Veterinarios a domicilio, clínicas, especialidades y agenda de horas<span class="pmMenuChevron" aria-hidden="true"></span></span>';
     panel=document.createElement('div');panel.className='pmPetMenus pmPanelServ';panel.id='pmServMenus';
     panel.innerHTML='<div class="pmServMenu"><h3>Servicios veterinarios</h3><div class="pmServPanelChips" role="group" aria-label="Servicios veterinarios">'+
