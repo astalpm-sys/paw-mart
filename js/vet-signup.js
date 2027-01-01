@@ -1,7 +1,7 @@
 /* Paw Mart · Inscripción de veterinarios y clínicas (02-01-2027).
    Ellos llenan sus datos y Paw Mart los aprueba desde el panel (admin/vets-admin.js).
    Se abre desde el menú «Servicios veterinarios» o con pawmart.cl/#veterinarios.
-   Apagado en pawmart.cl hasta que existan las tablas (ver js/vet-store.js). */
+   Los datos pasan por js/vet-store.js. */
 (function(){
   'use strict';
   var V=window.PMVet;if(!V||!V.on)return;
@@ -54,8 +54,11 @@
   function bar(){return '<ol class="vsBar" aria-label="Pasos">'+STEPS.map(function(s,i){return '<li class="'+(i<=STEPS.indexOf(step)?'on':'')+'"'+(s===step?' aria-current="step"':'')+'>'+(i+1)+'. '+STEP_NAME[s]+'</li>'}).join('')+'</ol>'}
 
   /* ---------- pantallas ---------- */
+  function privacy(){
+    return '<details class="vsPriv" open><summary>Para qué usamos tus datos y quién los ve</summary><ul><li><b>Para qué:</b> tu RUT, tus documentos y tu título se usan solo para comprobar quién eres y decidir tu inscripción. Tu teléfono y tu correo, para contactarte.</li><li><b>Quién los ve:</b> tú y los administradores de Paw Mart. Los archivos quedan en un espacio privado.</li><li><b>Qué se publica si te aprobamos:</b> el nombre de tu ficha, '+(clinic()?'la dirección de la clínica':'los sectores donde atiendes')+', qué atiendes, tus servicios y tu presentación.</li><li><b>Si te arrepientes:</b> al eliminar tu cuenta se borra tu inscripción. También puedes escribirnos a pawmartchile@gmail.com.</li></ul></details>';
+  }
   function datosHtml(){
-    return bar()+'<form class="vsForm" novalidate>'+
+    return bar()+'<form class="vsForm" novalidate>'+privacy()+
       (clinic()?field('display_name','Nombre de la clínica',{max:80,hint:'Así la verán los clientes.'})+
         '<div class="vsTwo">'+field('legal_name','Razón social',{max:150})+field('rut','RUT de la clínica',{ph:'76.123.456-7',max:12})+'</div>'+
         field('address','Dirección en Talca',{max:160,ph:'Calle y número',auto:'street-address'})+
@@ -75,7 +78,7 @@
       fileF('proof_file','Documento del título','Debe verse completo, con su código de verificación si lo tiene.',true)+
       (clinic()?fileF('license_file','Patente municipal de la clínica','La vigente, emitida por la municipalidad.',true):'')+
       field('college_number','Número de colegiado en Colmevet',{req:false,max:12,hint:'La colegiatura es voluntaria. Si lo tienes, acelera la revisión.'})+
-      '<p class="vsPriv">Tus documentos y tu RUT quedan en un espacio privado. Solo los ve el equipo de Paw Mart.</p>'+
+      '<p class="vsPriv">Tus documentos y tu RUT se usan solo para comprobar tu título y decidir tu inscripción. Los ven tú y los administradores de Paw Mart, y no se publican.</p>'+
       btns('Siguiente')+'</form>';
   }
   function fichaHtml(){
@@ -133,7 +136,7 @@
     }
     q('#vsTitle').focus();
   }
-  function startFix(){D=JSON.parse(JSON.stringify(MINE));D.truth=D.consent=false;D.rut=V.fmtRut(D.rut);D.vet_rut=V.fmtRut(D.vet_rut);show('datos')}
+  function startFix(){files={};D=JSON.parse(JSON.stringify(MINE));D.truth=D.consent=false;D.rut=V.fmtRut(D.rut);D.vet_rut=V.fmtRut(D.vet_rut);show('datos')}
   function keep(){
     if(!dlg)return;
     dlg.querySelectorAll('[data-k]').forEach(function(x){D[x.getAttribute('data-k')]=x.type==='checkbox'?x.checked:x.value.trim()});
@@ -188,8 +191,9 @@
     out.vet_name=clinic()?D.vet_name:D.legal_name;out.vet_rut=clinic()?V.normRut(D.vet_rut):out.rut;
     out.address=clinic()?D.address:'';out.license_file=clinic()?D.license_file:'';out.home_visits=clinic()&&!!D.home_visits;
     if(clinic()&&!D.home_visits)out.zones=[];if(!hasSpec())out.specs_file='';
-    try{MINE=await V.submit(out);files={};show('state')}
-    catch(e){err.textContent=(e&&e.message)||'No pudimos enviar tu inscripción. Inténtalo de nuevo.';btn.disabled=false}
+    out.truth=!!D.truth;out.consent=!!D.consent;
+    try{err.textContent='';btn.textContent='Enviando…';MINE=await V.submit(out,files);files={};show('state')}
+    catch(e){err.textContent=(e&&e.message)||'No pudimos enviar tu inscripción. Inténtalo de nuevo.';btn.textContent=MINE?'Enviar de nuevo':'Enviar inscripción';btn.disabled=false}
   }
 
   async function open(kind,fix){
@@ -198,8 +202,8 @@
     ensure();lastFocus=document.activeElement;dlg.hidden=false;document.documentElement.classList.add('vsLock');
     q('.vsBody').innerHTML='<p>Cargando…</p>';
     if(D.kind!==kind){D={kind:kind};step='datos';files={}}
-    await V.start(kind);
-    try{MINE=await V.mine(kind)}catch(e){MINE=null}
+    try{await V.start(kind);MINE=await V.mine(kind)}
+    catch(e){q('.vsBody').innerHTML='<p class="vsErr" role="alert">'+esc(e.message)+'</p><div class="vsBtns"><button type="button" class="vsBtn">Cerrar</button></div>';q('.vsBody button').addEventListener('click',close);return}
     if(MINE){if(fix===true)startFix();else show('state');return}
     if(!D.rut&&!D.phone)await prefill(kind);
     show(STEPS.indexOf(step)>=0?step:'datos');

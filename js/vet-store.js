@@ -1,14 +1,16 @@
 /* Paw Mart · Veterinarios y clínicas: datos de la inscripción y la aprobación.
    Una sola puerta para la tienda (js/vet-signup.js, js/vet-services.js) y el panel
    (admin/vets-admin.js). Tiene dos modos:
+   - REAL: en pawmart.cl. Llama a las funciones de Supabase y sube los documentos al
+     espacio privado «seller-documents», en la carpeta de cada persona.
    - PRUEBA: solo en 127.0.0.1 / localhost. Guarda en este navegador, con fichas de
-     ejemplo rotuladas. Nunca se activa en pawmart.cl.
-   - REAL: con LIVE=true llama a las funciones de Supabase. Hoy está apagado porque
-     las tablas aún no existen: en pawmart.cl nada de esto se ve. */
+     ejemplo rotuladas. Nunca se activa en pawmart.cl (?pmdemo=0 usa el modo real). */
 (function(){
   'use strict';
-  var LIVE=false;
-  var DEMO=!LIVE&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
+  var DEMO=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
+  var LIVE=!DEMO;
+  var BUCKET='seller-documents',EXT={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  var DOCS=[['proof_file','proof_path','titulo'],['license_file','license_path','patente'],['specs_file','specs_path','respaldo']];
   var KEY='pmVetDemo3',mem=null;
   var KINDS={veterinario:'Veterinario',clinica:'Clínica'};   // las dos subdivisiones de «Clínicas y Veterinarios»
   var SPECS=['Medicina general','Medicina felina','Dermatología','Cardiología','Traumatología','Oftalmología','Odontología','Animales exóticos'];
@@ -44,7 +46,37 @@
   function copy(o){return o?JSON.parse(JSON.stringify(o)):null}
   async function rpc(name,args){
     var c=client();if(!c)throw new Error('No hay conexión con Paw Mart. Recarga la página.');
-    var r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data;
+    var r=await c.rpc(name,args||{});
+    if(r.error){
+      // Los mensajes escritos por Paw Mart en la base se muestran; los técnicos, no.
+      console.error(r.error);throw new Error(r.error.code==='P0001'&&r.error.message||'No pudimos guardar o leer tus datos. Inténtalo de nuevo en un momento.');
+    }
+    return r.data;
+  }
+  // La base guarda rutas de archivo; las pantallas solo necesitan saber que el documento ya está.
+  function norm(x){if(!x)return null;DOCS.forEach(function(d){x[d[0]]=x[d[1]]?'Documento subido':''});return x}
+  async function submitLive(data,files){
+    var c=client(),s=typeof getSession==='function'?getSession():null;if(!c||!s)throw new Error('Inicia sesión para continuar.');
+    files=files||{};var cur=await rpc('get_my_vet_application',{p_kind:data.kind})||{},send=Object.assign({},data),up=[],keep=[];
+    try{
+      for(var i=0;i<DOCS.length;i++){
+        var d=DOCS[i],f=files[d[0]],path=null;delete send[d[0]];
+        if(data[d[0]]){
+          if(f){
+            path=s.id+'/vet-'+d[2]+'-'+data.kind+'-'+Date.now()+'.'+EXT[f.type];
+            var r=await c.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});
+            if(r.error){console.error(r.error);throw new Error('No pudimos subir un documento. Revisa tu conexión e inténtalo de nuevo.')}
+            up.push(path);
+          }else path=cur[d[1]]||null;
+        }
+        send[d[1]+'_list']=path?[path]:[];if(path)keep.push(path);
+      }
+      var out=await rpc('save_my_vet_application',{p_data:send});
+    }catch(e){if(up.length)c.storage.from(BUCKET).remove(up).catch(function(){});throw e}
+    // Los archivos reemplazados ya no se usan: se quitan del espacio privado.
+    var old=DOCS.map(function(d){return cur[d[1]]}).filter(function(p){return p&&keep.indexOf(p)<0});
+    if(old.length)c.storage.from(BUCKET).remove(old).catch(function(){});
+    return norm(out);
   }
 
   /* ---------- validación (la misma para el formulario y la prueba; en real la repite la base) ---------- */
@@ -79,11 +111,11 @@
       var o=load().owners[uid()]||{};if(o[kind])throw new Error('Esa inscripción ya fue enviada.');delete o[kind];save();
     },
     mine:async function(kind){
-      if(LIVE)return rpc('get_my_vet_application',{p_kind:kind});
+      if(LIVE)return norm(await rpc('get_my_vet_application',{p_kind:kind}));
       return copy(find((load().owners[uid()]||{})[kind]));
     },
-    submit:async function(data){
-      if(LIVE)return rpc('save_my_vet_application',{p_data:data});
+    submit:async function(data,files){
+      if(LIVE)return submitLive(data,files);
       var d=load(),o=d.owners[uid()]||(d.owners[uid()]={}),cur=find(o[data.kind]);
       var dup=d.items.some(function(x){return x.rut===data.rut&&x.kind===data.kind&&(!cur||x.id!==cur.id)&&x.status!=='rejected'});
       if(dup)throw new Error('Ese RUT ya está inscrito. Si es tuyo, escríbenos desde el Centro de ayuda.');
@@ -93,20 +125,30 @@
       save();return copy(cur);
     },
     /* Fichas públicas: solo aprobados y solo datos públicos (sin RUT, documentos ni correo) */
-    approved:function(){
-      if(!DEMO)return [];
-      return load().items.filter(function(x){return x.status==='approved'}).map(function(x){
-        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,name:x.display_name,zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,
+    approved:async function(){
+      var list=LIVE?(await rpc('list_vet_providers')||[]).map(function(x){x.display_name=x.name;return x}):load().items.filter(function(x){return x.status==='approved'});
+      return list.map(function(x){
+        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,name:x.display_name,homeZones:(x.zones||[]).join(' · '),zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,
           services:String(x.services||'Consulta general').split(',').map(function(s){return s.trim()}).filter(Boolean)};
       });
     },
+    /* Documentos privados de la cuenta, para quitarlos si la persona elimina su cuenta */
+    myFiles:async function(){
+      var out=[];for(var k in KINDS){var m=LIVE?await rpc('get_my_vet_application',{p_kind:k}):null;if(m)DOCS.forEach(function(d){if(m[d[1]])out.push(m[d[1]])})}
+      return out;
+    },
+    BUCKET:BUCKET,
     /* Panel de administración */
+    fileUrl:async function(path){
+      var r=await client().storage.from(BUCKET).createSignedUrl(path,300);
+      if(r.error||!r.data||!r.data.signedUrl)throw new Error('No pudimos abrir el archivo. Inténtalo nuevamente.');return r.data.signedUrl;
+    },
     adminList:async function(){
-      if(LIVE)return rpc('admin_list_vet_applications');
+      if(LIVE)return (await rpc('admin_list_vet_applications')||[]).map(norm);
       return copy(load().items);
     },
-    adminReview:async function(id,decision,notes,method){
-      if(LIVE)return rpc('admin_review_vet_application',{p_id:id,p_decision:decision,p_notes:notes||null,p_title_check:method||null});
+    adminReview:async function(id,decision,notes,method,seen){
+      if(LIVE)return norm(await rpc('admin_review_vet_application',{p_id:id,p_decision:decision,p_notes:notes||null,p_title_check:method||null,p_seen:seen||null}));
       var x=find(id);if(!x)throw new Error('Inscripción no encontrada.');
       if(decision==='approved'&&!method)throw new Error('Marca cómo comprobaste el título antes de aprobar.');
       if(decision!=='approved'&&!String(notes||'').trim())throw new Error('Escribe el motivo: la persona lo verá.');

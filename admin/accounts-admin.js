@@ -21,7 +21,7 @@
   var APP_ST={pending:'postulación por revisar',under_review:'postulación en revisión',rejected:'postulación rechazada'};
   var DEV_LABEL={'celular · app':'Celular, app instalada','celular · navegador':'Celular, navegador','computador · app':'Computador, app instalada','computador · navegador':'Computador, navegador'};
 
-  // Perfil «Clínicas y Veterinarios» (js/vet-store.js; apagado en pawmart.cl por ahora)
+  // Perfil «Clínicas y Veterinarios» (js/vet-store.js)
   var VET_ST={incomplete:'inscripción sin terminar',submitted:'inscripción por revisar',needs_info:'le falta un dato',approved:'ficha en la tienda',rejected:'inscripción rechazada',suspended:'ficha suspendida'};
   function kind(a){
     var k=baseKind(a);if(!a.vet||!a.vet.length)return k;

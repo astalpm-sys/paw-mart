@@ -99,3 +99,7 @@ html body.themeA #pmVetChoice h2:focus-visible{outline:none!important}
 .vpAdd{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#fff}
 .vpAdd p{flex:1 1 260px}.vpAdd>.vsBtn{align-self:center}
 .vpLink{align-self:flex-start;background:none;border:0;color:#4b342e;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;cursor:pointer}
+.vsPriv summary{cursor:pointer;font-weight:700;color:#4b342e}
+.vsPriv ul{margin:8px 0 0;padding-left:18px;line-height:1.5}
+.pmServJoin{margin:14px 0 0;text-align:center;font-size:14.5px}
+.pmServJoin button{background:none;border:0;padding:6px 4px;font:inherit;font-weight:700;color:#4b342e;text-decoration:underline;cursor:pointer}

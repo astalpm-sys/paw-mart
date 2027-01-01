@@ -2,8 +2,7 @@
    «Veterinario» y «Clínica». Una persona usa UNA sola cuenta: si ya compra o vende, suma este
    perfil; un veterinario con clínica tiene las dos subdivisiones, cada una con su ficha y su
    revisión, y cambia de panel con un botón.
-   Apagado en pawmart.cl hasta que existan las tablas (ver js/vet-store.js). En la prueba
-   local la cuenta es simulada: no se crea nada en Supabase. */
+   En la prueba local la cuenta es simulada: no se crea nada en Supabase. */
 (function(){
   'use strict';
   var V=window.PMVet;if(!V||!V.on)return;
@@ -127,7 +126,7 @@
     if(e.target.closest('[data-drop]')){var was=VIEW,to=was==='clinica'?'veterinario':'clinica';V.drop(was).then(function(){VIEW=to;openMyProfile()},function(){refresh()});return}
     if(a){VIEW=a.getAttribute('data-add');openMyProfile();return}
     if(!b)return;var v=b.getAttribute('data-vp');
-    if(v==='signup')window.pmVetSignup(VIEW);else if(v==='fix')window.pmVetSignup(VIEW,true);else if(v==='out')logout();
+    if(v==='retry')openMyProfile();else if(v==='signup')window.pmVetSignup(VIEW);else if(v==='fix')window.pmVetSignup(VIEW,true);else if(v==='out')logout();
     else if(v==='data'){VIEW='base';openMyProfile();showProfileData()}
   });
   var TURN=0;
@@ -141,7 +140,12 @@
       if(VIEW==='pick'&&KINDS.length)VIEW=KINDS[0];                       // ya eligió: directo a su panel
       if(VIEW===null&&KINDS.length&&baseLabel()==='Comprador'&&dash.classList.contains('show'))VIEW=KINDS[0];
       var m=K[VIEW]?await V.mine(VIEW):null;if(turn!==TURN)return;M=m;
-    }catch(x){if(turn!==TURN)return;M=null}
+    }catch(x){
+      if(turn!==TURN)return;M=null;WANT=null;
+      // Sin lectura no se ofrece «Empezar»: la persona podría tener ya su inscripción enviada.
+      if(isVet(VIEW)){home.innerHTML=nav('')+'<div class="vpMain"><section class="vpCard vpState bad"><h2>No pudimos cargar tu panel</h2><p role="alert">'+esc(x&&x.message||'Revisa tu conexión.')+'</p><button type="button" class="vsBtn" data-vp="retry">Intentar de nuevo</button></section></div>';show(VIEW)}
+      paintSwitch();return;
+    }
     WANT=null;
     if(isVet(VIEW)){paint();show(VIEW)}
     paintSwitch();
@@ -157,6 +161,13 @@
   // «Mis pedidos», «Mis datos» y los avisos viven en el panel de comprador o vendedor.
   ['showMyOrders','showProfileData'].forEach(function(n){var b=window[n];if(typeof b!=='function')return;window[n]=function(){if(dash.classList.contains('vpOn')){VIEW='base';openMyProfile()}return b.apply(this,arguments)}});
   document.addEventListener('click',function(e){if(dash.classList.contains('vpOn')&&e.target.closest&&e.target.closest('#pmBell')){VIEW='base';openMyProfile()}},true);
+
+  /* Al volver del correo de confirmación, quien creó la cuenta aquí sigue directo a su inscripción. */
+  (function(){
+    if(V.demo||!/type=signup/.test(location.hash))return;
+    var w=null;try{w=localStorage.getItem('pmVetWant')}catch(x){}if(!K[w])return;
+    var n=0,t=setInterval(function(){if(sess()){clearInterval(t);VIEW=w;openMyProfile()}else if(++n>60)clearInterval(t)},250);
+  })();
 
   /* Entrada única: «Inscríbete aquí» y pawmart.cl/#veterinarios llevan a elegir Veterinario o Clínica */
   window.pmVetEnter=function(){

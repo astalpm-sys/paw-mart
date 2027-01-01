@@ -30,7 +30,7 @@ async function sendOne(apiKey: string, mail: AdminMail): Promise<{ ok: boolean; 
       },
       body: JSON.stringify({
         from: FROM, to: [mail.to], subject: mail.subject, html, text,
-        ...(mail.audience === 'seller' ? { reply_to: SELLER_REPLY_TO } : {}),
+        ...(mail.audience === 'seller' || mail.audience === 'vet' ? { reply_to: SELLER_REPLY_TO } : {}),
       }),
     });
     const data = await res.json().catch(() => ({}));

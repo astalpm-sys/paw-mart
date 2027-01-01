@@ -4,8 +4,9 @@
    Al tocarlo se despliega un menú con: Veterinarios a domicilio, Clínicas veterinarias,
    Especialidades veterinarias y Agenda de horas. La agenda se abre directo desde «Agenda de horas»
    (para quien ya sabe con quién atenderse) o desde la ficha de un veterinario o clínica.
-   Todavía no hay prestadores reales: las fichas de ejemplo solo aparecen en la prueba local
-   (127.0.0.1 / localhost); en pawmart.cl cada opción muestra «Próximamente». */
+   En pawmart.cl se muestran las inscripciones aprobadas en el panel; mientras no haya, cada
+   opción dice «Próximamente». La agenda aún no existe en vivo: las fichas y horas de ejemplo
+   solo aparecen en la prueba local (127.0.0.1 / localhost). */
 (function(){
   if(document.documentElement.classList.contains('pmApp'))return;
   var DEMO=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
@@ -18,9 +19,12 @@
     {id:'c1',type:'clinica',name:'Clínica veterinaria · Ejemplo A',zone:'Dirección de ejemplo, Talca',specs:['Medicina general','Traumatología','Cardiología'],services:['Consulta general','Consulta de especialidad','Vacunación']},
     {id:'c2',type:'clinica',name:'Clínica veterinaria · Ejemplo B',zone:'Dirección de ejemplo, Talca',specs:['Medicina general','Oftalmología','Odontología'],services:['Consulta general','Consulta de especialidad','Limpieza dental']}
   ]:[];
-  // Más las inscripciones aprobadas en el panel (js/vet-store.js; solo en la prueba por ahora).
   var DEMO_BASE=PROVIDERS;
-  function refreshProviders(){if(window.PMVet&&window.PMVet.approved)PROVIDERS=DEMO_BASE.concat(window.PMVet.approved())}
+  async function refreshProviders(){
+    if(!window.PMVet||!window.PMVet.approved)return;
+    try{PROVIDERS=DEMO_BASE.concat(await window.PMVet.approved())}catch(e){return}
+    if(dlg&&!dlg.hidden&&stack.length===1)render();
+  }
   var TYPE_LABEL={domicilio:'Veterinarios a domicilio',clinica:'Clínicas veterinarias'};
   var OPTIONS=[
     ['domicilio','Veterinarios a domicilio','Atención en tu casa'],
@@ -69,9 +73,14 @@
 
   /* ---------- pantallas ---------- */
   function soon(what){
-    return '<div class="pmServSoon"><b>Próximamente</b><p>Estamos sumando '+esc(what)+' de Talca. Muy pronto podrás verlos aquí y pedir tu hora.</p></div>';
+    return '<div class="pmServSoon"><b>Próximamente</b><p>Estamos sumando '+esc(what)+' de Talca. Muy pronto podrás verlos aquí y pedir tu hora.</p></div>'+join();
   }
+  function join(){return window.pmVetEnter?'<p class="pmServJoin">¿Eres veterinario o tienes una clínica? <button type="button" data-go="join">Inscríbete aquí</button></p>':''}
   function provCard(p){
+    if(!DEMO)return '<article class="pmServProv"><div class="pmServProvHead"><h4>'+esc(p.name)+'</h4></div>'+
+      '<p class="pmServMeta">'+(p.type==='domicilio'?'Atiende en: ':'')+esc(p.zone)+'</p>'+(p.home?'<p class="pmServMeta">Visitas a domicilio: '+esc(p.homeZones)+'</p>':'')+
+      '<p class="pmServMeta">'+p.specs.map(esc).join(' · ')+'</p><p class="pmServMeta">'+p.services.map(esc).join(' · ')+'</p>'+(p.bio?'<p class="pmServMeta">'+esc(p.bio)+'</p>':'')+
+      '<p class="pmServMeta"><b>Agenda de horas: próximamente.</b></p></article>';
     return '<article class="pmServProv"><div class="pmServProvHead"><h4>'+esc(p.name)+'</h4><span class="pmServTag">Ejemplo</span></div>'+
       '<p class="pmServMeta">'+(p.type==='domicilio'?'Atiende en: ':'')+esc(p.zone)+'</p>'+
       '<p class="pmServMeta">'+p.specs.map(esc).join(' · ')+'</p>'+
@@ -94,7 +103,7 @@
     if(st.s==='list'){
       title=TYPE_LABEL[st.type];
       var list=PROVIDERS.filter(function(p){return p.type===st.type||(st.type==='domicilio'&&p.home)});
-      h=list.length?'<p class="pmServLead">'+(st.type==='domicilio'?'Elige un veterinario que atienda en tu sector.':'Elige una clínica para ver sus horas.')+'</p>'+list.map(provCard).join(''):soon(st.type==='domicilio'?'veterinarios a domicilio':'clínicas veterinarias');
+      h=list.length?'<p class="pmServLead">'+(st.type==='domicilio'?'Veterinarios que atienden en tu casa.':DEMO?'Elige una clínica para ver sus horas.':'Clínicas que atienden en Talca.')+'</p>'+list.map(provCard).join(''):soon(st.type==='domicilio'?'veterinarios a domicilio':'clínicas veterinarias');
     }else if(st.s==='specs'){
       title='Especialidades veterinarias';
       if(!PROVIDERS.length)h=soon('especialistas veterinarios');
@@ -107,7 +116,8 @@
       }
     }else if(st.s==='agenda'){
       title='Agenda de horas';
-      if(!PROVIDERS.length)h=soon('veterinarios y clínicas');
+      if(!DEMO)h='<div class="pmServSoon"><b>Próximamente</b><p>Estamos preparando la agenda para que pidas tu hora desde aquí.</p></div>'+join();
+      else if(!PROVIDERS.length)h=soon('veterinarios y clínicas');
       else{
         var p=st.prov?byId(st.prov):null;
         h+='<label class="pmServField"><span>¿Con quién te quieres atender?</span><select data-f="prov"><option value="">Elige un veterinario o clínica</option>'+
@@ -157,6 +167,7 @@
       if(e.target.closest('.pmServBack')){stack.pop();render();return}
       var g=e.target.closest('[data-go]');if(!g)return;
       var k=g.getAttribute('data-go'),st=cur();
+      if(k==='join'){closeDlg();window.pmVetEnter();return}
       if(k==='agenda')push({s:'agenda',prov:g.getAttribute('data-prov')});
       else if(k==='spec'){st.spec=st.spec===g.getAttribute('data-spec')?'':g.getAttribute('data-spec');render()}
       else if(k==='day'){st.day=g.getAttribute('data-day');st.time='';render()}
@@ -179,10 +190,9 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dlg&&!dlg.hidden)closeDlg()});
   }
   function openDlg(st){
-    refreshProviders();
     ensureDlg();lastFocus=document.activeElement;stack=[];
     dlg.hidden=false;document.documentElement.classList.add('pmServLock');
-    push(st);dlg.querySelector('.pmServTitle').focus();
+    push(st);refreshProviders();dlg.querySelector('.pmServTitle').focus();
   }
   function closeDlg(){
     dlg.hidden=true;document.documentElement.classList.remove('pmServLock');

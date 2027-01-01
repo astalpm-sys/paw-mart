@@ -1,7 +1,6 @@
 /* Paw Mart admin: «Veterinarios y clínicas». Revisión de las inscripciones que llegan
    desde la tienda (js/vet-signup.js): aprobar, pedir un dato, rechazar o suspender.
-   Apagado en pawmart.cl hasta que existan las tablas (ver js/vet-store.js). Se carga
-   antes de admin-layout.js, que le agrega su grupo en el menú. */
+   Se carga antes de admin-layout.js, que le agrega su grupo en el menú. */
 (function(){
   'use strict';
   var V=window.PMVet;if(!V||!V.on||typeof render!=='function')return;
@@ -19,12 +18,13 @@
 
   var css=document.createElement('style');css.textContent=
     '.vaCheck{border:1px solid var(--line);background:#f7faf7;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:13px;line-height:1.5}.vaCheck b{color:#294b39}.vaCheck ol{margin:6px 0 0;padding-left:18px}.vaCheck a{color:var(--g2);font-weight:700}'+
-    '.vaForm{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}.vaForm label{display:flex;gap:8px;align-items:flex-start;line-height:1.4}.vaForm textarea{font:inherit;width:100%;min-height:74px;border:1px solid #c5d4ca;border-radius:9px;padding:9px 11px}.vaForm .vaQuick{display:flex;flex-wrap:wrap;gap:6px}.vaForm .vaQuick button{background:#eef3ef;color:#36493d;border-radius:14px;padding:7px 11px;font-size:12px;text-align:left}.vaErr{color:#a12d22;font-weight:700}.vaErr:empty{display:none}.vaDemo{background:#fff6d9;border:1px dashed #d8b85a;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;margin-bottom:14px;color:#5f4711}.vaFile{display:inline-block;background:#eaf2ec;color:var(--g);border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0}@media(max-width:700px){.vaCard .reqGrid{grid-template-columns:1fr}}';
+    '.vaForm{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}.vaForm label{display:flex;gap:8px;align-items:flex-start;line-height:1.4}.vaForm textarea{font:inherit;width:100%;min-height:74px;border:1px solid #c5d4ca;border-radius:9px;padding:9px 11px}.vaForm .vaQuick{display:flex;flex-wrap:wrap;gap:6px}.vaForm .vaQuick button{background:#eef3ef;color:#36493d;border-radius:14px;padding:7px 11px;font-size:12px;text-align:left}.vaErr{color:#a12d22;font-weight:700}.vaErr:empty{display:none}.vaDemo{background:#fff6d9;border:1px dashed #d8b85a;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;margin-bottom:14px;color:#5f4711}.vaFile{display:inline-block;background:#eaf2ec;color:var(--g);border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0}button.vaFile{border:0;cursor:pointer;font-family:inherit}button.vaFile:hover{background:#d9e8dd}@media(max-width:700px){.vaCard .reqGrid{grid-template-columns:1fr}}';
   document.head.appendChild(css);
 
   function docs(a){
     var out=[['proof_file',V.PROOF[a.proof_kind]||'Documento de título'],['license_file','Patente municipal'],['specs_file','Respaldo de especialidades']].filter(function(d){return a[d[0]]});
-    return out.map(function(d){return '<span class="vaFile">📄 '+e(d[1])+': '+e(a[d[0]])+'</span>'}).join('');
+    return out.map(function(d){var p=a[d[0].replace('_file','_path')];
+      return p?'<button type="button" class="vaFile" data-va="vafile" data-path="'+e(p)+'">📄 Ver: '+e(d[1])+'</button>':'<span class="vaFile">📄 '+e(d[1])+': '+e(a[d[0]])+'</span>'}).join('');
   }
   function guide(a){
     var spec=(a.specs||[]).filter(function(s){return s!=='Medicina general'});
@@ -68,24 +68,33 @@
       '<section class="card"><h2>'+V.STATUS[FILTER]+' ('+list.length+')</h2><div class="cardSub">'+(FILTER==='submitted'?'La más antigua va primero. Nadie aparece en la tienda sin tu aprobación.':'Cada decisión queda registrada en la auditoría.')+'</div>'+
       (list.length?list.map(card).join(''):'<div class="empty"><div class="emptyIcon">✓</div>No hay inscripciones en esta vista.</div>')+'</section>';
   }
+  // En la tienda real se espera a que entre un administrador.
+  function ready(){return V.demo||(typeof SB!=='undefined'&&SB&&typeof ADMIN!=='undefined'&&ADMIN)}
   async function loadList(){
-    if(BUSY)return;BUSY=true;
-    try{LIST=await V.adminList()||[]}catch(x){LIST=[];MSG=friendly(x)}
-    BUSY=false;if(PAGES[CURRENT])render(CURRENT);
+    if(BUSY||!ready())return;BUSY=true;
+    try{LIST=await V.adminList()||[]}catch(x){LIST=[];MSG=x&&x.message||'No pudimos cargar las inscripciones.'}
+    BUSY=false;if(window.pmPaintBadges)window.pmPaintBadges();if(PAGES[CURRENT])render(CURRENT);
   }
   window.pmVetsPending=function(key){return count('submitted',PAGES[key])};
   var base=render;
   render=function(key){
     if(!PAGES[key])return base(key);
+    if(V.live&&CURRENT!==key&&!OPEN)LIST=null;              // al entrar, datos frescos
     if(PAGE!==key){PAGE=key;FILTER='submitted';OPEN=null;MSG=''}
     if(!LIST)setTimeout(loadList,0);
     document.getElementById('crumbName').textContent=titles[key];CURRENT=key;
     document.getElementById('pageContent').innerHTML=pageHead(key)+page();
   };
   loadList();
+  if(typeof showApp==='function'){var baseShow=showApp;showApp=function(){LIST=null;OPEN=null;MSG='';var r=baseShow.apply(this,arguments);loadList();return r}}
   document.getElementById('pageContent').addEventListener('click',async function(ev){
     var b=ev.target.closest('[data-va]');if(!b)return;
     var act=b.dataset.va;ev.preventDefault();
+    if(act==='vafile'){
+      var w=window.open('','_blank');
+      try{var url=await V.fileUrl(b.dataset.path);if(w){w.opener=null;w.location.href=url}else location.href=url}catch(x){if(w)w.close();MSG=x.message;render(PAGE)}
+      return;
+    }
     if(act==='vafilter'){FILTER=b.dataset.st;OPEN=null;MSG='';render(PAGE);return}
     if(act==='vacancel'){OPEN=null;render(PAGE);return}
     if(act==='vadec'){OPEN={id:b.dataset.id,dec:b.dataset.dec};MSG='';render(PAGE);var f=document.querySelector('.vaForm');if(f){f.scrollIntoView({block:'center'});var x=f.querySelector('textarea,input');if(x)x.focus({preventScroll:true})}return}
@@ -94,7 +103,7 @@
       var fm=b.closest('.vaForm'),er=fm.querySelector('.vaErr'),ta=fm.querySelector('textarea'),rd=fm.querySelector('input[name=vaChk]:checked');
       b.disabled=true;er.textContent='';
       try{
-        var r=await V.adminReview(OPEN.id,OPEN.dec,ta?ta.value.trim():'',rd?rd.value:'');
+        var r=await V.adminReview(OPEN.id,OPEN.dec,ta?ta.value.trim():'',rd?rd.value:'',(LIST.filter(function(x){return x.id===OPEN.id})[0]||{}).submitted_at);
         MSG={approved:'Aprobaste a «'+r.display_name+'». Su ficha ya se ve en la tienda.',needs_info:'Le pediste un dato a «'+r.display_name+'».',rejected:'Rechazaste la inscripción de «'+r.display_name+'».',suspended:'Suspendiste a «'+r.display_name+'». Su ficha ya no se ve.'}[OPEN.dec]+(V.demo?' (Prueba)':'');
         OPEN=null;LIST=await V.adminList();render(PAGE);window.scrollTo(0,0);
       }catch(x){er.textContent=(x&&x.message)||'No se pudo guardar.';b.disabled=false}

@@ -113,6 +113,7 @@
   }
   window.pmAdminGo=go;
 
+  window.pmPaintBadges=function(){paintBadges()};
   function paintBadges(){
     GROUPS.forEach(function(g){
       var b=nav.querySelector('[data-group="'+g.id+'"]');if(!b)return;
