@@ -699,3 +699,6 @@ html:not(.pmApp) body.themeA .pmStripNav:hover,html:not(.pmApp) body.themeA .pmS
 html:not(.pmApp) body.themeA .pmStripPlay[aria-pressed="true"]{background:#d1dbcd!important}
 html:not(.pmApp) body.themeA .pmStripNav:focus-visible,html:not(.pmApp) body.themeA .pmStripPlay:focus-visible{outline:3px solid #4b342e!important}
 html.pmApp .pmStripNav,html.pmApp .pmStripPlay{color:#0F766E}
+/* Franja de marcas: no se detiene con el cursor ni al tocarla (01-01, «no debe detenerse al pasar el cursor… genera confusión»); solo queda quieta para quien pide menos movimiento */
+.pmBrandsView:hover .pmBrandsTrack,.pmBrandsView:active .pmBrandsTrack{animation-play-state:running!important}
+@media(prefers-reduced-motion:reduce){.pmBrandsView .pmBrandsTrack,.pmBrandsView:hover .pmBrandsTrack,.pmBrandsView:active .pmBrandsTrack{animation-play-state:paused!important}}
