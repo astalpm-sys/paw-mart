@@ -691,3 +691,14 @@ html.pmServLock,html.pmServLock body{overflow:hidden}
 html:not(.pmApp) body.themeA .pmMainMenu .pmServCard{border-color:#d1dbcd!important;box-shadow:0 8px 0 #d1dbcd,0 10px 18px rgba(75,52,46,.10)!important}
 html:not(.pmApp) body.themeA .pmMainMenu .pmServCard:active{box-shadow:0 2px 0 #d1dbcd,0 3px 6px rgba(75,52,46,.10)!important}
 }
+/* Barra en dos filas solo cuando no cabe en una (con sesión iniciada), tablet y computador */
+@media(min-width:601px){html:not(.pmApp) body.themeA .nav.pmNavBar.pmNavWrap{flex-wrap:wrap!important;justify-content:center!important;row-gap:12px!important}}
+/* Controles de la pasarela de productos (01-01-2027): pausa/seguir y flechas, discretos en salvia */
+html:not(.pmApp) body.themeA .pmStripNav,html:not(.pmApp) body.themeA .pmStripPlay{background:rgba(250,249,246,.94)!important;color:#4b342e!important;border:1px solid #d1dbcd!important;box-shadow:0 3px 0 #ebc8b4,0 4px 10px rgba(75,52,46,.12)!important}
+html:not(.pmApp) body.themeA .pmStripNav:hover,html:not(.pmApp) body.themeA .pmStripPlay:hover{background:#d1dbcd!important;filter:none}
+html:not(.pmApp) body.themeA .pmStripPlay[aria-pressed="true"]{background:#d1dbcd!important}
+html:not(.pmApp) body.themeA .pmStripNav:focus-visible,html:not(.pmApp) body.themeA .pmStripPlay:focus-visible{outline:3px solid #4b342e!important}
+html.pmApp .pmStripNav,html.pmApp .pmStripPlay{color:#0F766E}
+/* Franja de marcas: no se detiene con el cursor ni al tocarla (01-01, «no debe detenerse al pasar el cursor… genera confusión»); solo queda quieta para quien pide menos movimiento */
+.pmBrandsView:hover .pmBrandsTrack,.pmBrandsView:active .pmBrandsTrack{animation-play-state:running!important}
+@media(prefers-reduced-motion:reduce){.pmBrandsView .pmBrandsTrack,.pmBrandsView:hover .pmBrandsTrack,.pmBrandsView:active .pmBrandsTrack{animation-play-state:paused!important}}
