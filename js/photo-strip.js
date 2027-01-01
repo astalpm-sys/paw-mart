@@ -27,10 +27,8 @@
     '.pmStrip.pmStripDragging .pmStripView{cursor:grabbing}.pmStrip.pmStripDragging .pmStripItem{pointer-events:none}'+
     '.pmStripNav{position:absolute;top:calc(50% - 20px);z-index:2;width:40px;height:40px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font:inherit;font-size:22px;font-weight:800;line-height:1;cursor:pointer;background:rgba(255,255,255,.92);color:#0F172A;box-shadow:0 2px 8px #0F172A26}'+
     '.pmStripPrev{left:8px}.pmStripNext{right:8px}'+
-    '.pmStripPlay{position:absolute;top:8px;right:10px;z-index:2;height:30px;padding:0 12px 0 10px;border:0;border-radius:999px;display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.92);color:#0F172A;box-shadow:0 2px 8px #0F172A26}'+
-    '.pmStripPlay i{font-style:normal;font-size:12px;letter-spacing:-1px}'+
-    '.pmStripNav:focus-visible,.pmStripPlay:focus-visible{outline:3px solid #B45309;outline-offset:2px}'+
-    '.pmStripNav:hover,.pmStripPlay:hover{filter:brightness(.96)}'+
+    '.pmStripNav:focus-visible{outline:3px solid #B45309;outline-offset:2px}'+
+    '.pmStripNav:hover{filter:brightness(.96)}'+
     '.pmStrip[hidden]{display:none}'+
     '#offerBanner{display:none!important}'+
     '.pmStripTrack{display:flex;width:max-content;will-change:transform}'+
@@ -45,12 +43,14 @@
     '.pmStripItem:focus-visible{outline:3px solid #B45309;outline-offset:2px}'+
     '.pmStripPic img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}'+
     'body.pmClinical .pmStripItem:hover{border-color:#1D4ED8}'+
-    '@media(max-width:600px){.pmStripNav{width:34px;height:34px;top:calc(50% - 17px);font-size:19px}.pmStripPrev{left:5px}.pmStripNext{right:5px}.pmStripPlay{top:6px;right:7px;height:28px;padding:0 10px 0 8px;font-size:12px}.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:158px;margin-right:10px;padding:7px 7px 9px;gap:6px;border-radius:14px}.pmStripPic{height:142px}.pmStripPrice b{font-size:17px}.pmStripPrice del{font-size:12.5px}.pmStripPrice small{font-size:11px}}';
+    '@media(max-width:600px){.pmStripNav{width:34px;height:34px;top:calc(50% - 17px);font-size:19px}.pmStripPrev{left:5px}.pmStripNext{right:5px}.pmStrip{margin:10px 3% 0;padding:8px 0;border-radius:16px}.pmStripItem{width:158px;margin-right:10px;padding:7px 7px 9px;gap:6px;border-radius:14px}.pmStripPic{height:142px}.pmStripPrice b{font-size:17px}.pmStripPrice del{font-size:12.5px}.pmStripPrice small{font-size:11px}}';
   document.head.appendChild(css);
 
-  var strip=null,view=null,track=null,playBtn=null,lastKey='',lastWidth=0,holdTimer=null;
+  var strip=null,view=null,track=null,lastKey='',lastWidth=0,holdTimer=null;
   // movimiento manejado aquí (no con animación CSS) para poder pausar, avanzar y arrastrar
-  var pos=0,half=0,userPaused=false,userTouched=false,holds={},tween=null,lastT=0,drag=null,suppressClick=false;
+  // IDLE: cuánto queda quieta tras usarla (01-01, «déjala estática un rato y si no hay movimiento reanuda»)
+  var IDLE=8000;
+  var pos=0,half=0,quietUntil=0,holds={},tween=null,lastT=0,drag=null,suppressClick=false;
   function held(){for(var k in holds)if(holds[k])return true;return document.body.classList.contains('pmDetailLock')||document.hidden}
   function apply(){
     if(!track||!half)return;
@@ -63,19 +63,12 @@
     if(tween){
       var k=Math.min(1,(t-tween.t0)/tween.d),e=1-Math.pow(1-k,3);
       pos=tween.from+(tween.to-tween.from)*e;if(k>=1)tween=null;apply();
-    }else if(!userPaused&&!drag&&!held()&&!strip.hidden){pos+=speed()*dt;apply()}
+    }else if(!reduce()&&performance.now()>quietUntil&&!drag&&!held()&&!strip.hidden){pos+=speed()*dt;apply()}
     requestAnimationFrame(frame);
   }
-  function setPaused(v,byUser){
-    userPaused=!!v;if(byUser)userTouched=true;
-    if(playBtn){
-      playBtn.setAttribute('aria-pressed',String(userPaused));
-      playBtn.setAttribute('aria-label',userPaused?'Seguir moviendo la pasarela de productos':'Pausar la pasarela de productos');
-      playBtn.innerHTML=userPaused?'<i aria-hidden="true">▶</i>Seguir':'<i aria-hidden="true">❚❚</i>Pausar';
-    }
-  }
+  function quiet(ms){quietUntil=Math.max(quietUntil,performance.now()+(ms||IDLE))}   // la usaron: quieta un rato
   function step(dir){                                  // dir 1 = siguiente (hacia la derecha de la lista)
-    setPaused(true,true);
+    quiet();
     var tw=tileWidth(),from=tween?tween.to:pos;
     tween={from:pos,to:from-dir*tw,t0:performance.now(),d:reduce()?1:380};
   }
@@ -92,24 +85,20 @@
     view.appendChild(track);strip.appendChild(view);
     strip.insertAdjacentHTML('beforeend',
       '<button type="button" class="pmStripNav pmStripPrev" aria-label="Productos anteriores">‹</button>'+
-      '<button type="button" class="pmStripNav pmStripNext" aria-label="Productos siguientes">›</button>'+
-      '<button type="button" class="pmStripPlay"></button>');
-    playBtn=strip.querySelector('.pmStripPlay');
-    setPaused(reduce(),false);                         // con «reducir movimiento» parte detenida
+      '<button type="button" class="pmStripNav pmStripNext" aria-label="Productos siguientes">›</button>');
     strip.querySelector('.pmStripPrev').addEventListener('click',function(){step(-1)});
     strip.querySelector('.pmStripNext').addEventListener('click',function(){step(1)});
-    playBtn.addEventListener('click',function(){setPaused(!userPaused,true)});
     store.insertBefore(strip,banner);
     // se detiene mientras el mouse está encima o el teclado está sobre una foto
     view.addEventListener('mouseenter',function(){holds.hover=true});
-    view.addEventListener('mouseleave',function(){holds.hover=false});
+    view.addEventListener('mouseleave',function(){holds.hover=false;quiet(1500)});
     strip.addEventListener('focusin',function(e){
       if(!e.target.closest('.pmStripItem'))return;holds.focus=true;
       // la foto enfocada con el teclado queda a la vista
       var vr=view.getBoundingClientRect(),r=e.target.getBoundingClientRect();
       if(r.left<vr.left+20)pos+=vr.left+20-r.left;else if(r.right>vr.right-20)pos-=r.right-(vr.right-20);apply();
     });
-    strip.addEventListener('focusout',function(){holds.focus=false});
+    strip.addEventListener('focusout',function(){holds.focus=false;quiet(1500)});
     strip.addEventListener('keydown',function(e){
       if(e.key==='ArrowRight'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
     });
@@ -125,7 +114,7 @@
     });
     var endDrag=function(e){
       if(!drag||(e&&e.pointerId!==drag.id))return;
-      if(drag.moved){suppressClick=true;setTimeout(function(){suppressClick=false},80);setPaused(true,true)}
+      if(drag.moved){suppressClick=true;setTimeout(function(){suppressClick=false},80)}quiet();
       strip.classList.remove('pmStripDragging');drag=null;
     };
     view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);
@@ -149,7 +138,7 @@
     });
     // al tocar en el celular: se detiene un momento para poder elegir
     view.addEventListener('touchstart',function(){holds.touch=true;clearTimeout(holdTimer)},{passive:true});
-    var release=function(){clearTimeout(holdTimer);holdTimer=setTimeout(function(){holds.touch=false},600)};
+    var release=function(){clearTimeout(holdTimer);quiet();holdTimer=setTimeout(function(){holds.touch=false},600)};
     view.addEventListener('touchend',release,{passive:true});
     view.addEventListener('touchcancel',release,{passive:true});
     requestAnimationFrame(frame);
@@ -248,7 +237,7 @@
   }
   var rt=null;
   window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){try{paint()}catch(e){}},200)});
-  if(reduceMq){var onMq=function(){try{if(!userTouched)setPaused(reduce(),false);paint(true)}catch(e){}};if(reduceMq.addEventListener)reduceMq.addEventListener('change',onMq);else if(reduceMq.addListener)reduceMq.addListener(onMq)}
+  if(reduceMq){var onMq=function(){try{paint(true)}catch(e){}};if(reduceMq.addEventListener)reduceMq.addEventListener('change',onMq);else if(reduceMq.addListener)reduceMq.addListener(onMq)}
   function start(){try{paint(true)}catch(e){console.error(e)}
     // las tallas y tamaños con precio propio se cargan aparte: se revisan los precios un rato
     var n=0,t=setInterval(function(){try{paintPrices()}catch(e){}if(++n>=15)clearInterval(t)},2000);}
