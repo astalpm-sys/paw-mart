@@ -8,8 +8,9 @@ export type AdminMail = {
   intro: string;
   rows: [string, string][];
   quote: string | null;
-  // Correo al postulante a vendedor (desde 2026-12-15)
-  audience?: 'admin' | 'seller';
+  // Correo al postulante a vendedor (desde 2026-12-15) y a veterinarios y clínicas (desde 2027-01-01)
+  audience?: 'admin' | 'seller' | 'vet';
+  button?: string;
   steps?: [string, string][];
   outro?: string;
 };
@@ -17,6 +18,8 @@ export type AdminMail = {
 export const ADMIN_URL = 'https://pawmart.cl/admin/';
 // Abre la tienda con el Portal de vendedores a la vista.
 export const SELLER_PORTAL_URL = 'https://pawmart.cl/#vendedores';
+// Abre la tienda en «Clínicas y Veterinarios».
+export const VET_URL = 'https://pawmart.cl/#veterinarios';
 export const HELP_EMAIL = 'pawmartchile@gmail.com';
 
 function esc(s: unknown): string {
@@ -56,7 +59,34 @@ ${m.outro ? `<p style="margin:16px 0 0;color:#344054;line-height:1.5">${esc(m.ou
   return { html, text };
 }
 
+// Resultado de la revisión, al veterinario o clínica.
+function renderVetEmail(m: AdminMail): { html: string; text: string } {
+  const why = 'Recibes este correo porque inscribiste una ficha de veterinario o clínica en Paw Mart con esta dirección. Si no fuiste tú, respóndenos y la revisamos.';
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;padding:24px 16px">
+<div style="background:#ffffff;border-radius:12px;padding:24px">
+<div style="font-size:13px;color:#4b342e;font-weight:bold;margin-bottom:8px">Paw Mart · Clínicas y Veterinarios</div>
+<h1 style="font-size:20px;margin:0 0 8px;color:#101828">${esc(m.title)}</h1>
+<p style="margin:0 0 12px;color:#344054;line-height:1.5">${esc(m.intro)}</p>
+${m.quote ? `<blockquote style="margin:16px 0;padding:10px 14px;border-left:3px solid #f59e0b;background:#fffbeb;color:#344054;line-height:1.5">${esc(m.quote).replace(/\n/g, '<br>')}</blockquote>` : ''}
+${m.outro ? `<p style="margin:12px 0 0;color:#344054;line-height:1.5">${esc(m.outro)}</p>` : ''}
+<p style="margin:24px 0 0"><a href="${VET_URL}" style="display:inline-block;background:#4b342e;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:bold">${esc(m.button ?? 'Ver mi panel')}</a></p>
+<p style="margin:12px 0 0;font-size:13px;color:#667085">¿Dudas? Escríbenos a <a href="mailto:${HELP_EMAIL}" style="color:#4b342e">${HELP_EMAIL}</a> o responde este correo.</p>
+</div>
+<p style="font-size:12px;color:#98a2b3;text-align:center;margin:16px 0 0">${why}</p>
+</div></body></html>`;
+  const text = [
+    m.title, '', m.intro,
+    ...(m.quote ? ['', `«${m.quote}»`] : []),
+    ...(m.outro ? ['', m.outro] : []),
+    '', `${m.button ?? 'Ver mi panel'}: ${VET_URL}`,
+    '', `¿Dudas? Escríbenos a ${HELP_EMAIL} o responde este correo.`, '', why,
+  ].join('\n');
+  return { html, text };
+}
+
 export function renderEmail(m: AdminMail): { html: string; text: string } {
+  if (m.audience === 'vet') return renderVetEmail(m);
   if (m.audience === 'seller') return renderSellerEmail(m);
   const rows = (m.rows ?? []).map(([k, v]) =>
     `<tr><td style="padding:6px 12px 6px 0;color:#667085;vertical-align:top;white-space:nowrap">${esc(k)}</td>` +

@@ -284,8 +284,11 @@
         if(word.toUpperCase()!=='ELIMINAR'){msg.textContent='Escribe ELIMINAR para confirmar.';return}
         if(!confirm('¿Eliminar tu cuenta de Paw Mart? No se puede deshacer.'))return;
         this.disabled=true;msg.textContent='Eliminando…';
+        var vetFiles=[];try{vetFiles=window.PMVet&&window.PMVet.live?await window.PMVet.myFiles():[]}catch(e){}
         var res=await client().rpc('delete_my_account',{p_confirm:word});
         if(res.error){this.disabled=false;msg.textContent=errMsg(res.error,'No pudimos eliminar tu cuenta.');return}
+        // Documentos de veterinario o clínica: con la inscripción borrada, ya se pueden quitar.
+        if(vetFiles.length)try{await client().storage.from(window.PMVet.BUCKET).remove(vetFiles)}catch(e){}
         try{await client().auth.signOut({scope:'local'})}catch(e){}
         try{if(typeof logout==='function')await logout()}catch(e){}
         alert('Tu cuenta fue eliminada. Gracias por haber sido parte de Paw Mart.');

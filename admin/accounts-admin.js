@@ -21,7 +21,15 @@
   var APP_ST={pending:'postulación por revisar',under_review:'postulación en revisión',rejected:'postulación rechazada'};
   var DEV_LABEL={'celular · app':'Celular, app instalada','celular · navegador':'Celular, navegador','computador · app':'Computador, app instalada','computador · navegador':'Computador, navegador'};
 
+  // Perfil «Clínicas y Veterinarios» (js/vet-store.js)
+  var VET_ST={incomplete:'inscripción sin terminar',submitted:'inscripción por revisar',needs_info:'le falta un dato',approved:'ficha en la tienda',rejected:'inscripción rechazada',suspended:'ficha suspendida'};
   function kind(a){
+    var k=baseKind(a);if(!a.vet||!a.vet.length)return k;
+    var sub=a.vet.map(function(x){return (x.kind==='clinica'?'Clínica':'Veterinario')+': '+(x.display_name?x.display_name+', ':'')+(VET_ST[x.status]||x.status)}).join(' · ');
+    if(k.key==='buyer')return {key:'vet',label:'Clínicas y Veterinarios',cls:'k-vet',sub:sub};
+    return {key:k.key,label:k.label+'</span> <span class="pmAccKind k-vet">Clínicas y Veterinarios',cls:k.cls,sub:(k.sub?k.sub+' · ':'')+sub};
+  }
+  function baseKind(a){
     if(a.is_admin)return {key:'admin',label:'Administrador',cls:'k-admin'};
     if(a.seller)return {key:'seller',label:'Vendedor',cls:'k-seller',sub:(a.seller.business_name||'')+(a.seller.status&&a.seller.status!=='active'?' · tienda '+(SELLER_ST[a.seller.status]||a.seller.status):'')};
     if(a.application_status&&a.application_status!=='approved')return {key:'applicant',label:'Comprador',cls:'k-buyer',sub:APP_ST[a.application_status]||('postulación: '+a.application_status)};
@@ -78,8 +86,9 @@
     var q=Q.trim().toLowerCase();
     var out=LIST.filter(function(a){
       var k=kind(a).key;
-      if(FILTER==='buyers'&&(k==='seller'||k==='admin'))return false;
+      if(FILTER==='buyers'&&(k==='seller'||k==='admin'||(k==='vet'&&!num(a.orders))))return false;
       if(FILTER==='sellers'&&k!=='seller')return false;
+      if(FILTER==='vets'&&!(a.vet&&a.vet.length))return false;
       if(FILTER==='unconfirmed'&&a.email_confirmed)return false;
       if(FILTER==='withorders'&&!(num(a.orders)>0))return false;
       if(FILTER==='active7'&&!(num(a.seconds_7d)>0))return false;
@@ -103,6 +112,7 @@
   }
   function listSection(){
     var f=[['all','Todas'],['buyers','Compradores'],['sellers','Vendedores'],['active7','Activas (7 días)'],['withorders','Con pedidos'],['unconfirmed','Sin confirmar correo']];
+    if(window.PMVet&&window.PMVet.on)f.splice(3,0,['vets','Clínicas y Veterinarios']);
     var so=[['recent','Más recientes'],['last','Última actividad'],['time','Más tiempo en la tienda'],['orders','Más pedidos']];
     return '<section class="card"><h2>Cuentas ('+LIST.length+')</h2><div class="cardSub">Toca una cuenta para ver su ficha. Quien no confirmó su correo no puede iniciar sesión hasta que use el enlace que le llegó. Los pedidos como invitado (sin cuenta) están solo en «Pedidos».</div>'+
       '<div class="pmAccTools"><input type="search" id="pmAccQ" placeholder="Buscar por nombre, correo o teléfono" value="'+e(Q)+'" autocomplete="off" aria-label="Buscar cuenta"><label class="pmAccSort">Ordenar <select id="pmAccSort">'+so.map(function(x){return '<option value="'+x[0]+'"'+(SORT===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>'+
@@ -223,7 +233,7 @@
     '.pmAccNo{color:#a33a1f;font-weight:700}'+
     '.pmAccOpen{display:inline-block;background:#fff3d6;color:#6b4b00;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700}'+
     '.pmAccKind{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;vertical-align:middle}'+
-    '.k-buyer{background:#e7f2e9;color:#1d5a3a}.k-seller{background:#e6eefb;color:#1f4a8a}.k-admin{background:#f1e8fb;color:#5a2a8a}'+
+    '.k-buyer{background:#e7f2e9;color:#1d5a3a}.k-seller{background:#e6eefb;color:#1f4a8a}.k-vet{background:#f3e9dd;color:#4b342e}.k-admin{background:#f1e8fb;color:#5a2a8a}'+
     '.pmAccCards{display:none}'+
     '.pmAccGrid{grid-template-columns:1fr 1fr;margin-bottom:0}'+
     '.pmAccStats{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:18px}'+
