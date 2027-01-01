@@ -628,3 +628,61 @@ html:not(.pmApp) body.themeA .pmBrands{padding:7px 0!important;margin-top:8px!im
 }
 /* Todos los formatos de la versión salvia: franja de marcas sin título (30-12, «Publícalo en todos») */
 html:not(.pmApp) body.themeA .pmBrandsTitle{display:none!important}
+/* Tercer botón «Servicios veterinarios» (01-01-2027): solo tablet y computador de la versión salvia */
+.pmServCard,.pmPanelServ,.pmServDlg{display:none}
+html.pmApp .pmServCard,html.pmApp .pmPanelServ,html.pmApp .pmServDlg{display:none!important}
+@media(min-width:601px){
+html:not(.pmApp) body.themeA .pmMainMenu{grid-template-columns:1fr 1fr 1fr!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="general"]{grid-column:1!important;grid-row:1!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuCard[data-side="clinical"]{grid-column:2!important;grid-row:1!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmServCard{display:flex;grid-column:3;grid-row:1}
+html:not(.pmApp) body.themeA .pmMainMenu .pmServCard[aria-pressed="true"]{border-color:#d1dbcd}
+html:not(.pmApp) body.themeA .pmMainMenu.pmServOpen .pmPanelServ{display:flex;animation:pmPetIn .22s ease}
+html:not(.pmApp) body.themeA .pmMainMenu .pmPanelServ{grid-column:1/-1!important;grid-row:2!important}
+html:not(.pmApp) body.themeA .pmMainMenu .pmPanelPets::before{left:calc(16.66% - 10px)}
+html:not(.pmApp) body.themeA .pmMainMenu .pmPanelVets::before{left:calc(50% - 10px)}
+html:not(.pmApp) body.themeA .pmMainMenu .pmPanelServ::before{left:calc(83.33% - 10px)}
+html:not(.pmApp) body.themeA .pmMainMenu.pmServOpen .pmServCard .pmMenuChevron{transform:translateY(1px) rotate(225deg)}
+html:not(.pmApp) body.themeA .pmServChip{min-width:170px}
+html:not(.pmApp) .pmServDlg:not([hidden]){display:flex}
+}
+@media(min-width:601px) and (max-width:980px){
+html:not(.pmApp) body.themeA .pmMainMenu .pmMenuText{font-size:12.5px!important;padding:7px 8px 9px!important;line-height:1.3!important}
+}
+html.pmServLock,html.pmServLock body{overflow:hidden}
+.pmServDlg{position:fixed;inset:0;z-index:9000;background:rgba(75,52,46,.35);align-items:center;justify-content:center;padding:20px}
+.pmServBox{width:min(620px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;background:#faf9f6;border:2px solid #d1dbcd;border-radius:20px;box-shadow:0 18px 40px rgba(75,52,46,.25);overflow:hidden;color:#4b342e}
+.pmServHead{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;padding:10px 12px;background:#fdebdd;border-bottom:1px solid #ebe3dc}
+.pmServHead h2{margin:0;text-align:center;font-size:18px;font-weight:800;outline:none}
+.pmServBack,.pmServClose{width:36px;height:36px;border:0;border-radius:10px;background:#d1dbcd;color:#4b342e;font-size:22px;line-height:1;cursor:pointer}
+.pmServBack[hidden]{visibility:hidden;display:block}
+.pmServBody{overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.pmServDemo{margin:0;padding:8px 10px;border-radius:10px;background:#fff6d9;border:1px dashed #d8b85a;font-size:13px;font-weight:600}
+.pmServLead{margin:0;font-size:14.5px}
+.pmServProv{background:#fff;border:1px solid #ebe3dc;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pmServProvHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pmServProvHead h4{margin:0;font-size:15.5px;font-weight:800}
+.pmServTag{flex:none;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 7px;border-radius:999px;background:#fff6d9;border:1px dashed #d8b85a}
+.pmServMeta{margin:0;font-size:13.5px;opacity:.9}
+.pmServBtn{align-self:flex-start;margin-top:4px;padding:9px 14px;border:0;border-radius:12px;background:#d1dbcd;color:#4b342e;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 0 #ebc8b4}
+.pmServBtn:hover{background:#fdebdd}
+.pmServMain{align-self:stretch;padding:12px;font-size:15.5px}
+.pmServChips{display:flex;flex-wrap:wrap;gap:8px}
+.pmServChips .pmChip{min-width:96px}
+.pmServSub{margin:4px 0 0;font-size:16px;font-weight:800}
+.pmServField{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+.pmServField select,.pmServField input{font:inherit;font-weight:500;padding:10px 12px;border:1.5px solid #d1dbcd;border-radius:12px;background:#fff;color:#4b342e}
+.pmServField input[aria-invalid="true"]{border-color:#c0584a}
+.pmServSoon{background:#fff;border:1px solid #ebe3dc;border-radius:14px;padding:18px;text-align:center}
+.pmServSoon b{display:block;font-size:17px;margin-bottom:6px}
+.pmServSoon p{margin:0;font-size:14.5px}
+.pmServDone{background:#fff;border:1px solid #ebe3dc;border-radius:14px;padding:14px 16px}
+.pmServDone b{font-size:16px}
+.pmServDone ul{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.pmServDone li span{display:inline-block;min-width:84px;font-weight:800}
+.pmServDone p{margin:0;font-size:13.5px;opacity:.9}
+/* panel de servicios con el mismo aspecto que los otros menús (clases propias para que main-menu.js no lo toque) */
+.pmServMenu{background:#faf9f6;border:1px solid #ebe3dc;border-radius:16px;padding:12px 14px 14px}
+.pmServMenu h3{margin:0 0 12px;font-size:17px;font-weight:800;color:#4b342e}
+.pmServPanelChips{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:600px){html:not(.pmApp) body.themeA .pmMainMenu .pmServCard,html:not(.pmApp) body.themeA .pmMainMenu .pmPanelServ{display:none!important}}
