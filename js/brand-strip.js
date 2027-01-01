@@ -2,7 +2,7 @@
    Logos que él envió (12-29 08:18), con el mismo peso visual; Leonardo escrito hasta que llegue su logo. */
 (function(){
   if(document.documentElement.classList.contains('pmApp'))return;
-  var BRANDS=[["royal-canin", "Royal Canin", 144, 50], ["inaba", "Inaba", 66, 66], ["i-sens", "i-SENS", 147, 49], ["cremi", "Cremi", 129, 56], ["b-braun", "B. Braun", 175, 32], ["animal-planet", "Animal Planet", 70, 66], ["n-d", "N&D", 71, 66], ["leonardo", "Leonardo"], ["catit", "Catit", 113, 64]]; // [archivo, nombre, ancho, alto] con el mismo peso visual; sin ancho = nombre escrito
+  var BRANDS=[["royal-canin", "Royal Canin", 144, 50], ["inaba", "Inaba", 66, 66], ["i-sens", "i-SENS", 147, 49], ["cremi", "Cremi", 129, 56], ["winga", "Winga", 96, 60], ["b-braun", "B. Braun", 175, 32], ["animal-planet", "Animal Planet", 70, 66], ["n-d", "N&D", 71, 66], ["leonardo", "Leonardo"], ["catit", "Catit", 113, 64]]; // [archivo, nombre, ancho, alto] con el mismo peso visual; sin ancho = nombre escrito
   function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function build(){
     if(document.getElementById('pmBrands'))return true;
