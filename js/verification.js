@@ -48,7 +48,7 @@
           VER=null;return {status:'pending',appStatus:st};
         }
         // Con el perfil «Clínicas y Veterinarios» la cuenta entra aunque su tienda no esté activa.
-        if(prof.vet||(window.PMVet&&window.PMVet.on&&typeof role!=='undefined'&&role==='vet')){
+        if((prof.vet&&prof.vet.length)||(window.PMVet&&window.PMVet.on&&typeof role!=='undefined'&&role==='vet')){
           currentUser={id:user.id,role:'buyer',email:prof.email,name:name,profile:prof,application:null};VER=null;return {status:'ok'};
         }
         await sb.auth.signOut();return {status:'pending',appStatus:st};

@@ -24,8 +24,8 @@
   // Perfil «Clínicas y Veterinarios» (js/vet-store.js; apagado en pawmart.cl por ahora)
   var VET_ST={incomplete:'inscripción sin terminar',submitted:'inscripción por revisar',needs_info:'le falta un dato',approved:'ficha en la tienda',rejected:'inscripción rechazada',suspended:'ficha suspendida'};
   function kind(a){
-    var k=baseKind(a);if(!a.vet)return k;
-    var sub=(a.vet.display_name?a.vet.display_name+' · ':'')+(VET_ST[a.vet.status]||a.vet.status);
+    var k=baseKind(a);if(!a.vet||!a.vet.length)return k;
+    var sub=a.vet.map(function(x){return (x.kind==='clinica'?'Clínica':'Veterinario')+': '+(x.display_name?x.display_name+', ':'')+(VET_ST[x.status]||x.status)}).join(' · ');
     if(k.key==='buyer')return {key:'vet',label:'Clínicas y Veterinarios',cls:'k-vet',sub:sub};
     return {key:k.key,label:k.label+'</span> <span class="pmAccKind k-vet">Clínicas y Veterinarios',cls:k.cls,sub:(k.sub?k.sub+' · ':'')+sub};
   }
@@ -88,7 +88,7 @@
       var k=kind(a).key;
       if(FILTER==='buyers'&&(k==='seller'||k==='admin'||(k==='vet'&&!num(a.orders))))return false;
       if(FILTER==='sellers'&&k!=='seller')return false;
-      if(FILTER==='vets'&&!a.vet)return false;
+      if(FILTER==='vets'&&!(a.vet&&a.vet.length))return false;
       if(FILTER==='unconfirmed'&&a.email_confirmed)return false;
       if(FILTER==='withorders'&&!(num(a.orders)>0))return false;
       if(FILTER==='active7'&&!(num(a.seconds_7d)>0))return false;

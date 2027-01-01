@@ -93,7 +93,7 @@
     var st=stack[stack.length-1],h='',title='';
     if(st.s==='list'){
       title=TYPE_LABEL[st.type];
-      var list=PROVIDERS.filter(function(p){return p.type===st.type});
+      var list=PROVIDERS.filter(function(p){return p.type===st.type||(st.type==='domicilio'&&p.home)});
       h=list.length?'<p class="pmServLead">'+(st.type==='domicilio'?'Elige un veterinario que atienda en tu sector.':'Elige una clínica para ver sus horas.')+'</p>'+list.map(provCard).join(''):soon(st.type==='domicilio'?'veterinarios a domicilio':'clínicas veterinarias');
     }else if(st.s==='specs'){
       title='Especialidades veterinarias';

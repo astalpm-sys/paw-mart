@@ -9,7 +9,8 @@
   'use strict';
   var LIVE=false;
   var DEMO=!LIVE&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
-  var KEY='pmVetDemo2',mem=null;
+  var KEY='pmVetDemo3',mem=null;
+  var KINDS={veterinario:'Veterinario',clinica:'Clínica'};   // las dos subdivisiones de «Clínicas y Veterinarios»
   var SPECS=['Medicina general','Medicina felina','Dermatología','Cardiología','Traumatología','Oftalmología','Odontología','Animales exóticos'];
   var ZONES=['Todo Talca','Talca centro','Talca norte','Talca sur','Talca oriente','Talca poniente'];
   var STATUS={submitted:'Por revisar',needs_info:'Falta un dato',approved:'Aprobado',rejected:'Rechazado',suspended:'Suspendido'};
@@ -22,7 +23,7 @@
   function ago(h){return new Date(Date.now()-h*3600e3).toISOString()}
   function seed(){
     return {seq:3,owners:{},items:[
-      {id:'ej1',demo:true,status:'submitted',submitted_at:ago(5),kind:'domicilio',display_name:'Veterinaria a domicilio · Ejemplo 4',legal_name:'Nombre de Ejemplo Uno',rut:'11111111-1',
+      {id:'ej1',demo:true,status:'submitted',submitted_at:ago(5),kind:'veterinario',display_name:'Veterinaria a domicilio · Ejemplo 4',legal_name:'Nombre de Ejemplo Uno',rut:'11111111-1',
        phone:'+56 9 0000 0001',email:'ejemplo1@ejemplo.invalid',zones:['Talca norte','Talca oriente'],specs:['Medicina general','Medicina felina'],services:'Consulta general, vacunación, control sano',bio:'Ficha de ejemplo para probar la revisión.',
        vet_name:'Nombre de Ejemplo Uno',vet_rut:'11111111-1',university:'Universidad de ejemplo',degree_year:2015,proof_kind:'certificado_profesionales',proof_file:'certificado-ejemplo.pdf',specs_file:'diploma-felina-ejemplo.pdf',college_number:''},
       {id:'ej2',demo:true,status:'submitted',submitted_at:ago(27),kind:'clinica',display_name:'Clínica veterinaria · Ejemplo C',legal_name:'Clínica de Ejemplo SpA',rut:'76000000-0',
@@ -58,28 +59,35 @@
   function fmtRut(n){if(!n||n.indexOf('-')<0)return n||'';var p=n.split('-');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+p[1]}
 
   window.PMVet={
-    NAME:'Clínicas y Veterinarios',
+    NAME:'Clínicas y Veterinarios',KINDS:KINDS,
     on:DEMO||LIVE,demo:DEMO,live:LIVE,SPECS:SPECS,ZONES:ZONES,STATUS:STATUS,PROOF:PROOF,normRut:normRut,fmtRut:fmtRut,
-    /* Mi inscripción (la del que entró con su cuenta) */
-    mine:async function(){
-      if(LIVE)return rpc('get_my_vet_application');
-      return copy(find(load().owners[uid()]));
+    /* Subdivisiones que tiene la cuenta que entró, en orden: [], ['veterinario'], ['clinica'] o ambas.
+       Cada una lleva su propia ficha y su propia revisión. */
+    kinds:async function(){
+      if(LIVE){var s=typeof getSession==='function'?getSession():null;return (s&&s.profile&&s.profile.vet||[]).map(function(x){return x.kind})}
+      var o=load().owners[uid()]||{};return Object.keys(KINDS).filter(function(k){return k in o});
     },
-    /* La cuenta tiene el perfil «Clínicas y Veterinarios» (aunque no haya terminado la inscripción) */
-    hasProfile:async function(){
-      if(LIVE){var s=typeof getSession==='function'?getSession():null;return !!(s&&s.profile&&s.profile.vet)}
-      return Object.prototype.hasOwnProperty.call(load().owners,uid());
+    start:async function(kind){
+      if(!KINDS[kind])throw new Error('Elige Veterinario o Clínica.');
+      if(LIVE){await rpc('start_my_vet_profile',{p_kind:kind});var s=typeof getSession==='function'?getSession():null;
+        if(s&&s.profile){s.profile.vet=s.profile.vet||[];if(!s.profile.vet.some(function(x){return x.kind===kind}))s.profile.vet.push({kind:kind,status:'incomplete'})}return}
+      var d=load(),o=d.owners[uid()]||(d.owners[uid()]={});if(!(kind in o)){o[kind]=null;save()}
     },
-    start:async function(){
-      if(LIVE){await rpc('start_my_vet_profile');var s=typeof getSession==='function'?getSession():null;if(s&&s.profile&&!s.profile.vet)s.profile.vet={status:'incomplete'};return}
-      var d=load();if(!Object.prototype.hasOwnProperty.call(d.owners,uid())){d.owners[uid()]=null;save()}
+    /* Quita una subdivisión elegida por error; solo si todavía no hay inscripción. */
+    drop:async function(kind){
+      if(LIVE){await rpc('drop_my_vet_profile',{p_kind:kind});var s=typeof getSession==='function'?getSession():null;if(s&&s.profile)s.profile.vet=(s.profile.vet||[]).filter(function(x){return x.kind!==kind});return}
+      var o=load().owners[uid()]||{};if(o[kind])throw new Error('Esa inscripción ya fue enviada.');delete o[kind];save();
+    },
+    mine:async function(kind){
+      if(LIVE)return rpc('get_my_vet_application',{p_kind:kind});
+      return copy(find((load().owners[uid()]||{})[kind]));
     },
     submit:async function(data){
       if(LIVE)return rpc('save_my_vet_application',{p_data:data});
-      var d=load(),cur=find(d.owners[uid()]);
-      var dup=d.items.some(function(x){return x.rut===data.rut&&(!cur||x.id!==cur.id)&&x.status!=='rejected'});
+      var d=load(),o=d.owners[uid()]||(d.owners[uid()]={}),cur=find(o[data.kind]);
+      var dup=d.items.some(function(x){return x.rut===data.rut&&x.kind===data.kind&&(!cur||x.id!==cur.id)&&x.status!=='rejected'});
       if(dup)throw new Error('Ese RUT ya está inscrito. Si es tuyo, escríbenos desde el Centro de ayuda.');
-      if(!cur){cur={id:'p'+(++d.seq),demo:true,email:(typeof getSession==='function'&&getSession()||{}).email||'tucuenta@ejemplo.invalid'};d.items.push(cur);d.owners[uid()]=cur.id}
+      if(!cur){cur={id:'p'+(++d.seq),demo:true,email:(typeof getSession==='function'&&getSession()||{}).email||'tucuenta@ejemplo.invalid'};d.items.push(cur);o[data.kind]=cur.id}
       Object.keys(data).forEach(function(k){cur[k]=data[k]});
       cur.status='submitted';cur.submitted_at=new Date().toISOString();cur.notes='';
       save();return copy(cur);
@@ -88,7 +96,7 @@
     approved:function(){
       if(!DEMO)return [];
       return load().items.filter(function(x){return x.status==='approved'}).map(function(x){
-        return {id:x.id,type:x.kind,home:!!x.home_visits,name:x.display_name,zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,
+        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,name:x.display_name,zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,
           services:String(x.services||'Consulta general').split(',').map(function(s){return s.trim()}).filter(Boolean)};
       });
     },

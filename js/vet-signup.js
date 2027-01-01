@@ -30,7 +30,7 @@
     });
   }
   function close(){if(!dlg||dlg.hidden)return;keep();dlg.hidden=true;document.documentElement.classList.remove('vsLock');if(lastFocus&&lastFocus.focus)lastFocus.focus();if(window.pmVetRefresh)window.pmVetRefresh()}
-  function back(){keep();var i=STEPS.indexOf(step);show(i>0?STEPS[i-1]:'start')}
+  function back(){keep();var i=STEPS.indexOf(step);if(i>0)show(STEPS[i-1]);else close()}
 
   /* ---------- piezas del formulario ---------- */
   function field(k,label,opt){
@@ -54,13 +54,6 @@
   function bar(){return '<ol class="vsBar" aria-label="Pasos">'+STEPS.map(function(s,i){return '<li class="'+(i<=STEPS.indexOf(step)?'on':'')+'"'+(s===step?' aria-current="step"':'')+'>'+(i+1)+'. '+STEP_NAME[s]+'</li>'}).join('')+'</ol>'}
 
   /* ---------- pantallas ---------- */
-  function startHtml(){
-    return '<p>Inscríbete para que los clientes de Paw Mart en Talca te encuentren y te pidan hora.</p>'+
-      '<div class="vsTypes"><button type="button" class="vsType" data-kind="domicilio"><b>Atiendo a domicilio</b><span>Soy médico veterinario y voy a la casa del cliente.</span></button>'+
-      '<button type="button" class="vsType" data-kind="clinica"><b>Tengo una clínica</b><span>Atendemos en nuestra dirección. También pueden hacer visitas.</span></button></div>'+
-      '<div class="vsCard"><h3>Ten a mano</h3><ul><li>Tu RUT y tus datos de contacto.</li><li>Tu certificado de título, o el Certificado de Profesionales del Registro Civil.</li><li>Si es una clínica, la patente municipal.</li></ul></div>'+
-      '<div class="vsCard"><h3>Cómo sigue</h3><ol><li>Completas tres pasos cortos.</li><li>Paw Mart revisa tu título y tus datos.</li><li>Te avisamos por correo. Si te aprobamos, tu ficha aparece en la tienda.</li></ol></div>';
-  }
   function datosHtml(){
     return bar()+'<form class="vsForm" novalidate>'+
       (clinic()?field('display_name','Nombre de la clínica',{max:80,hint:'Así la verán los clientes.'})+
@@ -71,7 +64,7 @@
         field('display_name','Nombre para mostrar en tu ficha',{max:80,ph:'Ej.: Dra. Camila Pérez'}))+
       '<div id="vsZones"'+(clinic()&&!D.home_visits?' hidden':'')+'>'+pills('zones','¿En qué sectores haces visitas?',V.ZONES)+'</div>'+
       field('phone','Teléfono de contacto',{type:'tel',ph:'+56 9 1234 5678',max:20,auto:'tel',hint:'Lo usa Paw Mart para contactarte. No se publica.'})+
-      btns('Siguiente')+'</form>';
+      btns('Siguiente','Cerrar')+'</form>';
   }
   function tituloHtml(){
     var y=new Date().getFullYear();
@@ -98,7 +91,7 @@
       btns(MINE?'Enviar de nuevo':'Enviar inscripción')+'</form>';
   }
   function hasSpec(){return (D.specs||[]).some(function(s){return s!=='Medicina general'})}
-  function btns(t){return '<div class="vsBtns"><button type="button" class="vsBtn sec" data-back>Volver</button><button type="submit" class="vsBtn">'+esc(t)+'</button></div>'}
+  function btns(t,bk){return '<div class="vsBtns"><button type="button" class="vsBtn sec" data-back>'+(bk||'Volver')+'</button><button type="submit" class="vsBtn">'+esc(t)+'</button></div>'}
   function preview(){
     var el=q('#vsPrev');if(!el)return;keep();
     var zone=clinic()?(D.address||'')+', Talca'+(D.home_visits&&(D.zones||[]).length?' · Visitas: '+D.zones.join(', '):''):'Atiende en: '+(D.zones||[]).join(' · ');
@@ -117,12 +110,11 @@
 
   function show(s){
     step=s;
-    var title={start:'Inscripción · Clínicas y Veterinarios',state:'Mi inscripción'}[s]||(clinic()?'Inscribir mi clínica':'Inscribirme como veterinario');
-    q('#vsTitle').textContent=title;q('.vsBack').hidden=STEPS.indexOf(s)<0;
-    var h={start:startHtml,datos:datosHtml,titulo:tituloHtml,ficha:fichaHtml,state:stateHtml}[s]();
+    var title=s==='state'?'Mi inscripción · '+V.KINDS[D.kind]:(clinic()?'Inscripción · Clínica':'Inscripción · Veterinario');
+    q('#vsTitle').textContent=title;q('.vsBack').hidden=STEPS.indexOf(s)<1;
+    var h={datos:datosHtml,titulo:tituloHtml,ficha:fichaHtml,state:stateHtml}[s]();
     var b=q('.vsBody');
     b.innerHTML=(V.demo?'<p class="vsDemo">Vista de prueba: nada de lo que escribas aquí se envía ni se publica.</p>':'')+h;b.scrollTop=0;
-    b.querySelectorAll('[data-kind]').forEach(function(x){x.addEventListener('click',function(){D.kind=x.getAttribute('data-kind');show('datos')})});
     b.querySelectorAll('[data-back]').forEach(function(x){x.addEventListener('click',back)});
     b.querySelectorAll('[data-close]').forEach(function(x){x.addEventListener('click',close)});
     var fx=b.querySelector('[data-fix]');if(fx)fx.addEventListener('click',startFix);
@@ -200,14 +192,23 @@
     catch(e){err.textContent=(e&&e.message)||'No pudimos enviar tu inscripción. Inténtalo de nuevo.';btn.disabled=false}
   }
 
-  async function open(fix){
+  async function open(kind,fix){
+    if(!sess()){if(window.pmVetEnter)window.pmVetEnter('register');return}
+    if(!V.KINDS[kind])return;
     ensure();lastFocus=document.activeElement;dlg.hidden=false;document.documentElement.classList.add('vsLock');
-    if(!sess()){dlg.hidden=true;document.documentElement.classList.remove('vsLock');if(window.pmVetEnter)window.pmVetEnter('register');return}
-    await V.start();
     q('.vsBody').innerHTML='<p>Cargando…</p>';
-    try{MINE=await V.mine()}catch(e){MINE=null}
-    if(fix===true&&MINE){startFix();return}
-    show(MINE?'state':D.kind&&STEPS.indexOf(step)>=0?step:'start');
+    if(D.kind!==kind){D={kind:kind};step='datos';files={}}
+    await V.start(kind);
+    try{MINE=await V.mine(kind)}catch(e){MINE=null}
+    if(MINE){if(fix===true)startFix();else show('state');return}
+    if(!D.rut&&!D.phone)await prefill(kind);
+    show(STEPS.indexOf(step)>=0?step:'datos');
+  }
+  /* Si la cuenta ya tiene la otra subdivisión, se copian los datos que se repiten (no los documentos). */
+  async function prefill(kind){
+    var o=null;try{o=await V.mine(kind==='clinica'?'veterinario':'clinica')}catch(e){}
+    if(!o)return;D.phone=o.phone;D.university=o.university;D.degree_year=o.degree_year;D.college_number=o.college_number;
+    if(kind==='clinica'){D.vet_name=o.vet_name;D.vet_rut=V.fmtRut(o.vet_rut)}else{D.legal_name=o.vet_name;D.rut=V.fmtRut(o.vet_rut)}
   }
   window.pmVetSignup=open;
 
@@ -217,9 +218,9 @@
     if(box.querySelector('.vsInvite'))return true;
     var d=document.createElement('div');d.className='vsInvite';
     d.innerHTML='<span>¿Eres veterinario o tienes una clínica?</span><button type="button" class="vsBtn">Inscríbete aquí</button>';
-    d.querySelector('button').addEventListener('click',function(){open()});box.appendChild(d);return true;
+    d.querySelector('button').addEventListener('click',function(){window.pmVetEnter('register')});box.appendChild(d);return true;
   }
   if(!invite()){var n=0,t=setInterval(function(){if(invite()||++n>100)clearInterval(t)},100)}
-  function hash(){if(location.hash!=='#veterinarios')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(function(){window.pmVetEnter?window.pmVetEnter():open()},300)}
+  function hash(){if(location.hash!=='#veterinarios')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}setTimeout(function(){window.pmVetEnter()},300)}
   window.addEventListener('hashchange',hash);hash();
 })();
