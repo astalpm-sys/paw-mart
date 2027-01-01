@@ -691,3 +691,5 @@ html.pmServLock,html.pmServLock body{overflow:hidden}
 html:not(.pmApp) body.themeA .pmMainMenu .pmServCard{border-color:#d1dbcd!important;box-shadow:0 8px 0 #d1dbcd,0 10px 18px rgba(75,52,46,.10)!important}
 html:not(.pmApp) body.themeA .pmMainMenu .pmServCard:active{box-shadow:0 2px 0 #d1dbcd,0 3px 6px rgba(75,52,46,.10)!important}
 }
+/* Barra en dos filas solo cuando no cabe en una (con sesión iniciada), tablet y computador */
+@media(min-width:601px){html:not(.pmApp) body.themeA .nav.pmNavBar.pmNavWrap{flex-wrap:wrap!important;justify-content:center!important;row-gap:12px!important}}
