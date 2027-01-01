@@ -21,6 +21,7 @@
     {id:'money',label:'Dinero',ico:'$',tabs:[['revenue','Cobros e ingresos'],['pricing','Tarifas y planes'],['payment','Datos para transferencia']]},
     {id:'store',label:'Tienda y ajustes',ico:'⚙',tabs:[['categories','Categorías'],['admins','Administradores',1],['audit','Auditoría',1],['settings','Configuración',1]]}
   ];
+  if(window.PMVet&&window.PMVet.on)GROUPS.splice(2,0,{id:'vets',label:'Veterinarios',ico:'✚',tabs:[['vets','Veterinarios y clínicas']]});
   var PAGE_GROUP={};GROUPS.forEach(function(g){g.tabs.forEach(function(t){PAGE_GROUP[t[0]]=g})});
   var LAST={};
 
@@ -31,6 +32,7 @@
     if(k==='sellerRequests')return PENDING?PENDING.seller_applications.length:0;
     if(k==='productReview')return PENDING?PENDING.products.length:0;
     if(k==='sellers')return n(C.verifs);
+    if(k==='vets')return window.pmVetsPending?window.pmVetsPending():0;
     if(k==='orders')return n(C.ordersOpen);
     if(k==='messages')return n(C.unread);
     if(k==='claims')return n(C.claims);

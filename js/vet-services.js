@@ -18,6 +18,9 @@
     {id:'c1',type:'clinica',name:'Clínica veterinaria · Ejemplo A',zone:'Dirección de ejemplo, Talca',specs:['Medicina general','Traumatología','Cardiología'],services:['Consulta general','Consulta de especialidad','Vacunación']},
     {id:'c2',type:'clinica',name:'Clínica veterinaria · Ejemplo B',zone:'Dirección de ejemplo, Talca',specs:['Medicina general','Oftalmología','Odontología'],services:['Consulta general','Consulta de especialidad','Limpieza dental']}
   ]:[];
+  // Más las inscripciones aprobadas en el panel (js/vet-store.js; solo en la prueba por ahora).
+  var DEMO_BASE=PROVIDERS;
+  function refreshProviders(){if(window.PMVet&&window.PMVet.approved)PROVIDERS=DEMO_BASE.concat(window.PMVet.approved())}
   var TYPE_LABEL={domicilio:'Veterinarios a domicilio',clinica:'Clínicas veterinarias'};
   var OPTIONS=[
     ['domicilio','Veterinarios a domicilio','Atención en tu casa'],
@@ -176,6 +179,7 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dlg&&!dlg.hidden)closeDlg()});
   }
   function openDlg(st){
+    refreshProviders();
     ensureDlg();lastFocus=document.activeElement;stack=[];
     dlg.hidden=false;document.documentElement.classList.add('pmServLock');
     push(st);dlg.querySelector('.pmServTitle').focus();

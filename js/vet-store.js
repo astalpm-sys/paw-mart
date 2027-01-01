@@ -1,0 +1,99 @@
+/* Paw Mart · Veterinarios y clínicas: datos de la inscripción y la aprobación.
+   Una sola puerta para la tienda (js/vet-signup.js, js/vet-services.js) y el panel
+   (admin/vets-admin.js). Tiene dos modos:
+   - PRUEBA: solo en 127.0.0.1 / localhost. Guarda en este navegador, con fichas de
+     ejemplo rotuladas. Nunca se activa en pawmart.cl.
+   - REAL: con LIVE=true llama a las funciones de Supabase. Hoy está apagado porque
+     las tablas aún no existen: en pawmart.cl nada de esto se ve. */
+(function(){
+  'use strict';
+  var LIVE=false;
+  var DEMO=!LIVE&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
+  var KEY='pmVetDemo1',mem=null;
+  var SPECS=['Medicina general','Medicina felina','Dermatología','Cardiología','Traumatología','Oftalmología','Odontología','Animales exóticos'];
+  var ZONES=['Todo Talca','Talca centro','Talca norte','Talca sur','Talca oriente','Talca poniente'];
+  var STATUS={submitted:'Por revisar',needs_info:'Falta un dato',approved:'Aprobado',rejected:'Rechazado',suspended:'Suspendido'};
+  var PROOF={certificado_profesionales:'Certificado de Profesionales del Registro Civil',titulo_codigo:'Certificado de título con código de verificación',otro:'Otro documento de la universidad'};
+
+  function client(){
+    if(typeof SB!=='undefined'&&SB)return SB;
+    return typeof sb!=='undefined'&&sb?sb:null;
+  }
+  function ago(h){return new Date(Date.now()-h*3600e3).toISOString()}
+  function seed(){
+    return {seq:3,mine:null,items:[
+      {id:'ej1',demo:true,status:'submitted',submitted_at:ago(5),kind:'domicilio',display_name:'Veterinaria a domicilio · Ejemplo 4',legal_name:'Nombre de Ejemplo Uno',rut:'11111111-1',
+       phone:'+56 9 0000 0001',email:'ejemplo1@ejemplo.invalid',zones:['Talca norte','Talca oriente'],specs:['Medicina general','Medicina felina'],services:'Consulta general, vacunación, control sano',bio:'Ficha de ejemplo para probar la revisión.',
+       vet_name:'Nombre de Ejemplo Uno',vet_rut:'11111111-1',university:'Universidad de ejemplo',degree_year:2015,proof_kind:'certificado_profesionales',proof_file:'certificado-ejemplo.pdf',specs_file:'diploma-felina-ejemplo.pdf',college_number:''},
+      {id:'ej2',demo:true,status:'submitted',submitted_at:ago(27),kind:'clinica',display_name:'Clínica veterinaria · Ejemplo C',legal_name:'Clínica de Ejemplo SpA',rut:'76000000-0',
+       phone:'+56 9 0000 0002',email:'ejemplo2@ejemplo.invalid',address:'Dirección de ejemplo 123',zones:[],home_visits:true,specs:['Medicina general','Traumatología'],services:'Consulta general, cirugía, radiografías',bio:'Ficha de ejemplo para probar la revisión.',
+       vet_name:'Nombre de Ejemplo Dos',vet_rut:'22222222-2',university:'Universidad de ejemplo',degree_year:2009,proof_kind:'titulo_codigo',proof_file:'titulo-ejemplo.pdf',license_file:'patente-ejemplo.pdf',specs_file:'',college_number:'0000'}
+    ]};
+  }
+  function load(){
+    if(mem)return mem;
+    try{mem=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    if(!mem||!Array.isArray(mem.items))mem=seed();
+    return mem;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+  function find(id){return load().items.filter(function(x){return x.id===id})[0]||null}
+  function copy(o){return o?JSON.parse(JSON.stringify(o)):null}
+  async function rpc(name,args){
+    var c=client();if(!c)throw new Error('No hay conexión con Paw Mart. Recarga la página.');
+    var r=await c.rpc(name,args||{});if(r.error)throw r.error;return r.data;
+  }
+
+  /* ---------- validación (la misma para el formulario y la prueba; en real la repite la base) ---------- */
+  function normRut(v){
+    var s=String(v||'').toUpperCase().replace(/[^0-9K]/g,'');
+    if(s.length<8||s.length>9)return null;
+    var body=s.slice(0,-1),dv=s.slice(-1);if(!/^[0-9]+$/.test(body))return null;
+    var sum=0,m=2;for(var i=body.length-1;i>=0;i--){sum+=Number(body[i])*m;m=m===7?2:m+1}
+    var r=11-(sum%11),exp=r===11?'0':r===10?'K':String(r);
+    return dv===exp?body.replace(/^0+/,'')+'-'+dv:null;
+  }
+  function fmtRut(n){if(!n||n.indexOf('-')<0)return n||'';var p=n.split('-');return p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+p[1]}
+
+  window.PMVet={
+    on:DEMO||LIVE,demo:DEMO,live:LIVE,SPECS:SPECS,ZONES:ZONES,STATUS:STATUS,PROOF:PROOF,normRut:normRut,fmtRut:fmtRut,
+    /* Mi inscripción (la del que entró con su cuenta) */
+    mine:async function(){
+      if(LIVE)return rpc('get_my_vet_application');
+      return copy(find(load().mine));
+    },
+    submit:async function(data){
+      if(LIVE)return rpc('save_my_vet_application',{p_data:data});
+      var d=load(),cur=find(d.mine);
+      var dup=d.items.some(function(x){return x.rut===data.rut&&(!cur||x.id!==cur.id)&&x.status!=='rejected'});
+      if(dup)throw new Error('Ese RUT ya está inscrito. Si es tuyo, escríbenos desde el Centro de ayuda.');
+      if(!cur){cur={id:'p'+(++d.seq),demo:true,email:'tucuenta@ejemplo.invalid'};d.items.push(cur);d.mine=cur.id}
+      Object.keys(data).forEach(function(k){cur[k]=data[k]});
+      cur.status='submitted';cur.submitted_at=new Date().toISOString();cur.notes='';
+      save();return copy(cur);
+    },
+    /* Fichas públicas: solo aprobados y solo datos públicos (sin RUT, documentos ni correo) */
+    approved:function(){
+      if(!DEMO)return [];
+      return load().items.filter(function(x){return x.status==='approved'}).map(function(x){
+        return {id:x.id,type:x.kind,home:!!x.home_visits,name:x.display_name,zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,
+          services:String(x.services||'Consulta general').split(',').map(function(s){return s.trim()}).filter(Boolean)};
+      });
+    },
+    /* Panel de administración */
+    adminList:async function(){
+      if(LIVE)return rpc('admin_list_vet_applications');
+      return copy(load().items);
+    },
+    adminReview:async function(id,decision,notes,method){
+      if(LIVE)return rpc('admin_review_vet_application',{p_id:id,p_decision:decision,p_notes:notes||null,p_title_check:method||null});
+      var x=find(id);if(!x)throw new Error('Inscripción no encontrada.');
+      if(decision==='approved'&&!method)throw new Error('Marca cómo comprobaste el título antes de aprobar.');
+      if(decision!=='approved'&&!String(notes||'').trim())throw new Error('Escribe el motivo: la persona lo verá.');
+      x.status=decision;x.notes=decision==='approved'?'':notes;x.reviewed_at=new Date().toISOString();
+      if(decision==='approved')x.title_check=method;
+      save();return copy(x);
+    },
+    resetDemo:function(){mem=null;try{localStorage.removeItem(KEY)}catch(e){}}
+  };
+})();
