@@ -103,3 +103,9 @@ html body.themeA #pmVetChoice h2:focus-visible{outline:none!important}
 .vsPriv ul{margin:8px 0 0;padding-left:18px;line-height:1.5}
 .pmServJoin{margin:14px 0 0;text-align:center;font-size:14.5px}
 .pmServJoin button{background:none;border:0;padding:6px 4px;font:inherit;font-weight:700;color:#4b342e;text-decoration:underline;cursor:pointer}
+/* Dibujos sin bordes negros (js/vet-icons.js) */
+.pmVIco{width:26px;height:26px;flex:0 0 auto;display:block}
+#accountChoice>.box>.roleChoices>button:has(.pmVIco){display:flex;align-items:center;justify-content:center;gap:9px;padding-left:10px;padding-right:10px}
+#pmVetChoice .pmVIco{width:52px;height:52px;margin-bottom:2px}
+.vsType .pmVIco{width:48px;height:48px;margin-bottom:6px}
+html:not(.pmApp) body.themeA #accountChoice button:focus-visible{outline-color:#6f8a69!important}
