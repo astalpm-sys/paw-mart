@@ -132,6 +132,8 @@
     /* Panel angosto (celular o tableta con menú al lado): cada venta es una ficha */
     '@container (max-width:719px){.pmMpHead{display:none}.pmMpList{display:grid;gap:10px}.pmMpRow{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;border:1px solid #e2eae4;border-radius:12px;padding:13px}.pmMpSt{grid-column:2;grid-row:1}.pmMpItems{grid-column:1/-1}'+
       '.pmMpNum{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;white-space:normal}.pmMpNum em{display:block;color:#5b6b62}.pmMpPct{display:none}.pmMpItems+.pmMpSt+.pmMpNum{border-top:1px solid #eef2ee;padding-top:9px}.pmMpNum.net{font-size:16px}}'+
+    /* Muy angosto: la etiqueta va sobre el número de pedido, para no taparlo */
+    '@container (max-width:399px){.pmMpRow{grid-template-columns:minmax(0,1fr)}.pmMpSt{grid-column:1;grid-row:1}.pmMpId{grid-row:2}}'+
     '@container (max-width:519px){.pmMpTiles{grid-template-columns:1fr;gap:8px}.pmMpTile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:12px}.pmMpTile strong{margin:0;font-size:20px;grid-column:2;grid-row:1/3}.pmMpTile small{margin-top:2px}.pmMpActs button{width:100%}}';
   document.head.appendChild(css);
 })();
