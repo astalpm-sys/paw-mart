@@ -5,8 +5,8 @@
    Especialidades veterinarias y Agenda de horas. La agenda se abre directo desde «Agenda de horas»
    (para quien ya sabe con quién atenderse) o desde la ficha de un veterinario o clínica.
    En pawmart.cl se muestran las inscripciones aprobadas en el panel; mientras no haya, cada
-   opción dice «Próximamente». La agenda aún no existe en vivo: las fichas y horas de ejemplo
-   solo aparecen en la prueba local (127.0.0.1 / localhost). */
+   opción dice «Próximamente». Las horas se piden en js/vet-agenda.js.
+   Las fichas de ejemplo solo aparecen en la prueba local (127.0.0.1 / localhost). */
 (function(){
   if(document.documentElement.classList.contains('pmApp'))return;
   var DEMO=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);
@@ -34,7 +34,6 @@
   ];
   var menu=null,card=null,panel=null,dlg=null,stack=[],lastFocus=null;
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function byId(id){for(var i=0;i<PROVIDERS.length;i++)if(PROVIDERS[i].id===id)return PROVIDERS[i];return null}
 
   /* ---------- botón y menú desplegable ---------- */
   function setServOpen(on){
@@ -77,26 +76,11 @@
   }
   function join(){return window.pmVetEnter?'<p class="pmServJoin">¿Eres veterinario o tienes una clínica? <button type="button" data-go="join">Inscríbete aquí</button></p>':''}
   function provCard(p){
-    if(!DEMO)return '<article class="pmServProv"><div class="pmServProvHead"><h4>'+esc(p.name)+'</h4></div>'+
+    var ag=window.PMAgenda&&PMAgenda.on&&p.places&&p.places.length;
+    return '<article class="pmServProv"><div class="pmServProvHead"><h4>'+esc(p.name)+'</h4>'+(DEMO?'<span class="pmServTag">Ejemplo</span>':'')+'</div>'+
       '<p class="pmServMeta">'+(p.type==='domicilio'?'Atiende en: ':'')+esc(p.zone)+'</p>'+(p.home?'<p class="pmServMeta">Visitas a domicilio: '+esc(p.homeZones)+'</p>':'')+
       '<p class="pmServMeta">'+p.specs.map(esc).join(' · ')+'</p><p class="pmServMeta">'+p.services.map(esc).join(' · ')+'</p>'+(p.bio?'<p class="pmServMeta">'+esc(p.bio)+'</p>':'')+
-      '<p class="pmServMeta"><b>Agenda de horas: próximamente.</b></p></article>';
-    return '<article class="pmServProv"><div class="pmServProvHead"><h4>'+esc(p.name)+'</h4><span class="pmServTag">Ejemplo</span></div>'+
-      '<p class="pmServMeta">'+(p.type==='domicilio'?'Atiende en: ':'')+esc(p.zone)+'</p>'+
-      '<p class="pmServMeta">'+p.specs.map(esc).join(' · ')+'</p>'+
-      '<button type="button" class="pmServBtn" data-go="agenda" data-prov="'+p.id+'">Ver horas y agendar</button></article>';
-  }
-  function days(){
-    var out=[],d=new Date();d.setHours(12,0,0,0);
-    var names=['dom','lun','mar','mié','jue','vie','sáb'],months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-    while(out.length<6){d.setDate(d.getDate()+1);if(d.getDay()===0)continue;out.push({key:d.toISOString().slice(0,10),label:names[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()],sat:d.getDay()===6})}
-    return out;
-  }
-  function slots(p,day){
-    var base=p.type==='domicilio'?['10:00','11:30','15:00','16:30','18:00']:['09:30','10:30','11:30','12:30','15:30','16:30','17:30'];
-    if(day.sat)base=base.filter(function(t){return t<'14:00'});
-    var seed=(p.id.charCodeAt(1)+parseInt(day.key.slice(-2),10))%3;   // algunas horas «tomadas» para que se vea real
-    return base.map(function(t,i){return {t:t,taken:(i+seed)%4===0}});
+      (ag?'<button type="button" class="pmServBtn" data-go="agenda" data-prov="'+p.id+'">Ver horas y agendar</button>':'<p class="pmServMeta"><b>'+(window.PMAgenda&&PMAgenda.on?'Todavía no publica sus horas.':'Agenda de horas: próximamente.')+'</b></p>')+'</article>';
   }
   function render(){
     var st=stack[stack.length-1],h='',title='';
@@ -116,38 +100,7 @@
       }
     }else if(st.s==='agenda'){
       title='Agenda de horas';
-      if(!DEMO)h='<div class="pmServSoon"><b>Próximamente</b><p>Estamos preparando la agenda para que pidas tu hora desde aquí.</p></div>'+join();
-      else if(!PROVIDERS.length)h=soon('veterinarios y clínicas');
-      else{
-        var p=st.prov?byId(st.prov):null;
-        h+='<label class="pmServField"><span>¿Con quién te quieres atender?</span><select data-f="prov"><option value="">Elige un veterinario o clínica</option>'+
-          ['domicilio','clinica'].map(function(t){return '<optgroup label="'+TYPE_LABEL[t]+'">'+PROVIDERS.filter(function(x){return x.type===t}).map(function(x){return '<option value="'+x.id+'"'+(p&&p.id===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label>';
-        if(p){
-          h+='<p class="pmServMeta">'+(p.type==='domicilio'?'Va a tu casa · '+esc(p.zone):esc(p.zone))+'</p>';
-          h+='<label class="pmServField"><span>Motivo</span><select data-f="svc">'+p.services.map(function(s){return '<option'+(st.svc===s?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></label>';
-          var ds=days(),day=null;ds.forEach(function(d){if(d.key===st.day)day=d});
-          h+='<div class="pmServField"><span>Día</span><div class="pmServChips">'+ds.map(function(d){return '<button type="button" class="pmChip" data-go="day" data-day="'+d.key+'" aria-pressed="'+(st.day===d.key)+'">'+esc(d.label)+'</button>'}).join('')+'</div></div>';
-          if(day){
-            h+='<div class="pmServField"><span>Hora</span><div class="pmServChips">'+slots(p,day).map(function(s){
-              return s.taken?'<span class="pmChip pmChipSoon" aria-disabled="true">'+s.t+'<small>Tomada</small></span>':'<button type="button" class="pmChip" data-go="time" data-time="'+s.t+'" aria-pressed="'+(st.time===s.t)+'">'+s.t+'</button>'}).join('')+'</div></div>';
-          }
-          if(day&&st.time){
-            if(p.type==='domicilio')h+='<label class="pmServField"><span>Dirección de la visita</span><input data-f="addr" type="text" autocomplete="street-address" placeholder="Calle, número y sector" value="'+esc(st.addr||'')+'"></label>';
-            h+='<label class="pmServField"><span>Nombre y especie de tu mascota</span><input data-f="pet" type="text" placeholder="Ej.: Luna, gata" value="'+esc(st.pet||'')+'"></label>';
-            h+='<button type="button" class="pmServBtn pmServMain" data-go="confirm">Solicitar hora</button>';
-          }
-        }
-      }
-    }else if(st.s==='done'){
-      title='Solicitud de hora';
-      var q=byId(st.prov),dd=null;days().forEach(function(d){if(d.key===st.day)dd=d});
-      h='<div class="pmServDone"><b>Así quedaría tu solicitud</b><ul>'+
-        '<li><span>Con</span>'+esc(q.name)+'</li><li><span>Motivo</span>'+esc(st.svc||q.services[0])+'</li>'+
-        '<li><span>Cuándo</span>'+esc(dd?dd.label:st.day)+', '+esc(st.time)+'</li>'+
-        (q.type==='domicilio'?'<li><span>Dónde</span>'+esc(st.addr||'Tu dirección')+'</li>':'<li><span>Dónde</span>'+esc(q.zone)+'</li>')+
-        (st.pet?'<li><span>Mascota</span>'+esc(st.pet)+'</li>':'')+'</ul>'+
-        '<p>Esto es una prueba: no se envió nada. En la versión real, aquí se avisaría al veterinario o clínica para que confirme la hora.</p></div>'+
-        '<button type="button" class="pmServBtn" data-go="close">Listo</button>';
+      h='<div class="pmServSoon"><b>Próximamente</b><p>Estamos preparando la agenda para que pidas tu hora desde aquí.</p></div>'+join();
     }
     dlg.querySelector('.pmServTitle').textContent=title;
     dlg.querySelector('.pmServBack').hidden=stack.length<2;
@@ -168,28 +121,14 @@
       var g=e.target.closest('[data-go]');if(!g)return;
       var k=g.getAttribute('data-go'),st=cur();
       if(k==='join'){closeDlg();window.pmVetEnter();return}
-      if(k==='agenda')push({s:'agenda',prov:g.getAttribute('data-prov')});
+      if(k==='agenda'){closeDlg();PMAgenda.book({prov:g.getAttribute('data-prov')})}
       else if(k==='spec'){st.spec=st.spec===g.getAttribute('data-spec')?'':g.getAttribute('data-spec');render()}
-      else if(k==='day'){st.day=g.getAttribute('data-day');st.time='';render()}
-      else if(k==='time'){st.time=g.getAttribute('data-time');render()}
-      else if(k==='confirm'){
-        var p=byId(st.prov);
-        if(p.type==='domicilio'&&!(st.addr||'').trim()){var a=dlg.querySelector('[data-f="addr"]');a.focus();a.setAttribute('aria-invalid','true');return}
-        push({s:'done',prov:st.prov,svc:st.svc||p.services[0],day:st.day,time:st.time,addr:st.addr,pet:st.pet});
-      }
       else if(k==='close')closeDlg();
-    });
-    dlg.addEventListener('change',function(e){
-      var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;var st=cur();
-      if(f==='prov'){st.prov=e.target.value;st.day='';st.time='';st.svc='';render()}
-      else if(f==='svc')st.svc=e.target.value;
-    });
-    dlg.addEventListener('input',function(e){
-      var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f==='addr'||f==='pet'){cur()[f]=e.target.value;e.target.removeAttribute('aria-invalid')}
     });
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dlg&&!dlg.hidden)closeDlg()});
   }
   function openDlg(st){
+    if(st.s==='agenda'&&window.PMAgenda&&PMAgenda.on){PMAgenda.book();return}
     ensureDlg();lastFocus=document.activeElement;stack=[];
     dlg.hidden=dlg.firstChild.hidden=false;document.documentElement.classList.add('pmServLock');
     push(st);refreshProviders();dlg.querySelector('.pmServTitle').focus();

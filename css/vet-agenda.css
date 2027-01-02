@@ -1,0 +1,37 @@
+/* Agenda de veterinarios y clínicas (js/vet-agenda.js y js/vet-panel.js). Usa también css/vet-signup.css. */
+.vaChips{display:flex;flex-wrap:wrap;gap:8px}
+.vaChip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:44px;justify-content:center;padding:9px 14px;border:1.5px solid #b9c7b4;border-radius:12px;background:#fff;color:#4b342e;font:inherit;font-size:14px;cursor:pointer}
+.vaChip small{font-weight:500;font-size:12.5px;color:#6d5750}
+.vaChip:hover{background:#fdebdd}
+.vaChip[aria-pressed=true]{background:#d1dbcd;border-color:#6f8a69}
+.vaChip:focus-visible,.vaQuiet:focus-visible,.vpCard .vsBtn:focus-visible{outline:3px solid #6f8a69;outline-offset:2px}
+.vaMineLink{margin:-6px 0 -4px}
+.vaSum{display:flex;flex-direction:column;gap:6px}.vaSum b{font-size:16px}
+.vaCard{background:#fff;border:1.5px solid #d1dbcd;border-left-width:6px;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.vaCard.ok{border-color:#8fa58a}.vaCard.warn{border-color:#d8b85a}.vaCard.bad{border-color:#e3d6d1;background:#fbf9f7}
+.vaCard h3{margin:0;font-size:16px;font-weight:800;color:#4b342e}
+.vaBadge{align-self:flex-start;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eef2ec;color:#4b342e}
+.vaCard.ok .vaBadge{background:#d1dbcd}.vaCard.warn .vaBadge{background:#fff0c2}.vaCard.bad .vaBadge{background:#f3e4df}
+.vaChecks{list-style:none;margin:4px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:600;color:#6d5750}
+.vaChecks li{display:flex;align-items:center;gap:7px}.vaChecks .ok{color:#4b342e}
+.vaChecks span{width:22px;height:22px;border-radius:50%;border:1.5px dashed #b39b92;display:grid;place-items:center;font-size:12.5px;background:#fff}
+.vaChecks .ok span{border:1.5px solid #6f8a69;background:#d1dbcd}
+.vaCard .vsBtns{margin-top:6px;flex-wrap:wrap}.vaCard .vsBtn,.vaPlace .vsBtn,.vaHours .vsBtn{font-size:14px;padding:10px 16px}
+.vaQuiet{background:none;border:0;color:#4b342e;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 8px;min-height:40px;cursor:pointer;border-radius:8px}
+.vaOld summary{cursor:pointer;font-weight:700;padding:8px 2px}.vaOld[open]{display:flex;flex-direction:column;gap:10px}.vaOld .vaCard{margin-bottom:10px}
+.vaCount{display:inline-block;font-size:12.5px;font-weight:800;background:#fff0c2;border:1px solid #d8b85a;border-radius:999px;padding:2px 9px;vertical-align:1px}
+.vaForm{display:flex;flex-direction:column;gap:12px;margin-top:6px;padding-top:12px;border-top:1px solid #ebe3dc}
+.vaThree{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vaPlace{background:#fff;border:1px solid #ebe3dc;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.vaPlaceHead{display:flex;justify-content:space-between;align-items:center;gap:12px}.vaPlaceHead>div{min-width:0}.vaPlaceHead b{display:block;font-size:15.5px}.vaPlaceHead small{font-size:13px;color:#6d5750}.vaPlaceHead .vsBtn{flex:none}
+.vaHours{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.vaHours li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #f1ebe5;padding:4px 0}.vaHours li:first-child{border-top:0}
+.vaLinkBtns{display:flex;align-items:center;gap:6px;flex:none}
+.vaBoxPick{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.vaBoxPick select{font:inherit;font-weight:600;padding:8px 10px;min-height:42px;border:1.5px solid #b9c7b4;border-radius:10px;background:#fff;color:#4b342e}
+.vaBoxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.vaBox{background:#fff;border:1px solid #ebe3dc;border-radius:14px;padding:12px}.vaBox h4{margin:0 0 8px;font-size:14.5px;font-weight:800}.vaBox p{font-size:13.5px;color:#6d5750}
+.vaBox ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vaBox li{display:flex;flex-direction:column;font-size:13.5px;padding:8px 10px;border-radius:10px;background:#fff6d9}.vaBox li.ok{background:#e3eae0}.vaBox li.off{background:#f1ebe5;color:#6d5750}
+.vaBox small{font-size:12.5px;color:#6d5750}
+@media(max-width:600px){.vaThree{grid-template-columns:1fr 1fr}.vaPlaceHead{flex-direction:column;align-items:stretch}.vaCard .vsBtns{flex-direction:column-reverse}.vaCard .vsBtns .vsBtn{width:100%}.vaQuiet{align-self:center}.vaHours .vaQuiet{align-self:auto}}
