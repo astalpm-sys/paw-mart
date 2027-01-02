@@ -5,8 +5,8 @@
    Especialidades veterinarias y Agenda de horas. La agenda se abre directo desde «Agenda de horas»
    (para quien ya sabe con quién atenderse) o desde la ficha de un veterinario o clínica.
    En pawmart.cl se muestran las inscripciones aprobadas en el panel; mientras no haya, cada
-   opción dice «Próximamente». Las horas se piden en js/vet-agenda.js, apagada en vivo por
-   ahora. Las fichas de ejemplo solo aparecen en la prueba local (127.0.0.1 / localhost). */
+   opción dice «Próximamente». Las horas se piden en js/vet-agenda.js.
+   Las fichas de ejemplo solo aparecen en la prueba local (127.0.0.1 / localhost). */
 (function(){
   if(document.documentElement.classList.contains('pmApp'))return;
   var DEMO=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&!/[?&]pmdemo=0/.test(location.search);

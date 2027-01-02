@@ -3,10 +3,10 @@
    veterinario atiende en una clínica confirman los dos; a domicilio, solo el veterinario.
    «Mis horas» muestra cada solicitud y permite aceptar otra hora o cancelar.
    El panel de veterinarios y clínicas está en js/vet-panel.js. Las reglas viven en la base.
-   READY=false: en pawmart.cl la agenda sigue en «Próximamente» hasta que Ángelo la apruebe. */
+   Publicada con el sí de Ángelo del 02-01-2027. READY=false la devuelve a «Próximamente». */
 (function(){
   'use strict';
-  var READY=false;
+  var READY=true;
   var V=window.PMVet;if(!V)return;
   var ON=V.live&&(READY||/^(127\.0\.0\.1|localhost)$/.test(location.hostname));
   var TZ='America/Santiago',KEEP='pmHoraPedida';
@@ -79,7 +79,7 @@
 
   function paintBook(){
     if(PROV===null)return '<button type="button" class="vsBtn sec" data-a="reload">Intentar de nuevo</button>';
-    if(!PROV.length)return '<div class="vsCard"><b>Todavía no hay horas publicadas.</b><p>Cuando un veterinario o clínica marque sus horarios, podrás pedir tu hora aquí.</p></div>';
+    if(!PROV.length)return '<div class="vsCard"><b>Todavía no hay horas publicadas.</b><p>Cuando un veterinario o clínica marque sus horarios, podrás pedir tu hora aquí.</p></div>'+(window.pmVetEnter?'<p class="pmServJoin">¿Eres veterinario o tienes una clínica? <button type="button" data-a="join">Inscríbete aquí</button></p>':'');
     var p=provider(),x=place(),h='';
     h+=field('¿Con quién te quieres atender?','<select data-f="prov"><option value="">Elige un veterinario o clínica</option>'+[['domicilio','Veterinarios'],['clinica','Clínicas']].map(function(g){
       var l=PROV.filter(function(q){return q.type===g[0]});return l.length?'<optgroup label="'+g[1]+'">'+l.map(function(q){return '<option value="'+q.id+'"'+(q.id===B.prov?' selected':'')+'>'+esc(q.name)+'</option>'}).join('')+'</optgroup>':''}).join('')+'</select>');
@@ -158,6 +158,7 @@
     else if(k==='more'){b.disabled=true;loadSlots(true)}
     else if(k==='send')send();
     else if(k==='reload')view==='book'?book():mine();
+    else if(k==='join'){close();window.pmVetEnter()}
     else if(k==='mine'){close();mine()}
     else if(k==='new'){close();book()}
     else if(k==='login'){try{sessionStorage.setItem(KEEP,'{"mine":1}')}catch(e){}close();openAuth('buyer')}
