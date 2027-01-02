@@ -92,7 +92,7 @@
 
   window.PMVet={
     NAME:'Clínicas y Veterinarios',KINDS:KINDS,
-    on:DEMO||LIVE,demo:DEMO,live:LIVE,SPECS:SPECS,ZONES:ZONES,STATUS:STATUS,PROOF:PROOF,normRut:normRut,fmtRut:fmtRut,
+    rpc:rpc,on:DEMO||LIVE,demo:DEMO,live:LIVE,SPECS:SPECS,ZONES:ZONES,STATUS:STATUS,PROOF:PROOF,normRut:normRut,fmtRut:fmtRut,
     /* Subdivisiones que tiene la cuenta que entró, en orden: [], ['veterinario'], ['clinica'] o ambas.
        Cada una lleva su propia ficha y su propia revisión. */
     kinds:async function(){
@@ -128,7 +128,7 @@
     approved:async function(){
       var list=LIVE?(await rpc('list_vet_providers')||[]).map(function(x){x.display_name=x.name;return x}):load().items.filter(function(x){return x.status==='approved'});
       return list.map(function(x){
-        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,name:x.display_name,homeZones:(x.zones||[]).join(' · '),zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,
+        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,name:x.display_name,homeZones:(x.zones||[]).join(' · '),zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,places:x.places||[],
           services:String(x.services||'Consulta general').split(',').map(function(s){return s.trim()}).filter(Boolean)};
       });
     },
