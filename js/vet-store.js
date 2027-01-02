@@ -128,7 +128,10 @@
     approved:async function(){
       var list=LIVE?(await rpc('list_vet_providers')||[]).map(function(x){x.display_name=x.name;return x}):load().items.filter(function(x){return x.status==='approved'});
       return list.map(function(x){
-        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,name:x.display_name,homeZones:(x.zones||[]).join(' · '),zone:x.kind==='clinica'?x.address+', Talca':x.zones.join(' · '),specs:x.specs,bio:x.bio,places:x.places||[],
+        // Dónde atiende: su comuna y las de las clínicas donde marca horas
+        var me={region:x.region||'Maule',commune:x.commune||'Talca'},cover=[me];
+        if(x.kind!=='clinica')(x.places||[]).forEach(function(q){if(q.commune&&!cover.some(function(c){return c.region===q.region&&c.commune===q.commune}))cover.push({region:q.region,commune:q.commune})});
+        return {id:x.id,type:x.kind==='clinica'?'clinica':'domicilio',home:!!x.home_visits,region:me.region,commune:me.commune,cover:cover,name:x.display_name,homeZones:(x.zones||[]).join(' · '),zone:x.kind==='clinica'?x.address+', '+me.commune:x.zones.join(' · '),specs:x.specs,bio:x.bio,places:x.places||[],
           services:String(x.services||'Consulta general').split(',').map(function(s){return s.trim()}).filter(Boolean)};
       });
     },

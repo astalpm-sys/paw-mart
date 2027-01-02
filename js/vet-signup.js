@@ -4,13 +4,15 @@
    Los datos pasan por js/vet-store.js. */
 (function(){
   'use strict';
-  var V=window.PMVet;if(!V||!V.on)return;
+  var V=window.PMVet,P=window.PMVetPlace;if(!V||!V.on)return;
   var MAX=10*1024*1024,TYPES={'application/pdf':1,'image/jpeg':1,'image/png':1,'image/webp':1};
   var dlg=null,step='start',D={},MINE=null,files={},lastFocus=null;
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function q(s){return dlg.querySelector(s)}
   function sess(){return typeof getSession==='function'?getSession():null}
   function clinic(){return D.kind==='clinica'}
+  function talca(){return D.commune==='Talca'}   // solo Talca se divide en sectores
+  function zonesOn(){return talca()&&(!clinic()||D.home_visits)}
   var STEPS=['datos','titulo','ficha'],STEP_NAME={datos:'Tus datos',titulo:'Título',ficha:'Tu ficha'};
 
   function ensure(){
@@ -41,6 +43,10 @@
       '<input type="'+(opt.type||'text')+'"'+at+(opt.mode?' inputmode="'+opt.mode+'"':'')+(opt.auto?' autocomplete="'+opt.auto+'"':'')+' value="'+esc(val)+'">';
     return '<div class="vsF"><label for="'+id+'">'+esc(label)+(opt.req===false?' <small>(opcional)</small>':'')+'</label>'+c+(opt.hint?'<small id="'+id+'_h">'+esc(opt.hint)+'</small>':'')+'<span class="vsErr" id="'+id+'_e"></span></div>';
   }
+  function placeF(){
+    function s(k,t,o){return '<div class="vsF"><label for="vs_'+k+'">'+t+'</label><select id="vs_'+k+'" data-k="'+k+'" required aria-describedby="vs_'+k+'_e">'+o+'</select><span class="vsErr" id="vs_'+k+'_e"></span></div>'}
+    return '<div class="vsTwo">'+s('region','Región','<option value="">Elige la región</option>'+P.regionOpts(D.region))+s('commune',clinic()?'Comuna de la clínica':'Comuna donde atiendes',P.communeOpts(D.region,D.commune))+'</div>';
+  }
   function fileF(k,label,hint,req){
     var id='vs_'+k,has=D[k];
     return '<div class="vsF"><label for="'+id+'">'+esc(label)+(req?'':' <small>(opcional)</small>')+'</label><input type="file" id="'+id+'" data-file="'+k+'" accept="application/pdf,image/jpeg,image/png,image/webp" aria-describedby="'+id+'_h '+id+'_e">'+
@@ -55,17 +61,17 @@
 
   /* ---------- pantallas ---------- */
   function privacy(){
-    return '<details class="vsPriv" open><summary>Para qué usamos tus datos y quién los ve</summary><ul><li><b>Para qué:</b> tu RUT, tus documentos y tu título se usan solo para comprobar quién eres y decidir tu inscripción. Tu teléfono y tu correo, para contactarte.</li><li><b>Quién los ve:</b> tú y los administradores de Paw Mart. Los archivos quedan en un espacio privado.</li><li><b>Qué se publica si te aprobamos:</b> el nombre de tu ficha, '+(clinic()?'la dirección de la clínica':'los sectores donde atiendes')+', qué atiendes, tus servicios y tu presentación.</li><li><b>Si te arrepientes:</b> al eliminar tu cuenta se borra tu inscripción. También puedes escribirnos a pawmartchile@gmail.com.</li></ul></details>';
+    return '<details class="vsPriv" open><summary>Para qué usamos tus datos y quién los ve</summary><ul><li><b>Para qué:</b> tu RUT, tus documentos y tu título se usan solo para comprobar quién eres y decidir tu inscripción. Tu teléfono y tu correo, para contactarte.</li><li><b>Quién los ve:</b> tú y los administradores de Paw Mart. Los archivos quedan en un espacio privado.</li><li><b>Qué se publica si te aprobamos:</b> el nombre de tu ficha, '+(clinic()?'la dirección y la comuna de la clínica':'la comuna y los sectores donde atiendes')+', qué atiendes, tus servicios y tu presentación.</li><li><b>Si te arrepientes:</b> al eliminar tu cuenta se borra tu inscripción. También puedes escribirnos a pawmartchile@gmail.com.</li></ul></details>';
   }
   function datosHtml(){
     return bar()+'<form class="vsForm" novalidate>'+privacy()+
       (clinic()?field('display_name','Nombre de la clínica',{max:80,hint:'Así la verán los clientes.'})+
         '<div class="vsTwo">'+field('legal_name','Razón social',{max:150})+field('rut','RUT de la clínica',{ph:'76.123.456-7',max:12})+'</div>'+
-        field('address','Dirección en Talca',{max:160,ph:'Calle y número',auto:'street-address'})+
+        placeF()+field('address','Dirección',{max:160,ph:'Calle y número, sin la comuna',auto:'street-address'})+
         check('home_visits','También hacemos visitas a domicilio')
        :'<div class="vsTwo">'+field('legal_name','Nombre completo',{max:120,hint:'Igual que en tu título.',auto:'name'})+field('rut','RUT',{ph:'12.345.678-5',max:12})+'</div>'+
-        field('display_name','Nombre para mostrar en tu ficha',{max:80,ph:'Ej.: Dra. Camila Pérez'}))+
-      '<div id="vsZones"'+(clinic()&&!D.home_visits?' hidden':'')+'>'+pills('zones','¿En qué sectores haces visitas?',V.ZONES)+'</div>'+
+        field('display_name','Nombre para mostrar en tu ficha',{max:80,ph:'Ej.: Dra. Camila Pérez'})+placeF())+
+      '<div id="vsZones"'+(zonesOn()?'':' hidden')+'>'+pills('zones','¿En qué sectores de Talca haces visitas?',V.ZONES)+'</div>'+
       field('phone','Teléfono de contacto',{type:'tel',ph:'+56 9 1234 5678',max:20,auto:'tel',hint:'Lo usa Paw Mart para contactarte. No se publica.'})+
       btns('Siguiente','Cerrar')+'</form>';
   }
@@ -97,7 +103,7 @@
   function btns(t,bk){return '<div class="vsBtns"><button type="button" class="vsBtn sec" data-back>'+(bk||'Volver')+'</button><button type="submit" class="vsBtn">'+esc(t)+'</button></div>'}
   function preview(){
     var el=q('#vsPrev');if(!el)return;keep();
-    var zone=clinic()?(D.address||'')+', Talca'+(D.home_visits&&(D.zones||[]).length?' · Visitas: '+D.zones.join(', '):''):'Atiende en: '+(D.zones||[]).join(' · ');
+    var zone=clinic()?(D.address||'')+', '+P.label(D)+(D.home_visits&&(D.zones||[]).length?' · Visitas: '+D.zones.join(', '):''):'Atiende en: '+(talca()?(D.zones||[]).join(' · ')+', ':'')+P.label(D);
     el.innerHTML='<h4>'+esc(D.display_name)+'</h4><p>'+esc(zone)+'</p><p>'+esc((D.specs||[]).join(' · ')||'Marca qué atiendes')+'</p>'+(D.bio?'<p>'+esc(D.bio)+'</p>':'');
   }
   function stateHtml(){
@@ -107,7 +113,7 @@
       s==='rejected'?'<div class="vsState bad"><b>Inscripción no aprobada</b><p>Motivo: '+esc(m.notes)+'</p></div>':
       s==='suspended'?'<div class="vsState bad"><b>Ficha suspendida</b><p>Motivo: '+esc(m.notes)+'</p></div>':
       '<div class="vsState"><b>Recibimos tu inscripción</b><p>Paw Mart está revisando tu título y tus datos. Te avisaremos por correo. Mientras tanto, tu ficha no se ve en la tienda.</p></div>';
-    return box+'<div><span class="vsLabel">Tu ficha</span><div class="vsPrev"><h4>'+esc(m.display_name)+'</h4><p>'+esc(m.kind==='clinica'?m.address+', Talca':'Atiende en: '+(m.zones||[]).join(' · '))+'</p><p>'+esc((m.specs||[]).join(' · '))+'</p></div></div>'+
+    return box+'<div><span class="vsLabel">Tu ficha</span><div class="vsPrev"><h4>'+esc(m.display_name)+'</h4><p>'+esc(m.kind==='clinica'?m.address+', '+P.label(m):'Atiende en: '+(m.commune==='Talca'?(m.zones||[]).join(' · ')+', ':'')+P.label(m))+'</p><p>'+esc((m.specs||[]).join(' · '))+'</p></div></div>'+
       '<div class="vsBtns">'+(s==='needs_info'||s==='submitted'?'<button type="button" class="vsBtn'+(s==='submitted'?' sec':'')+'" data-fix>'+(s==='needs_info'?'Corregir y enviar':'Cambiar mis datos')+'</button>':'')+'<button type="button" class="vsBtn'+(s==='needs_info'?' sec':'')+'" data-close>Listo</button></div>';
   }
 
@@ -126,7 +132,8 @@
       f.addEventListener('change',function(e){
         var t=e.target;if(t.getAttribute('data-file'))pickFile(t);
         keep();
-        if(t.id==='vs_home_visits')q('#vsZones').hidden=!t.checked;
+        if(t.id==='vs_region'){D.commune='';q('#vs_commune').innerHTML=P.communeOpts(D.region)}
+        if(/^vs_(home_visits|region|commune)$/.test(t.id))q('#vsZones').hidden=!zonesOn();
         if(t.getAttribute('data-list')==='specs')q('#vsSpecDoc').hidden=!hasSpec();
         if(step==='ficha')preview();
         setErr(t.getAttribute('data-k')||t.getAttribute('data-list')||t.getAttribute('data-file'),'',true);
@@ -161,7 +168,8 @@
       need('display_name',clinic()?'Escribe el nombre de la clínica.':'Escribe el nombre para tu ficha.');
       need('legal_name',clinic()?'Escribe la razón social.':'Escribe tu nombre completo.');rut('rut');
       if(clinic())need('address','Escribe la dirección.');
-      if(!clinic()||D.home_visits)need('zones','Marca al menos un sector.');
+      need('region','Elige la región.');need('commune','Elige la comuna.');
+      if(zonesOn())need('zones','Marca al menos un sector.');
       if(String(D.phone||'').replace(/\D/g,'').length<9)E.push(['phone','Escribe un teléfono de 9 dígitos.']);
     }else if(step==='titulo'){
       if(clinic()){need('vet_name','Escribe el nombre del responsable.');rut('vet_rut')}
@@ -186,11 +194,11 @@
     keep();if(!validate())return;
     var i=STEPS.indexOf(step);if(i<STEPS.length-1){show(STEPS[i+1]);return}
     var btn=q('button[type=submit]'),err=q('#vsSend');btn.disabled=true;err.textContent='';
-    var out={};['kind','display_name','legal_name','phone','zones','university','proof_kind','proof_file','college_number','specs','specs_file','services','bio'].forEach(function(k){out[k]=D[k]||(k==='zones'||k==='specs'?[]:'')});
+    var out={};['kind','region','commune','display_name','legal_name','phone','zones','university','proof_kind','proof_file','college_number','specs','specs_file','services','bio'].forEach(function(k){out[k]=D[k]||(k==='zones'||k==='specs'?[]:'')});
     out.rut=V.normRut(D.rut);out.degree_year=+D.degree_year;
     out.vet_name=clinic()?D.vet_name:D.legal_name;out.vet_rut=clinic()?V.normRut(D.vet_rut):out.rut;
     out.address=clinic()?D.address:'';out.license_file=clinic()?D.license_file:'';out.home_visits=clinic()&&!!D.home_visits;
-    if(clinic()&&!D.home_visits)out.zones=[];if(!hasSpec())out.specs_file='';
+    if(!talca())out.zones=[D.commune];if(clinic()&&!D.home_visits)out.zones=[];if(!hasSpec())out.specs_file='';
     out.truth=!!D.truth;out.consent=!!D.consent;
     try{err.textContent='';btn.textContent='Enviando…';MINE=await V.submit(out,files);files={};show('state')}
     catch(e){err.textContent=(e&&e.message)||'No pudimos enviar tu inscripción. Inténtalo de nuevo.';btn.textContent=MINE?'Enviar de nuevo':'Enviar inscripción';btn.disabled=false}

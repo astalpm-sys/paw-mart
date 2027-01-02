@@ -45,8 +45,8 @@
     var cl=a.kind==='clinica',s=a.status;
     return '<div class="reqCard vaCard"><h3>'+e(a.display_name)+' '+badge(s)+'</h3><div class="reqMeta">'+V.KINDS[a.kind]+' · enviada el '+fdate(a.submitted_at)+'</div>'+
       '<div class="reqGrid">'+cell(cl?'Razón social':'Nombre',a.legal_name)+cell('RUT',V.fmtRut(a.rut))+
-      (cl?cell('Dirección',a.address+', Talca')+cell('Visitas a domicilio',a.home_visits?'Sí'+((a.zones||[]).length?' · '+a.zones.join(', '):''):'No'):cell('Sectores',(a.zones||[]).join(', ')))+
-      cell('Teléfono',a.phone)+cell('Correo',a.email)+
+      (cl?cell('Dirección',a.address)+cell('Visitas a domicilio',a.home_visits?'Sí'+((a.zones||[]).length?' · '+a.zones.join(', '):''):'No'):cell('Sectores',(a.zones||[]).join(', ')))+
+      cell('Comuna',(a.commune||'Talca')+', '+(a.region||'Maule'))+cell('Teléfono',a.phone)+cell('Correo',a.email)+
       (cl?cell('Veterinario responsable',a.vet_name)+cell('RUT del responsable',V.fmtRut(a.vet_rut)):'')+
       cell('Universidad',a.university)+cell('Año de titulación',a.degree_year)+
       cell('Qué atiende',(a.specs||[]).join(', '),1)+cell('Servicios',a.services,1)+(a.bio?cell('Presentación',a.bio,1):'')+(a.notes?cell('Último mensaje de Paw Mart',a.notes,1):'')+
