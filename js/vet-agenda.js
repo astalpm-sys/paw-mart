@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   var READY=true;
-  var V=window.PMVet;if(!V)return;
+  var V=window.PMVet,P=window.PMVetPlace;if(!V)return;
   var ON=V.live&&(READY||/^(127\.0\.0\.1|localhost)$/.test(location.hostname));
   var TZ='America/Santiago',KEEP='pmHoraPedida';
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -50,14 +50,14 @@
   function placeKey(x){return [x.mode,x.vet_id||'',x.clinic_id||''].join('|')}
   function place(){var p=provider();return p&&p.places.filter(function(x){return placeKey(x)===B.place})[0]||null}
   function placeName(p,x){
-    if(x.mode==='domicilio')return ['En mi casa',p.homeZones];
+    if(x.mode==='domicilio')return ['En mi casa',p.homeZones===p.commune?p.commune:p.homeZones];
     if(p.type==='clinica')return x.vet_id?[x.name,(x.specs||[]).join(' · ')]:['Equipo de la clínica',p.specs.join(' · ')];
     return [x.name,x.address];
   }
 
   async function book(sel){
-    sel=sel||{};B={prov:sel.prov||'',phone:(sess()&&sess().profile||{}).phone||''};PROV=[];SL=null;open('book');
-    try{PROV=(await V.approved()).filter(function(p){return p.places.length});if(sel.prov&&provider())pick(sel);else paint()}
+    sel=sel||{};B={prov:sel.prov||'',phone:(sess()&&sess().profile||{}).phone||''};PROV=[];SL=null;P.reset();open('book');
+    try{var all=await V.approved();P.providers(all);PROV=all.filter(function(p){return p.places.length});var me=provider(sel.prov);if(me&&!P.here(me))P.set(me);if(sel.prov&&provider())pick(sel);else paint()}
     catch(e){ERR=e.message;PROV=null;paint()}
   }
   function pick(sel){
@@ -79,10 +79,12 @@
 
   function paintBook(){
     if(PROV===null)return '<button type="button" class="vsBtn sec" data-a="reload">Intentar de nuevo</button>';
-    if(!PROV.length)return '<div class="vsCard"><b>Todavía no hay horas publicadas.</b><p>Cuando un veterinario o clínica marque sus horarios, podrás pedir tu hora aquí.</p></div>'+(window.pmVetEnter?'<p class="pmServJoin">¿Eres veterinario o tienes una clínica? <button type="button" data-a="join">Inscríbete aquí</button></p>':'');
-    var p=provider(),x=place(),h='';
+    if(!PROV.length&&P.covers(P.get()))return '<div class="vsCard"><b>Todavía no hay horas publicadas.</b><p>Cuando un veterinario o clínica de '+esc(P.label(P.get()))+' marque sus horarios, podrás pedir tu hora aquí.</p></div>'+(window.pmVetEnter?'<p class="pmServJoin">¿Eres veterinario o tienes una clínica? <button type="button" data-a="join">Inscríbete aquí</button></p>':'');
+    if(!P.covers(P.get()))return P.empty();
+    var NEAR=PROV.filter(P.here),p=provider(),x=place(),h='';
+    if(!NEAR.length)return '<div class="vsCard"><b>Todavía no hay horas publicadas en '+esc(P.get().commune)+'.</b><p>Cuando un veterinario o clínica de ahí marque sus horarios, podrás pedir tu hora aquí.</p></div>';
     h+=field('¿Con quién te quieres atender?','<select data-f="prov"><option value="">Elige un veterinario o clínica</option>'+[['domicilio','Veterinarios'],['clinica','Clínicas']].map(function(g){
-      var l=PROV.filter(function(q){return q.type===g[0]});return l.length?'<optgroup label="'+g[1]+'">'+l.map(function(q){return '<option value="'+q.id+'"'+(q.id===B.prov?' selected':'')+'>'+esc(q.name)+'</option>'}).join('')+'</optgroup>':''}).join('')+'</select>');
+      var l=NEAR.filter(function(q){return q.type===g[0]});return l.length?'<optgroup label="'+g[1]+'">'+l.map(function(q){return '<option value="'+q.id+'"'+(q.id===B.prov?' selected':'')+'>'+esc(q.name)+'</option>'}).join('')+'</optgroup>':''}).join('')+'</select>');
     if(!p)return h;
     h+='<div class="vsF"><span>'+(p.type==='clinica'?'¿Con quién, en '+esc(p.name)+'?':'¿Dónde?')+'</span>'+chips(p.places.map(function(q){var n=placeName(p,q);return [placeKey(q),n[0],n[1]]}),'place',B.place)+'</div>';
     if(!x)return h;
@@ -94,12 +96,14 @@
     if(!d||!B.time)return h;
     if(x.mode==='domicilio'){
       var z=p.homeZones.split(' · ');if(z.indexOf('Todo Talca')>=0)z=V.ZONES.slice(1);if(z.indexOf(B.sector)<0)B.sector=z[0];
-      h+='<div class="vsTwo">'+field('Sector','<select data-f="sector">'+opts(z,B.sector)+'</select>')+field('Dirección',input('address','Calle y número','autocomplete="street-address" maxlength="200"'))+'</div>';
+      // Fuera de Talca no hay sectores: se atiende en toda la comuna
+      var ad=field('Dirección en '+esc(p.commune),input('address','Calle y número','autocomplete="street-address" maxlength="200"'));
+      h+=z.length===1&&z[0]===p.commune?ad:'<div class="vsTwo">'+field('Sector','<select data-f="sector">'+opts(z,B.sector)+'</select>')+ad+'</div>';
     }
     if(!B.species)B.species='Perro';
     h+='<div class="vsTwo">'+field('Nombre de tu mascota',input('pet','Ej.: Luna','maxlength="60"'))+field('Especie','<select data-f="species">'+opts(['Perro','Gato','Conejo','Ave','Roedor','Reptil','Otra'],B.species)+'</select>')+'</div>'+
       '<div class="vsTwo">'+field('Tu teléfono',input('phone','+56 9 …','type="tel" autocomplete="tel" maxlength="30"'))+field('¿Qué le pasa? (opcional)',input('notes','Ej.: se rasca mucho','maxlength="400"'))+'</div>';
-    h+='<div class="vsCard vaSum"><b>'+esc(when(B.time))+'</b><p>'+(x.vet_id&&x.clinic_id?'Esta hora la confirman los dos: el veterinario y la clínica. Te avisamos por correo cuando ambos digan que sí.':'La hora queda lista cuando '+(x.vet_id?'el veterinario':'la clínica')+' la confirme. Te avisamos por correo.')+'</p><p>Pagas directo a quien te atiende. '+(x.mode==='domicilio'?'Tu dirección y tu teléfono se muestran':'Tu teléfono se muestra')+' solo cuando la hora esté confirmada.</p></div>';
+    h+='<div class="vsCard vaSum"><b>'+esc(when(B.time))+'</b><p>'+esc(x.mode==='domicilio'?'En tu casa, en '+P.label(p):p.type==='clinica'?p.name+', '+p.zone:x.name+', '+x.address)+'</p><p>'+(x.vet_id&&x.clinic_id?'Esta hora la confirman los dos: el veterinario y la clínica. Te avisamos por correo cuando ambos digan que sí.':'La hora queda lista cuando '+(x.vet_id?'el veterinario':'la clínica')+' la confirme. Te avisamos por correo.')+'</p><p>Pagas directo a quien te atiende. '+(x.mode==='domicilio'?'Tu dirección y tu teléfono se muestran':'Tu teléfono se muestra')+' solo cuando la hora esté confirmada.</p></div>';
     return h+'<button type="button" class="vsBtn" data-a="send"'+(busy?' disabled':'')+'>'+(sess()?'Solicitar hora':'Entrar a mi cuenta y solicitar')+'</button>';
   }
   var BADGE={pending:['','Esperando confirmación'],moved:['warn','Te proponen otra hora'],confirmed:['ok','Hora confirmada'],declined:['bad','No pudieron atenderte'],cancelled:['bad','Cancelada'],expired:['bad','Nadie confirmó a tiempo']};
@@ -125,7 +129,7 @@
   function paint(){
     dlg.querySelector('h2').textContent=view==='book'?'Agenda de horas':'Mis horas';
     var b=dlg.querySelector('.vsBody'),y=b.scrollTop,f=document.activeElement&&document.activeElement.getAttribute&&dlg.contains(document.activeElement)?[document.activeElement.getAttribute('data-a'),document.activeElement.getAttribute('data-v')]:null;
-    b.innerHTML=(MSG?'<div class="vsState" role="status">'+MSG+'</div>':'')+(view==='book'?(sess()?'<button type="button" class="vpLink vaMineLink" data-a="mine">Ver mis horas</button>':'')+paintBook():paintMine())+(ERR?'<p class="vsErr" role="alert">'+esc(ERR)+'</p>':'');
+    b.innerHTML=(MSG?'<div class="vsState" role="status">'+MSG+'</div>':'')+(view==='book'?(sess()?'<button type="button" class="vpLink vaMineLink" data-a="mine">Ver mis horas</button>':'')+(PROV?P.bar():'')+paintBook():paintMine())+(ERR?'<p class="vsErr" role="alert">'+esc(ERR)+'</p>':'');
     b.scrollTop=y;if(f&&f[0]){var n=[].filter.call(b.querySelectorAll('[data-a="'+f[0]+'"]'),function(q){return q.getAttribute('data-v')===f[1]})[0];if(n)n.focus()}
   }
   async function mine(msg){MINE=null;open('mine');MSG=msg||'';paint();await reloadMine()}
@@ -172,6 +176,7 @@
     if(t.mine){mine();return}
     book({prov:t.prov,place:t.place}).then(function(){Object.keys(t).forEach(function(k){if(t[k])B[k]=t[k]});if(!B.phone)B.phone=(sess().profile||{}).phone||'';paint()});
   }
+  P.onChange(function(){if(!dlg||dlg.hidden||view!=='book')return;var p=provider();if(p&&!P.here(p)){B.prov=B.place=B.day=B.time='';SL=null}paint()});
   window.PMAgenda={on:ON,book:book,mine:mine,slots:slots,esc:esc,when:when,hour:hour,dayKey:dayKey,dayShort:dayShort,dayLong:dayLong,plus:plus,byDay:byDay,checks:checks,who:who};
   if(!ON)return;
   var baseHead=updateAccountHeader;updateAccountHeader=function(){var o=baseHead.apply(this,arguments);if(sess())setTimeout(resume,0);return o};

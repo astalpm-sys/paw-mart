@@ -109,3 +109,18 @@ html body.themeA #pmVetChoice h2:focus-visible{outline:none!important}
 #pmVetChoice .pmVIco{width:52px;height:52px;margin-bottom:2px}
 .vsType .pmVIco{width:48px;height:48px;margin-bottom:6px}
 html:not(.pmApp) body.themeA #accountChoice button:focus-visible{outline-color:#6f8a69!important}
+/* Región y comuna (js/vet-place.js) */
+.pmPin{flex:none;display:block}
+.pmServWhere{display:flex;align-items:center;gap:7px;margin:0}
+.pmMainMenu .pmServWhere{margin-top:6px;font-weight:500;justify-content:center}
+.pmServMenu .pmServWhere{margin:-6px 0 12px;justify-content:flex-start;font-size:14.5px;color:#4b342e}
+.pmPlace{display:flex;align-items:center;gap:8px;background:#eef2ec;border-radius:12px;padding:8px 12px;font-size:14.5px;color:#4b342e}
+.pmPlace>span{flex:1;min-width:0}
+.pmPlace>button{background:none;border:0;font:inherit;font-weight:700;color:#4b342e;text-decoration:underline;text-underline-offset:3px;padding:8px 6px;min-height:40px;cursor:pointer;border-radius:8px}
+.pmPlace>button:focus-visible,.pmPlace select:focus-visible{outline:3px solid #6f8a69;outline-offset:2px}
+.pmPlaceEdit{align-items:flex-end;gap:12px;padding:12px}
+.pmPlaceEdit label{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+.pmPlaceEdit select{font:inherit;font-weight:500;width:100%;padding:10px;border:1.5px solid #b9c7b4;border-radius:12px;background:#fff;color:#4b342e;min-height:44px}
+@media(max-width:600px){.pmPlaceEdit{flex-direction:column;align-items:stretch}.pmPlaceEdit>button{align-self:center}}
+.pmPlaceGo{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+.pmServHead h2:focus,.vsHead h2:focus{outline:none!important}

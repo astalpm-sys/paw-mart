@@ -11,10 +11,11 @@
   function sess(){return typeof getSession==='function'?getSession():null}
   var NAME=V.NAME,K=V.KINDS,ICO=window.PMVetIcons||{};
   var ABOUT={veterinario:'Atiendes tú, en la casa del cliente.',clinica:'Atienden en su propia dirección.'};
-  var NEED={veterinario:['Tu RUT y tu teléfono.','Tu certificado de título, o el Certificado de Profesionales del Registro Civil.','Los sectores de Talca donde haces visitas.'],
+  var NEED={veterinario:['Tu RUT y tu teléfono.','Tu certificado de título, o el Certificado de Profesionales del Registro Civil.','La comuna donde haces visitas.'],
     clinica:['RUT, razón social y dirección de la clínica.','La patente municipal vigente.','El certificado de título del veterinario responsable.']};
   var VIEW=null;            // 'base' (comprador o vendedor), 'pick', 'veterinario' o 'clinica'
   var WANT=null,KINDS=[],M=null,dash=$('dashboard');
+  function place(m){return window.PMVetPlace.label({region:m.region||'Maule',commune:m.commune||'Talca'})}
   function isVet(v){return v==='pick'||!!K[v]}
 
   /* ---------- Cuenta: primero el tipo, luego Veterinario o Clínica ---------- */
@@ -113,7 +114,7 @@
       top='<section class="vpCard vpState '+x[0]+'"><h2>'+x[1]+'</h2><p>'+(m.notes?(s==='needs_info'?'Paw Mart te pide: ':'Motivo: ')+esc(m.notes):txt)+'</p>'+steps(s)+(s==='needs_info'?'<button type="button" class="vsBtn" data-vp="fix">Corregir y enviar</button>':'')+'</section>';
     }
     var ficha=!m?'':'<section class="vpCard" id="vpFicha"><h2>Mi ficha</h2><p class="vpHint">Esto es lo que ven los clientes'+(s==='approved'?'':' cuando te aprobemos')+'.</p>'+
-      '<div class="vsPrev"><h4>'+esc(m.display_name)+'</h4><p>'+esc(c?m.address+', Talca':'Atiende en: '+(m.zones||[]).join(' · '))+'</p>'+(c&&m.home_visits?'<p>Visitas a domicilio: '+esc((m.zones||[]).join(' · '))+'</p>':'')+'<p>'+esc((m.specs||[]).join(' · '))+'</p><p>'+esc(m.services)+'</p>'+(m.bio?'<p>'+esc(m.bio)+'</p>':'')+'</div>'+
+      '<div class="vsPrev"><h4>'+esc(m.display_name)+'</h4><p>'+esc(c?m.address+', '+place(m):'Atiende en: '+((m.commune||'Talca')==='Talca'?(m.zones||[]).join(' · ')+', ':'')+place(m))+'</p>'+(c&&m.home_visits?'<p>Visitas a domicilio: '+esc((m.zones||[]).join(' · '))+'</p>':'')+'<p>'+esc((m.specs||[]).join(' · '))+'</p><p>'+esc(m.services)+'</p>'+(m.bio?'<p>'+esc(m.bio)+'</p>':'')+'</div>'+
       '<h3>Solo lo ven tú y Paw Mart</h3><dl class="vpData">'+row(c?'Razón social':'Nombre',m.legal_name)+row(c?'RUT de la clínica':'RUT',V.fmtRut(m.rut))+(c?row('Patente municipal',m.license_file)+row('Veterinario responsable',m.vet_name):'')+row('Teléfono',m.phone)+row(c?'Título del responsable':'Título',m.university+', '+m.degree_year)+row('Documento del título',m.proof_file)+'</dl>'+
       (s==='submitted'||s==='approved'?'<button type="button" class="vsBtn sec" data-vp="fix">Cambiar mis datos</button>'+(s==='approved'?'<p class="vpHint">Si cambias algo, Paw Mart lo revisa otra vez y tu ficha se oculta mientras tanto.</p>':''):'')+'</section>';
     var agenda=window.PMAgendaPanel&&m,live=agenda&&s==='approved';

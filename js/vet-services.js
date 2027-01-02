@@ -18,13 +18,18 @@
     {id:'d3',type:'domicilio',name:'Veterinario de exóticos a domicilio · Ejemplo 3',zone:'Todo Talca',specs:['Animales exóticos'],services:['Consulta de exóticos','Control sano']},
     {id:'c1',type:'clinica',name:'Clínica veterinaria · Ejemplo A',zone:'Dirección de ejemplo, Talca',specs:['Medicina general','Traumatología','Cardiología'],services:['Consulta general','Consulta de especialidad','Vacunación']},
     {id:'c2',type:'clinica',name:'Clínica veterinaria · Ejemplo B',zone:'Dirección de ejemplo, Talca',specs:['Medicina general','Oftalmología','Odontología'],services:['Consulta general','Consulta de especialidad','Limpieza dental']}
-  ]:[];
+  ].map(function(p){p.region='Maule';p.commune='Talca';p.cover=[{region:'Maule',commune:'Talca'}];return p}):[];
+  var P=window.PMVetPlace;
   var DEMO_BASE=PROVIDERS;
   async function refreshProviders(){
     if(!window.PMVet||!window.PMVet.approved)return;
     try{PROVIDERS=DEMO_BASE.concat(await window.PMVet.approved())}catch(e){return}
+    P.providers(PROVIDERS);place();
     if(dlg&&!dlg.hidden&&stack.length===1)render();
   }
+  /* «Por ahora en Talca, Región del Maule» en el botón y en su menú */
+  function place(){if(card)[card,panel].forEach(function(x){x.querySelector('.pmServWhere b').textContent=P.where()})}
+  P.providers(PROVIDERS);P.onChange(function(){if(dlg&&!dlg.hidden)render()});
   var TYPE_LABEL={domicilio:'Veterinarios a domicilio',clinica:'Clínicas veterinarias'};
   var OPTIONS=[
     ['domicilio','Veterinarios a domicilio','Atención en tu casa'],
@@ -51,12 +56,12 @@
     card=document.createElement('button');card.type='button';card.className='pmMenuCard pmServCard';
     card.setAttribute('aria-pressed','false');card.setAttribute('aria-expanded','false');card.setAttribute('aria-controls','pmServMenus');
     card.innerHTML='<img src="img/menu-servicios-1200.webp?v=3" srcset="img/menu-servicios-700.webp?v=3 700w, img/menu-servicios-1200.webp?v=3 1200w" sizes="31vw" width="1200" height="600" alt="Servicios veterinarios">'+
-      '<span class="pmMenuText">Veterinarios a domicilio, clínicas, especialidades y agenda de horas<span class="pmMenuChevron" aria-hidden="true"></span></span>';
+      '<span class="pmMenuText">Veterinarios a domicilio, clínicas, especialidades y agenda de horas<span class="pmMenuChevron" aria-hidden="true"></span><span class="pmServWhere">'+P.PIN+'<span>Por ahora en <b></b></span></span></span>';
     panel=document.createElement('div');panel.className='pmPetMenus pmPanelServ';panel.id='pmServMenus';
-    panel.innerHTML='<div class="pmServMenu"><h3>Servicios veterinarios</h3><div class="pmServPanelChips" role="group" aria-label="Servicios veterinarios">'+
+    panel.innerHTML='<div class="pmServMenu"><h3>Servicios veterinarios</h3><p class="pmServWhere">'+P.PIN+'<span>Por ahora atendemos en <b></b></span></p><div class="pmServPanelChips" role="group" aria-label="Servicios veterinarios">'+
       OPTIONS.map(function(o){return '<button type="button" class="pmChip pmServChip" data-serv="'+o[0]+'">'+esc(o[1])+'<small>'+esc(o[2])+'</small></button>'}).join('')+
       '</div></div>';
-    menu.appendChild(card);menu.appendChild(panel);
+    menu.appendChild(card);menu.appendChild(panel);place();
     card.addEventListener('click',function(){setServOpen(!menu.classList.contains('pmServOpen'))});
     // al tocar otro botón del menú se cierra el de servicios (antes de que main-menu.js abra el suyo)
     menu.addEventListener('click',function(e){
@@ -72,31 +77,34 @@
 
   /* ---------- pantallas ---------- */
   function soon(what){
-    return '<div class="pmServSoon"><b>Próximamente</b><p>Estamos sumando '+esc(what)+' de Talca. Muy pronto podrás verlos aquí y pedir tu hora.</p></div>'+join();
+    return '<div class="pmServSoon"><b>Próximamente</b><p>Estamos sumando '+esc(what)+' en '+esc(P.label(P.get()))+'. Muy pronto podrás verlos aquí y pedir tu hora.</p></div>'+join();
   }
   function join(){return window.pmVetEnter?'<p class="pmServJoin">¿Eres veterinario o tienes una clínica? <button type="button" data-go="join">Inscríbete aquí</button></p>':''}
   function provCard(p){
     var ag=window.PMAgenda&&PMAgenda.on&&p.places&&p.places.length;
     return '<article class="pmServProv"><div class="pmServProvHead"><h4>'+esc(p.name)+'</h4>'+(DEMO?'<span class="pmServTag">Ejemplo</span>':'')+'</div>'+
-      '<p class="pmServMeta">'+(p.type==='domicilio'?'Atiende en: ':'')+esc(p.zone)+'</p>'+(p.home?'<p class="pmServMeta">Visitas a domicilio: '+esc(p.homeZones)+'</p>':'')+
+      '<p class="pmServMeta pmServWhere">'+P.PIN+'<span>'+esc(p.type==='clinica'?p.zone+', '+P.regionName(p.region):P.label(p))+'</span></p>'+
+      (p.type==='domicilio'&&p.zone!==p.commune?'<p class="pmServMeta">Atiende en: '+esc(p.zone)+'</p>':'')+(p.home?'<p class="pmServMeta">Visitas a domicilio: '+esc(p.homeZones)+'</p>':'')+
       '<p class="pmServMeta">'+p.specs.map(esc).join(' · ')+'</p><p class="pmServMeta">'+p.services.map(esc).join(' · ')+'</p>'+(p.bio?'<p class="pmServMeta">'+esc(p.bio)+'</p>':'')+
       (ag?'<button type="button" class="pmServBtn" data-go="agenda" data-prov="'+p.id+'">Ver horas y agendar</button>':'<p class="pmServMeta"><b>'+(window.PMAgenda&&PMAgenda.on?'Todavía no publica sus horas.':'Agenda de horas: próximamente.')+'</b></p>')+'</article>';
   }
   function render(){
-    var st=stack[stack.length-1],h='',title='';
+    var st=stack[stack.length-1],h='',title='',out=!P.covers(P.get()),ALL=PROVIDERS.filter(P.here);
     if(st.s==='list'){
       title=TYPE_LABEL[st.type];
-      var list=PROVIDERS.filter(function(p){return p.type===st.type||(st.type==='domicilio'&&p.home)});
-      h=list.length?'<p class="pmServLead">'+(st.type==='domicilio'?'Veterinarios que atienden en tu casa.':DEMO?'Elige una clínica para ver sus horas.':'Clínicas que atienden en Talca.')+'</p>'+list.map(provCard).join(''):soon(st.type==='domicilio'?'veterinarios a domicilio':'clínicas veterinarias');
+      var list=ALL.filter(function(p){return p.type===st.type||(st.type==='domicilio'&&p.home)});
+      if(out)h=P.empty();
+      else h=list.length?'<p class="pmServLead">'+(st.type==='domicilio'?'Veterinarios que atienden en tu casa, en '+esc(P.get().commune)+'.':DEMO?'Elige una clínica para ver sus horas.':'Clínicas que atienden en '+esc(P.get().commune)+'.')+'</p>'+list.map(provCard).join(''):soon(st.type==='domicilio'?'veterinarios a domicilio':'clínicas veterinarias');
     }else if(st.s==='specs'){
       title='Especialidades veterinarias';
-      if(!PROVIDERS.length)h=soon('especialistas veterinarios');
+      if(out)h=P.empty();
+      else if(!ALL.length)h=soon('especialistas veterinarios');
       else{
         h='<p class="pmServLead">Elige una especialidad.</p><div class="pmServChips">'+SPECS.map(function(s){
-          var n=PROVIDERS.filter(function(p){return p.specs.indexOf(s)>=0}).length;
+          var n=ALL.filter(function(p){return p.specs.indexOf(s)>=0}).length;
           return n?'<button type="button" class="pmChip" data-go="spec" data-spec="'+esc(s)+'" aria-pressed="'+(st.spec===s)+'">'+esc(s)+'<small>'+n+(n===1?' opción':' opciones')+'</small></button>':'<span class="pmChip pmChipSoon" aria-disabled="true">'+esc(s)+'<small>Próximamente</small></span>';
         }).join('')+'</div>';
-        if(st.spec)h+='<h3 class="pmServSub">'+esc(st.spec)+'</h3>'+PROVIDERS.filter(function(p){return p.specs.indexOf(st.spec)>=0}).map(provCard).join('');
+        if(st.spec)h+='<h3 class="pmServSub">'+esc(st.spec)+'</h3>'+ALL.filter(function(p){return p.specs.indexOf(st.spec)>=0}).map(provCard).join('');
       }
     }else if(st.s==='agenda'){
       title='Agenda de horas';
@@ -104,7 +112,7 @@
     }
     dlg.querySelector('.pmServTitle').textContent=title;
     dlg.querySelector('.pmServBack').hidden=stack.length<2;
-    dlg.querySelector('.pmServBody').innerHTML=(DEMO&&PROVIDERS.length?'<p class="pmServDemo">Vista de prueba: los veterinarios, clínicas y horas son de ejemplo.</p>':'')+h;
+    dlg.querySelector('.pmServBody').innerHTML=(DEMO&&PROVIDERS.length?'<p class="pmServDemo">Vista de prueba: los veterinarios, clínicas y horas son de ejemplo.</p>':'')+(st.s==='agenda'?'':P.bar())+h;
   }
   function push(st){stack.push(st);render();var b=dlg.querySelector('.pmServBody');b.scrollTop=0}
   function cur(){return stack[stack.length-1]}
@@ -129,7 +137,7 @@
   }
   function openDlg(st){
     if(st.s==='agenda'&&window.PMAgenda&&PMAgenda.on){PMAgenda.book();return}
-    ensureDlg();lastFocus=document.activeElement;stack=[];
+    ensureDlg();P.reset();lastFocus=document.activeElement;stack=[];
     dlg.hidden=dlg.firstChild.hidden=false;document.documentElement.classList.add('pmServLock');
     push(st);refreshProviders();dlg.querySelector('.pmServTitle').focus();
   }
