@@ -14,6 +14,7 @@ export type AdminMail = {
   steps?: [string, string][];
   outro?: string;
   page?: 'vet' | 'horas'; // agenda: panel del veterinario o «Mis horas» del cliente
+  link?: string; // agenda: esa hora o ese panel. Abrirlo solo muestra; se responde con los botones de la página
 };
 
 export const ADMIN_URL = 'https://pawmart.cl/admin/';
@@ -23,6 +24,7 @@ export const SELLER_PORTAL_URL = 'https://pawmart.cl/#vendedores';
 export const VET_URL = 'https://pawmart.cl/#veterinarios';
 // Abre «Mis horas», para el cliente que pidió una hora.
 export const HOURS_URL = 'https://pawmart.cl/#mis-horas';
+const LINK = /^#(hora\/(cliente|veterinario|clinica)\/[0-9a-f-]{36}|panel\/(veterinario|clinica))$/;
 export const HELP_EMAIL = 'pawmartchile@gmail.com';
 
 function esc(s: unknown): string {
@@ -65,7 +67,7 @@ ${m.outro ? `<p style="margin:16px 0 0;color:#344054;line-height:1.5">${esc(m.ou
 // Resultado de la revisión, al veterinario o clínica.
 function renderVetEmail(m: AdminMail): { html: string; text: string } {
   const client = m.page === 'horas';
-  const url = client ? HOURS_URL : VET_URL;
+  const url = m.link && LINK.test(m.link) ? `https://pawmart.cl/${m.link}` : client ? HOURS_URL : VET_URL;
   const why = client
     ? 'Recibes este correo porque pediste una hora veterinaria en Paw Mart con esta cuenta. Si no fuiste tú, respóndenos.'
     : 'Recibes este correo porque inscribiste una ficha de veterinario o clínica en Paw Mart con esta dirección. Si no fuiste tú, respóndenos y la revisamos.';

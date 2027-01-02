@@ -165,7 +165,12 @@
   };
   // «Mis pedidos», «Mis datos» y los avisos viven en el panel de comprador o vendedor.
   ['showMyOrders','showProfileData'].forEach(function(n){var b=window[n];if(typeof b!=='function')return;window[n]=function(){if(dash.classList.contains('vpOn')){VIEW='base';openMyProfile()}return b.apply(this,arguments)}});
-  document.addEventListener('click',function(e){if(dash.classList.contains('vpOn')&&e.target.closest&&e.target.closest('#pmBell')){VIEW='base';openMyProfile()}},true);
+  // Para la campanita (js/notices.js): salir al panel de siempre, o abrir el de veterinario o clínica si la cuenta lo tiene.
+  window.pmVetLeave=function(){if(dash.classList.contains('vpOn')){VIEW='base';openMyProfile()}};
+  window.pmVetPanel=async function(k){
+    var l=[];try{l=await V.kinds()}catch(e){}if(l.indexOf(k)<0)return false;
+    VIEW=k;openMyProfile();return true;
+  };
 
   /* Al volver del correo de confirmación, quien creó la cuenta aquí sigue directo a su inscripción. */
   (function(){

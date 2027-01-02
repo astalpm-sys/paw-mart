@@ -109,7 +109,7 @@
   var BADGE={pending:['','Esperando confirmación'],moved:['warn','Te proponen otra hora'],confirmed:['ok','Hora confirmada'],declined:['bad','No pudieron atenderte'],cancelled:['bad','Cancelada'],expired:['bad','Nadie confirmó a tiempo']};
   function mineCard(a){
     var s=a.status==='pending'&&!a.customer_ok?'moved':a.status,b=BADGE[s],live=!a.past&&(a.status==='pending'||a.status==='confirmed'),t=s==='confirmed'&&a.past?'Atendida':b[1];
-    var h='<article class="vaCard '+b[0]+'"><span class="vaBadge">'+t+'</span><h3>'+esc(when(a.starts_at))+'</h3><p>'+esc(a.vet_name||a.clinic_name)+' · '+esc(a.service)+' · '+esc(a.pet_name)+'</p><p>'+(a.mode==='domicilio'?'En tu casa: '+esc(a.address)+', '+esc(a.sector):esc(a.clinic_name)+', '+esc(a.clinic_address))+'</p>';
+    var h='<article class="vaCard '+b[0]+'" data-id="'+a.id+'"><span class="vaBadge">'+t+'</span><h3>'+esc(when(a.starts_at))+'</h3><p>'+esc(a.vet_name||a.clinic_name)+' · '+esc(a.service)+' · '+esc(a.pet_name)+'</p><p>'+(a.mode==='domicilio'?'En tu casa: '+esc(a.address)+', '+esc(a.sector):esc(a.clinic_name)+', '+esc(a.clinic_address))+'</p>';
     if(a.status==='pending')h+=checks(a,'cliente');
     if(s==='moved')h+='<p>«'+esc(who(a,a.moved_by))+'» propone esta hora'+(a.reason?': '+esc(a.reason):'.')+'</p>';
     else if(s==='pending')h+='<p class="vpHint">Tienen hasta el '+esc(dayLong(a.answer_by)+', '+hour(a.answer_by))+' para responder.</p>';
@@ -132,7 +132,11 @@
     b.innerHTML=(MSG?'<div class="vsState" role="status">'+MSG+'</div>':'')+(view==='book'?(sess()?'<button type="button" class="vpLink vaMineLink" data-a="mine">Ver mis horas</button>':'')+(PROV?P.bar():'')+paintBook():paintMine())+(ERR?'<p class="vsErr" role="alert">'+esc(ERR)+'</p>':'');
     b.scrollTop=y;if(f&&f[0]){var n=[].filter.call(b.querySelectorAll('[data-a="'+f[0]+'"]'),function(q){return q.getAttribute('data-v')===f[1]})[0];if(n)n.focus()}
   }
-  async function mine(msg){MINE=null;open('mine');MSG=msg||'';paint();await reloadMine()}
+  async function mine(msg,id){
+    MINE=null;open('mine');MSG=msg||'';paint();await reloadMine();
+    if(!id||!window.PMNotices||!MINE)return;   // desde un aviso o un correo: muestra esa hora
+    var c=dlg.querySelector('[data-id="'+id+'"]');if(c)PMNotices.light(c);else{ERR=PMNotices.OTHER;paint()}
+  }
   async function reloadMine(){if(!sess())return;try{MINE=await V.rpc('list_my_vet_appointments')||[];ERR=''}catch(e){MINE=null;ERR=e.message}paint()}
   function need(f,t){var el=dlg.querySelector('[data-f="'+f+'"]');ERR=t;paint();el=dlg.querySelector('[data-f="'+f+'"]');if(el){el.setAttribute('aria-invalid','true');el.focus()}}
   async function send(){

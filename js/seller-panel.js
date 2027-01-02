@@ -26,7 +26,7 @@
     {k:'verify',t:'✅ Verificación',d:'Tus datos y documentos del negocio.'},
     {k:'shipping',t:'🚚 Despacho',d:'Regiones y costo de despacho.'},
     {k:'reviews',t:'💬 Reseñas de tu tienda',d:'Lo que opinan tus compradores.',open:function(){clickMenu('pmSellerRevMenu')}},
-    {k:'notices',t:'🔔 Mis avisos',d:'Avisos de Paw Mart sobre tu tienda.',open:function(){clickMenu('pmNotifMenu')}},
+    {k:'notices',t:'Mis avisos',d:'Avisos de Paw Mart sobre tu tienda.',open:function(){clickMenu('pmNotifMenu')}},
     {k:'data',t:'👤 Mis datos',d:'Datos de tu tienda y de contacto.',open:function(){var b=side.querySelector('button[onclick="showProfileData()"]');if(b)b.click()}},
     {k:'cases',t:'🛟 Casos de atención',d:'Solicitudes que enviaste al Centro de ayuda.'}
   ];

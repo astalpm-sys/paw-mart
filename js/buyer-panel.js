@@ -17,7 +17,7 @@
     {k:'cart',t:'🛒 Mi canasta',d:'Los productos que elegiste y aún no compras.'},
     {k:'orders',t:'📦 Mis pedidos',d:'Estado, pago, mensajes, reseñas y reclamos de cada pedido.',open:function(){if(typeof window.showMyOrders==='function')window.showMyOrders()}},
     {k:'favs',t:'♡ Mis favoritos',d:'Productos guardados. Te avisamos si bajan de precio.',open:function(){clickMenu('pmFavMenu')}},
-    {k:'notices',t:'🔔 Mis avisos',d:'Avisos de Paw Mart sobre tus pedidos y favoritos.',open:function(){clickMenu('pmNotifMenu')}},
+    {k:'notices',t:'Mis avisos',d:'Avisos de Paw Mart sobre tus horas, pedidos y favoritos.',open:function(){clickMenu('pmNotifMenu')}},
     {k:'stock',t:'📣 Avisos de stock',d:'Productos agotados que nos pediste avisarte.',open:function(){if(typeof window.renderStockAlerts==='function')window.renderStockAlerts()}},
     {k:'acct',group:'Tu cuenta'},
     {k:'data',t:'👤 Mis datos',d:'Tus datos de contacto y despacho.',open:function(){var b=side.querySelector('button[onclick="showProfileData()"]');if(b)b.click()}},
@@ -136,7 +136,7 @@
       card('orders','⏳','Pedidos por pagar',o?o.toPay:'…',o?(o.toPay?'Transfiere y sube tu comprobante':'Nada por pagar'):'Cargando',o&&o.toPay?'hot':'')+
       card('orders','🚚','Pedidos en curso',o?o.going:'…',o?(o.onRoute?o.onRoute+' en camino a tu casa':'Pagados, en preparación o en camino'):'Cargando')+
       card('orders','⭐','Por calificar',v(COUNTS.toReview),'Productos y tiendas que puedes reseñar',COUNTS.toReview?'warn':'')+
-      card('notices','🔔','Avisos sin leer',v(COUNTS.unread),'De tus pedidos y favoritos',COUNTS.unread?'warn':'')+
+      card('notices',window.PMNotices?PMNotices.BELL:'🔔','Avisos sin leer',v(COUNTS.unread),'De tus horas, pedidos y favoritos',COUNTS.unread?'warn':'')+
       card('favs','♡','Favoritos',v(COUNTS.favs),'Productos guardados');
     var when=$('pmBSumWhen');if(when)when.textContent='Actualizado '+new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
     function setB(id,html){var el=$(id);if(el)el.innerHTML=html}

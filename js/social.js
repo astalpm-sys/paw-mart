@@ -214,9 +214,10 @@
           (n.body?'<p>'+esc(n.body)+'</p>':'')+'<p class="pmRvMeta">'+fdate(n.created_at)+'</p>'+
           (n.product_id&&n.kind!=='review_hidden'?'<button type="button" class="navbtn" data-go-product="'+esc(n.product_id)+'">Ver producto</button> ':'')+
           (n.order_code||n.kind==='review_reply'||n.kind==='review_hidden'?'<button type="button" class="navbtn" data-go-orders="1">Ir a «Mis pedidos»</button> ':'')+
+          (n.link&&window.PMNotices?'<button type="button" class="navbtn" data-go-link="'+esc(n.link)+'">'+(n.kind==='vet_hour'?'Ver la hora':'Ver mi panel')+'</button> ':'')+
           (n.kind==='new_review'?'<button type="button" class="navbtn" data-go-sellerrev="1">Ver y responder</button>':'')+'</div>'}).join(''):
-        '<p>No tienes avisos todavía. Aquí verás cuando un favorito baje de precio, cuando vuelva un producto agotado y cuando recibas tus pedidos.</p>')+
-      (pref?'<div class="pmPrefs"><b>Avisos por correo</b><p class="pmRvMeta">Por ahora los avisos se ven aquí y en la campana 🔔. Cuando Paw Mart active el envío de correos, te llegarán los que marques.</p>'+
+        '<p>No tienes avisos todavía. Aquí verás cuando un favorito baje de precio, cuando vuelva un producto agotado, cuando recibas tus pedidos y las novedades de tus horas veterinarias.</p>')+
+      (pref?'<div class="pmPrefs"><b>Avisos por correo</b><p class="pmRvMeta">Los avisos de tus horas veterinarias siempre llegan por correo. Los de esta lista, por ahora, se ven aquí y en la campanita. Cuando Paw Mart active el envío de correos, te llegarán los que marques.</p>'+
         PREF_LABELS.map(function(p){return '<label><input type="checkbox" data-pref="'+p[0]+'"'+(pref[p[0]]?' checked':'')+'> '+p[1]+'</label>'}).join('')+
         '<button type="button" class="navbtn" id="pmPrefSave">Guardar preferencias</button><p class="pmMsg" id="pmPrefMsg" aria-live="polite"></p></div>':'');
     var ra=$('pmReadAll');if(ra)ra.addEventListener('click',async function(){ra.disabled=true;var r=await client().rpc('mark_my_notifications_read',{p_ids:null});if(r.error){ra.disabled=false;alert(errMsg(r.error));return}showNotices()});
@@ -229,7 +230,8 @@
   }
   window.showMyNotices=showNotices;
   document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-go-product],[data-go-orders],[data-go-sellerrev]');if(!b||!$('pmNotifContent')||!$('pmNotifContent').contains(b))return;
+    var b=e.target.closest('[data-go-product],[data-go-orders],[data-go-sellerrev],[data-go-link]');if(!b||!$('pmNotifContent')||!$('pmNotifContent').contains(b))return;
+    if(b.hasAttribute('data-go-link')){PMNotices.go(b.getAttribute('data-go-link'));return}
     if(b.hasAttribute('data-go-orders')){showMyOrders();return}
     if(b.hasAttribute('data-go-sellerrev')){showSellerReviews();return}
     var id=b.getAttribute('data-go-product'),p=(typeof products!=='undefined'?products:[]).find(function(x){return x.id===id});
@@ -244,9 +246,10 @@
     var host=$('accountNav');if(!host)return;
     var b=$('pmBell');
     if(!sess()){if(b)b.remove();return}
-    if(!b){b=document.createElement('button');b.id='pmBell';b.type='button';b.className='navbtn pmBell';b.addEventListener('click',showNotices);
+    if(!b){b=document.createElement('button');b.id='pmBell';b.type='button';b.className='navbtn pmBell';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');b.addEventListener('click',function(){if(window.PMNotices)PMNotices.open();else showNotices()});
       var prof=host.querySelector('.profileNav');if(prof)prof.insertAdjacentElement('beforebegin',b);else host.appendChild(b)}
-    b.innerHTML='🔔'+(UNREAD?'<b>'+(UNREAD>99?'99+':UNREAD)+'</b>':'');
+    if(window.PMNotices)PMNotices.badge(UNREAD);
+    b.innerHTML=(window.PMNotices?PMNotices.BELL:'🔔')+(UNREAD?'<b>'+(UNREAD>99?'99+':UNREAD)+'</b>':'');
     b.setAttribute('aria-label',UNREAD?'Avisos: '+UNREAD+' sin leer':'Avisos');b.title=b.getAttribute('aria-label');
   }
   if(typeof updateAccountHeader==='function'){
@@ -260,7 +263,9 @@
       return out;
     };
   }
-  setInterval(function(){if(document.visibilityState==='visible'&&sess())loadUnread()},120000);
+  setInterval(function(){if(document.visibilityState==='visible'&&sess())loadUnread()},60000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&sess())loadUnread()});
+  window.pmReloadUnread=loadUnread;window.pmPaintBell=paintBell;
 
   /* ---------- Mis pedidos: calificar ---------- */
   function articleFor(root,code){var found=null;root.querySelectorAll('.profileCase').forEach(function(a){var b=a.querySelector('.profileCaseTop b');if(b&&b.textContent.trim()===code)found=a});return found}
