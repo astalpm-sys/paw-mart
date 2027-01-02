@@ -9,7 +9,7 @@
   function $(id){return document.getElementById(id)}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function sess(){return typeof getSession==='function'?getSession():null}
-  var NAME=V.NAME,K=V.KINDS,ICO={veterinario:'🩺',clinica:'🏥'};
+  var NAME=V.NAME,K=V.KINDS,ICO=window.PMVetIcons||{};
   var ABOUT={veterinario:'Atiendes tú, en la casa del cliente.',clinica:'Atienden en su propia dirección.'};
   var NEED={veterinario:['Tu RUT y tu teléfono.','Tu certificado de título, o el Certificado de Profesionales del Registro Civil.','Los sectores de Talca donde haces visitas.'],
     clinica:['RUT, razón social y dirección de la clínica.','La patente municipal vigente.','El certificado de título del veterinario responsable.']};
@@ -19,9 +19,11 @@
 
   /* ---------- Cuenta: primero el tipo, luego Veterinario o Clínica ---------- */
   var choice=$('accountChoice'),box=choice.querySelector('.box'),grid=choice.querySelector('.roleChoices');
-  var cb=document.createElement('button');cb.type='button';cb.className='green';cb.id='pmChooseVet';cb.textContent='🩺 '+NAME;grid.appendChild(cb);
+  var cb=document.createElement('button');cb.type='button';cb.className='green';cb.id='pmChooseVet';cb.innerHTML=(ICO.ambos||'')+'<span>'+NAME+'</span>';grid.appendChild(cb);
+  // Comprador y vendedor con dibujos del mismo estilo
+  if(ICO.comprador)[['buyer','comprador'],['seller','vendedor']].forEach(function(x){var b=grid.querySelector('button[onclick*="'+x[0]+'"]');if(b)b.innerHTML=ICO[x[1]]+'<span>'+b.textContent.replace(/^[^A-Za-zÁ-ú]+/,'')+'</span>'});
   var sub=document.createElement('div');sub.id='pmVetChoice';sub.hidden=true;
-  sub.innerHTML='<h2 tabindex="-1">'+NAME+'</h2><p>¿Cómo atiendes?</p><div class="roleChoices">'+Object.keys(K).map(function(k){return '<button type="button" class="green" data-vk="'+k+'"><b>'+ICO[k]+' '+K[k]+'</b><small>'+ABOUT[k]+'</small></button>'}).join('')+'</div>'+
+  sub.innerHTML='<h2 tabindex="-1">'+NAME+'</h2><p>¿Cómo atiendes?</p><div class="roleChoices">'+Object.keys(K).map(function(k){return '<button type="button" class="green" data-vk="'+k+'">'+ICO[k]+'<b>'+K[k]+'</b><small>'+ABOUT[k]+'</small></button>'}).join('')+'</div>'+
     '<p class="vcNote">¿Tienes ambos? Parte por uno y después agregas el otro con la misma cuenta.</p><div class="vcLinks"><button type="button" data-vk="login">Ya tengo cuenta</button><button type="button" data-vk="back">‹ Volver</button></div>';
   box.appendChild(sub);
   function stage(on){box.classList.toggle('vcOn',on);sub.hidden=!on;if(on)sub.querySelector('h2').focus()}
@@ -100,7 +102,7 @@
   function nav(items){return '<nav class="vpNav" aria-label="'+NAME+'">'+items+'<button type="button" data-vp="data">Mis datos y contraseña</button><button type="button" data-vp="out">Cerrar sesión</button></nav>'}
   function paintPick(){
     home.innerHTML=nav('')+'<div class="vpMain">'+DEMO+'<section class="vpCard vpState"><h2>¿Cómo atiendes?</h2><p>Elige una opción para empezar. Si tienes ambas, después agregas la otra.</p><div class="vsTypes">'+
-      Object.keys(K).map(function(k){return '<button type="button" class="vsType" data-add="'+k+'"><b>'+ICO[k]+' '+K[k]+'</b><span>'+ABOUT[k]+'</span></button>'}).join('')+'</div></section></div>';
+      Object.keys(K).map(function(k){return '<button type="button" class="vsType" data-add="'+k+'">'+ICO[k]+'<b>'+K[k]+'</b><span>'+ABOUT[k]+'</span></button>'}).join('')+'</div></section></div>';
   }
   function paint(){
     if(VIEW==='pick'){paintPick();return}
