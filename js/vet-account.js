@@ -20,10 +20,8 @@
   /* ---------- Cuenta: primero el tipo, luego Veterinario o Clínica ---------- */
   var choice=$('accountChoice'),box=choice.querySelector('.box'),grid=choice.querySelector('.roleChoices');
   var cb=document.createElement('button');cb.type='button';cb.className='green';cb.id='pmChooseVet';cb.innerHTML=(ICO.ambos||'')+'<span>'+NAME+'</span>';grid.appendChild(cb);
-  // Propuesta aparte (solo prueba, ?pmico=todos): comprador y vendedor con dibujos del mismo estilo
-  if(V.demo&&/[?&]pmico=todos/.test(location.search)){
-    [['buyer','comprador'],['seller','vendedor']].forEach(function(x){var b=grid.querySelector('button[onclick*="'+x[0]+'"]');if(b)b.innerHTML=ICO[x[1]]+'<span>'+b.textContent.replace(/^[^A-Za-zÁ-ú]+/,'')+'</span>'});
-  }
+  // Comprador y vendedor con dibujos del mismo estilo
+  if(ICO.comprador)[['buyer','comprador'],['seller','vendedor']].forEach(function(x){var b=grid.querySelector('button[onclick*="'+x[0]+'"]');if(b)b.innerHTML=ICO[x[1]]+'<span>'+b.textContent.replace(/^[^A-Za-zÁ-ú]+/,'')+'</span>'});
   var sub=document.createElement('div');sub.id='pmVetChoice';sub.hidden=true;
   sub.innerHTML='<h2 tabindex="-1">'+NAME+'</h2><p>¿Cómo atiendes?</p><div class="roleChoices">'+Object.keys(K).map(function(k){return '<button type="button" class="green" data-vk="'+k+'">'+ICO[k]+'<b>'+K[k]+'</b><small>'+ABOUT[k]+'</small></button>'}).join('')+'</div>'+
     '<p class="vcNote">¿Tienes ambos? Parte por uno y después agregas el otro con la misma cuenta.</p><div class="vcLinks"><button type="button" data-vk="login">Ya tengo cuenta</button><button type="button" data-vk="back">‹ Volver</button></div>';
