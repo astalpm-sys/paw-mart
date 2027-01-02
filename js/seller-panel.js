@@ -1,7 +1,7 @@
 /* Paw Mart · Panel del vendedor ordenado.
    El vendedor ve primero un Resumen con números (ventas por atender,
    productos a la venta, etc.) y luego secciones que se despliegan:
-   Mis ventas, Mis productos, Publicar producto y, al final, su cuenta.
+   Mis ventas, Mercado Pago, Mis productos, Publicar producto y, al final, su cuenta.
    Nada de compras en su panel: si también compra con la misma cuenta,
    lo hace desde «Mis compras», un acceso aparte al final del menú.
    Solo reordena lo que ya existe (mismos ids y funciones). Se carga al final. */
@@ -18,6 +18,7 @@
   /* ---------- secciones que se despliegan ---------- */
   var FOLDS=[
     {k:'sales',t:'🧾 Mis ventas',d:'Pedidos con tus productos, códigos de retiro y lo que recibes.',open:function(){clickMenu('sellerSalesMenu')}},
+    {k:'mp',t:'💰 Mercado Pago',d:'El pago de cada venta, la comisión y lo que recibes.',open:function(){if(window.pmShowMercadoPago)window.pmShowMercadoPago()}},
     {k:'products',t:'📦 Mis productos',d:'Tus publicaciones, su estado y stock.'},
     {k:'publish',t:'➕ Publicar un producto',d:'Envía un producto nuevo a revisión.'},
     {k:'sponsor',t:'⭐ Destacar un producto',d:'Pide un espacio en el banner principal.'},
@@ -33,6 +34,7 @@
   /* Qué elemento existente va en cada sección */
   var MOVE={
     sales:['salesSection'],
+    mp:['pmMpSection'],
     products:['sellerProductList'],
     publish:['pmPublishNote','sellerProductForm','sellerMessage'],
     sponsor:['sellerSponsorPanel'],
@@ -98,7 +100,7 @@
 
   /* ---------- menú del vendedor ---------- */
   var nav=null;
-  var NAV=[['summary','Resumen'],['sales','Mis ventas'],['products','Mis productos'],['publish','Publicar producto'],['plan','Mi plan'],['reviews','Reseñas'],['notices','Mis avisos'],['data','Mis datos']];
+  var NAV=[['summary','Resumen'],['sales','Mis ventas'],['mp','Mercado Pago'],['products','Mis productos'],['publish','Publicar producto'],['plan','Mi plan'],['reviews','Reseñas'],['notices','Mis avisos'],['data','Mis datos']];
   function buildNav(){
     if(nav)return nav;
     nav=document.createElement('div');nav.id='pmSellerNav';
